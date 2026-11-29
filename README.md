@@ -56,7 +56,9 @@ Con un volcado del GS de PCSX2 en la misma escena se encontraron diferencias rea
 4. **Letras del diálogo como cajas** → la caché de texturas de la GPU no se enteraba de lo que el rasterizador
    por software reescribía en la misma memoria. Ahora se marca.
 
-Los puntos 2–4 están compilados y en prueba. Detalle completo y cronológico en
+Los puntos 2–4 están compilados, pero en PPSSPP no dieron mejora visible. Además se descubrió que las
+primitivas de la vidriera (~1650 por frame en PS2) **no se dibujan** en el port: el fallo está en la geometría
+(VU1), antes del GS. Es el siguiente paso. Detalle completo y cronológico en
 [`ESTADO_VERIFICADO.md`](ESTADO_VERIFICADO.md).
 
 ## Estructura

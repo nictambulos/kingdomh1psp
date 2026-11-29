@@ -40,7 +40,7 @@ static uint32_t *gsm;                                    /* 1 M words */
 #define TRACE_FRAME 3000u
 static uint32_t ft_lines;
 static uint32_t ft_frame = 0xFFFFFFFFu;               /* the frame after the first T8 read of tbp 13824 */
-static inline int ft_on(void) { return frames_shown >= ft_frame && frames_shown < ft_frame + 6 && ft_lines < 4000; }
+static inline int ft_on(void) { return frames_shown >= ft_frame && frames_shown < ft_frame + 2 && ft_lines < 6000; }
 
 static const uint8_t block32[4][8] = {{0, 1, 4, 5, 16, 17, 20, 21}, {2, 3, 6, 7, 18, 19, 22, 23},
                                       {8, 9, 12, 13, 24, 25, 28, 29}, {10, 11, 14, 15, 26, 27, 30, 31}};
@@ -417,7 +417,7 @@ static void gs_write(uint32_t r, uint64_t v)
     case 0x0C: add_vertex(v & 0xFFFF, (v >> 16) & 0xFFFF, (v >> 32) & 0xFFFFFF, 0); break;   /* XYZF3 */
     case 0x0D: add_vertex(v & 0xFFFF, (v >> 16) & 0xFFFF, (uint32_t)(v >> 32), 0); break;    /* XYZ3 */
     case 0x06: case 0x07: ctx[r - 6].tex0 = v; psm_tex[(v >> 20) & 63]++; clut_load(v);
-        if (ft_frame == 0xFFFFFFFFu && frames_shown >= 2400 && (v & 0x3FFF) == 13824 && ((v >> 20) & 63) == 0x13) {
+        if (ft_frame == 0xFFFFFFFFu && frames_shown >= 2400 && (v & 0x3FFF) == 9984 && ((v >> 20) & 63) == 0x13) {
             ft_frame = frames_shown + 1; LOG("FT: tracing frame %u\n", ft_frame); }
         if (ft_on()) { ft_lines++; LOG("FT: TEX0_%u %016llx tbp %u tbw %u psm %02x cbp %u cpsm %u csm %u csa %u cld %u\n", r - 6,
             (unsigned long long)v, (unsigned)(v & 0x3FFF), (unsigned)((v >> 14) & 63), (unsigned)((v >> 20) & 63),
@@ -875,7 +875,14 @@ static void draw_kick(void)
         int need = p == 6 ? 2 : (p >= 3 && p <= 5) ? 3 : p == 0 ? 1 : 2;
         int tx = (prim >> 4) & 1;
         static uint32_t n148;
-        int hit = (tx && tbp >= 13824 && tbp < 15872) || ((fbp == 14848 || fbp == 13824) && n148++ < 40);
+        static uint32_t nfloor;
+        int hit = (tx && tbp >= 13824 && tbp < 15872) || ((fbp == 14848 || fbp == 13824) && n148++ < 40) ||
+                  (tx && tbp == 9984 && nfloor++ < 300);
+        if (!hit && vn >= need && ft_lines < 5500) {     /* every other primitive: one line, no vertices */
+            ft_lines++;
+            LOG("FT: P %03x fbp %u tbp %u psm %02x CLAMP %llx c %08x\n", (unsigned)(prim & 0x7FF), fbp,
+                tx ? tbp : 0, tx ? (unsigned)((k->tex0 >> 20) & 63) : 0, (unsigned long long)k->clamp, vq[need - 1].c);
+        }
         if (hit && vn >= need) {
             int32_t ox = k->xyoffset & 0xFFFF, oy = (k->xyoffset >> 32) & 0xFFFF;
             ft_lines++;

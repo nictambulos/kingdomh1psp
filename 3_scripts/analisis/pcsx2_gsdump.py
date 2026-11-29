@@ -8,7 +8,7 @@ maxl = int(sys.argv[2]) if len(sys.argv) > 2 else 4000
 _, hs = struct.unpack_from("<II", d, 0)
 ver, ssize = struct.unpack_from("<II", d, 8)
 st = 8 + hs
-VM_OFF = st + 372
+VM_OFF = st + 361
 open("ref_vram.bin", "wb").write(d[VM_OFF:VM_OFF + 4 * 1024 * 1024])
 p = st + ssize + 8192
 out = []

@@ -475,4 +475,16 @@ Diferencias encontradas y corregidas en el pack:
    título descodificaba 1177 MB (18x más lento). Eliminado.
 
 Herramienta nueva: `3_scripts/build/build_incremental.py` (15 s por cambio en vez de una conversión completa).
-Pendiente: verificar 2–4 en PPSSPP con las capturas cada 50 frames (2900–3600).
+Resultado en PPSSPP (capturas 3100–3600): el texto del diálogo sigue con cajas y la figura no cambia; el suelo
+sale verde-cian. Las correcciones 2–4 no han producido una mejora visible.
+
+### Hallazgo pendiente: la vidriera no se dibuja
+- Con el volcado de PCSX2 bien alineado (la memoria del GS empieza 361 bytes después del inicio del estado; el
+  analizador usaba 372), las baldosas del suelo son **grises neutras**: el color de la vidriera viene de los
+  colores de vértice (verdes / verde-amarillos en la referencia).
+- En el port, el juego fija `TEX0_1` con tbp 9984 (textura del suelo), pero **ninguna primitiva** se dibuja con
+  ella en el frame trazado; en PCSX2 hay ~1650 por frame (`PRIM 0x2bc`, tira de triángulos, CTXT 1, niebla).
+  El suelo cian que se ve es otra geometría. El fallo está **antes del GS**: en la generación o el envío de esa
+  geometría por VU1 (programa VU1 traducido o cadena VIF1).
+- Siguiente paso: traza de todas las primitivas del frame (ya en `hle_gs.c`, líneas `FT: P`) contra
+  `3_scripts/analisis/pcsx2_gsdump.py`, para ver qué programa VU1 debería emitir esas tiras.
