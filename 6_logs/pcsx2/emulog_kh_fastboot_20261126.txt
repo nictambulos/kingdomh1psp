@@ -1,0 +1,360 @@
+[    0,1425] Couldn't find translation for system language es-CO, using es-419 instead
+[    0,1462] Loaded translation file for language es-419
+[    0,1673] PCSX2 v2.8.2
+[    0,1674] Savestate version: 0x9a590000
+[    0,1675] 
+[    0,1675] 
+[    0,1676] Host Machine Init:
+[    0,1678]   Operating System = Microsoft Windows 10+
+[    0,1678]   Available RAM    = 794 MB (0.78 GB)
+[    0,1679]   Physical RAM     = 6025 MB (5.88 GB)
+[    0,1679] 
+[    0,1681]   Processor        = Intel Celeron N2840
+[    0,1682]   Core Count       = 2 cores
+[    0,1682]   Thread Count     = 2 threads
+[    0,1682]   Cluster Count    = 1 clusters
+[    0,1870]   Power Profile    = 'Equilibrado'
+[    0,1974]   Power States (min/max)
+[    0,1976]     AC             = 5% / 100%
+[    0,1998]     Battery        = 5% / 100%
+[    0,1999] 
+[    0,1999] CPU Extensions Detected:
+[    0,1999]   
+[    0,2000] 
+[    0,2000] Graphics Adapters Detected:
+[    0,2181]   GPU              = Intel(R) HD Graphics
+[    0,2182]   Driver Version   = 10.18.10.4885
+[    0,2182] 
+[    0,2193]   GPU              = Microsoft Basic Render Driver
+[    0,2194]   Driver Version   = 10.0.22000.1
+[    0,2194] 
+[    0,2195] Allocating host memory for virtual systems...
+[    0,2310]   EE Main Memory                   @ 0x00000145B0C50000 -> 0x00000145B9B50000 [143mb]
+[    0,2311]   IOP Main Memory                  @ 0x00000145B9B50000 -> 0x00000145C1C50000 [129mb]
+[    0,2311]   VU0/1 On-Chip Memory             @ 0x00000145C1C50000 -> 0x00000145C1D50000 [1mb]
+[    0,2311]   VTLB Virtual Map                 @ 0x00000145C1D50000 -> 0x00000145C2550000 [8mb]
+[    0,2312]   VTLB Address Map                 @ 0x00000145C2550000 -> 0x00000145C2950000 [4mb]
+[    0,2312]   R5900 Recompiler Cache           @ 0x00000145C2950000 -> 0x00000145C6950000 [64mb]
+[    0,2312]   R3000A Recompiler Cache          @ 0x00000145C6950000 -> 0x00000145C8950000 [32mb]
+[    0,2312]   Micro VU0 Recompiler Cache       @ 0x00000145C9950000 -> 0x00000145CD950000 [64mb]
+[    0,2313]   Micro VU1 Recompiler Cache       @ 0x00000145CD950000 -> 0x00000145D1950000 [64mb]
+[    0,2313]   VIF0 Unpack Recompiler Cache     @ 0x00000145C8950000 -> 0x00000145C9150000 [8mb]
+[    0,2313]   VIF1 Unpack Recompiler Cache     @ 0x00000145C9150000 -> 0x00000145C9950000 [8mb]
+[    0,2313]   VIF Unpack Recompiler Cache      @ 0x00000145D1950000 -> 0x00000145D1A50000 [1mb]
+[    0,2314]   GS Software Renderer             @ 0x00000145D1A50000 -> 0x00000145D5A50000 [64mb]
+[    0,2365] Fastmem area: 00000145D5A50000 - 00000146D5A4FFFF
+[    0,2509] Generating SSE-optimized unpacking functions for VIF interpreters...
+[    0,2511] Unpack function generation complete.  Generated function statistics:
+[    0,2512]   Reserved buffer    : 1048576 bytes @ 0x00000145D1950000
+[    0,2512]   x86 code generated : 7094 bytes
+[    0,2512] 
+[    0,2533] SDLInputSource: Using Controller DB from resources.
+[    0,3387] SDLInputSource: 885 gamepad mappings are loaded.
+[    0,9514] Surface refresh rate: 59.973125 Hz
+[    0,9522] Enumerated 0 devices
+[    1,0148] Loading BIOS...
+[    1,0155] BIOS Found: Japan   v02.20(05/09/2006)  Console 20060905-125923
+[    1,0564] Mechacon version: 0x00020603
+[    1,0565] Opening CDVD...
+[    1,0626] isoFile open ok: C:\KH\king.iso
+[    1,0627]   Image type  = DVD
+[    1,0627]   blocks      = 1519088
+[    1,0627]   offset      = 0
+[    1,0627]   blocksize   = 2048
+[    1,0628]   blockoffset = 24
+[    1,0628]  * CDVD Disk Open: DVD, Single layer or unknown:
+[    1,0628]  * * Track 1: Data (Mode 1) (1519088 sectors)
+[    1,0629] ISOReader: PVD found at index 0
+[    1,0635] ISOReader: PVD found at index 0
+[    1,0636] (SYSTEM.CNF) Detected PS2 Disc = cdrom0:\SLPS_251.05;1
+[    1,0636] (SYSTEM.CNF) Software version = 1.01
+[    1,0636] (SYSTEM.CNF) Disc region type = NTSC
+[    1,0637] cdvdLoadElf(): 'cdrom0:\SLPS_251.05;1' -> 'SLPS_251.05' in ISO.
+[    1,0823] Initializing Elf: 3778176 bytes
+[    1,0840] GameDB: Has not been initialized yet, initializing...
+[    1,3963] GameDB: 12841 games on record (loaded in 312,22ms)
+[    1,3964] Disc changed to king.iso.
+[    1,3966]   Name: キングダム ハーツ
+[    1,3966]   Serial: SLPS-25105
+[    1,3966]   Version: 1.01
+[    1,3967]   CRC: DB557147
+[    1,3979] No game settings found (tried 'C:\Tools\PCSX2\gamesettings\DB557147.ini')
+[    1,3979] Applying settings...
+[    1,6666] Reopening memory cards...
+[    1,6675] McdSlot 0 [File]: Mcd001.ps2 [8 MB, UNFORMATTED]
+[    1,6683] McdSlot 1 [File]: Mcd002.ps2 [8 MB, UNFORMATTED]
+[    1,6793] HLE Host: Set 'host:' root path to: C:\KH
+[    1,6806] EE/iR5900 Recompiler Reset
+[    1,8756] iR3000A Recompiler reset.
+[    1,9680] Resetting host memory for virtual systems...
+[    4,8269] Time Zone Offset: GMT+07:00
+[    4,8270] Time Zone Location: Bangkok
+[    4,8270] DST: Winter Time
+[    4,8271] Time Format: 24-Hour
+[    4,8271] Date Format: YYYY/MM/DD
+[    4,8272] System Time Basis: Operating System Time
+[    4,8272] Resulting System Time: 2026-11-27 06:57:17
+[    4,8272] Close virtual disk tray
+[    4,8272] Media already loaded (fast boot)
+[    4,8273] Opening GS...
+[    4,8342] D3D12CreateDevice() for automatic renderer failed: 887A0004
+[    4,8343] Sampler feedback tier 0.9 or Direct3D 12 not found for Intel GPU, using Direct3D 11.
+[    4,8506] D3D11: Adapter: Intel(R) HD Graphics
+[    4,8509] acquireRenderWindow() recreate=true fullscreen=true render_to_main=false surfaceless=false
+[    4,9027] Surface refresh rate: 59.973125 Hz
+[    4,9050] D3D11: Creating a 1366x768 flip-discard windowed swap chain
+[    4,9106] D3D11: Swap chain buffer size: 1366x768
+[    4,9169] Read 129 entries from 'C:\Tools\PCSX2\cache\d3d_shaders_sm50.idx'
+[    4,9172] D3D11: DXTn Texture Compression: Supported
+[    4,9172] D3D11: BC6/7 Texture Compression: Supported
+[    4,9172] D3D11: Conservative Depth: Supported
+[    4,9172] D3D11: Depth Testing and Sampling: Supported
+[    4,9172] D3D11: RGBA16 UNORM Hardware Blending: Supported
+[    4,9173] D3D11: Rasterizer Ordered Views: Not Supported
+[    5,0999] D3D11 Graphics Driver Info:
+[    5,1003] D3D_FEATURE_LEVEL_11_0
+[    5,1004] VID: 0x8086 PID: 0x0F31
+[    5,1004] Intel(R) HD Graphics
+[    5,1004] Driver Version: 10.18.10.4885
+[    5,1260] Opening SPU2...
+[    5,1313] Creating Cubeb audio stream, sample rate = 48000, expansion = Disabled, buffer = 50, latency = 20, stretching enabled, driver = , device = 
+[    5,6498] cubeb_wasapi.cpp:2019:default device period: 100000, minimum device period: 26667
+[    5,6499] cubeb_wasapi.cpp:2034:Minimum latency in frames: 480
+[    5,6500] Minimum latency: 10 ms (480 audio frames)
+[    5,6508] Allocated buffer of 38400 frames for buffer of 50 ms [expansion Disabled (block size 128), stretch enabled, target size 2432].
+[    5,6511] cubeb_wasapi.cpp:2724:(00000146DF76A100) Setup render: device=0000000000000000
+[    5,7627] cubeb_wasapi.cpp:2440:Setup requested=[f=2 r=48000 c=2 l=3] mix=[f=2 r=48000 c=2 l=3]
+[    5,9553] cubeb_wasapi.cpp:2538:Buffer size is: 1056 for render
+[    5,9554] 
+[    6,1106] cubeb_wasapi.cpp:2791:Target sample rate: 48000
+[    6,1107] cubeb_resampler_internal.h:553:Input and output sample-rate match, target rate of 48000Hz
+[    6,1107] cubeb_wasapi.cpp:2999:Follow the system default input or/and output devices
+[    6,1113] cubeb_wasapi.cpp:3027:Stream init successful (00000146DF76A100)
+[    6,2810] Initializing Pad...
+[    6,2811] OSD [ControllerNotConfigured]: El mando 1 no tiene sus botones configurados.
+[    6,2812] Initializing SIO2...
+[    6,2812] Initializing SIO0...
+[    6,2812] Opening DEV9...
+[    6,2813] DEV9: DEV9init
+[    6,2817] DEV9: DEV9init2
+[    6,2817] DEV9: DEV9init3
+[    6,2819] cubeb_wasapi.cpp:1552:MMCSS render thread promoted (task index 147)
+[    6,3081] DEV9: DEV9init ok
+[    6,3082] DEV9: DEV9open
+[    6,3082] Opening USB...
+[    6,3083] Opening FW...
+[    6,3097] Frame rate: 60, target speed: 1, target frame rate: 60, ticks per frame: 166666
+[    6,3674] VM subsystems initialized in 5413,93 ms
+[    6,3890] # Initialize memory (rev:4.00, ctm:196Mhz, cpuclk:147Mhz detected)
+[    6,5639] R3000 Debugger: Branch to 0x890 (SYSMEM). Clearing modules.
+[    6,5706] RegisterLibraryEntries: excepman version 1.01
+[    6,5777] RegisterLibraryEntries:  intrman version 1.02
+[    6,5783] RegisterLibraryEntries:   ssbusc version 1.01
+[    6,5810] RegisterLibraryEntries:  dmacman version 1.02
+[    6,5872] RegisterLibraryEntries:  timrman version 1.01
+[    6,5880] RegisterLibraryEntries:  sysclib version 1.01
+[    6,5884] RegisterLibraryEntries:    stdio version 1.01
+[    6,5888] RegisterLibraryEntries:  heaplib version 1.01
+[    6,5928] FW: read mem 0x1f80847c: 0x10000001
+[    6,5929] FW: write mem 0x1f808414: 0x417f0000
+[    6,5929] FW: read mem 0x1f808400: 0xffc00001
+[    6,5929] FW: write mem 0x1f80844c: 0xffffffff
+[    6,5930] FW: write mem 0x1f808420: 0xffffffff
+[    6,5930] FW: write mem 0x1f808428: 0xffffffff
+[    6,5930] FW: write mem 0x1f808430: 0xffffffff
+[    6,5960] RegisterLibraryEntries:   thbase version 1.01
+[    6,5967] RegisterLibraryEntries:  thevent version 1.01
+[    6,5969] RegisterLibraryEntries:  thsemap version 1.01
+[    6,5970] RegisterLibraryEntries:  thmsgbx version 1.01
+[    6,5972] RegisterLibraryEntries:  thfpool version 1.01
+[    6,5973] RegisterLibraryEntries:  thvpool version 1.01
+[    6,6005] RegisterLibraryEntries:   vblank version 1.01
+[    6,6029] RegisterLibraryEntries:    ioman version 1.02
+[    6,6056] RegisterLibraryEntries:  modload version 1.01
+[    6,6086] RegisterLibraryEntries:   romdrv version 2.01
+[    6,6095] RegisterLibraryEntries:    stdio version 1.02
+[    6,6112] RegisterLibraryEntries:   sifman version 1.01
+[    6,6124] 
+[    6,6126] PlayStation 2 ======== Hard reset boot
+[    6,6134]  ROMGEN=2006-0905, IOP info (CPUID=1f, CACH_CONFIG=14000200, 2MB, IOP mode)
+[    6,6141]  <20060905-125923,ROMconf,PS20220WC20060905.bin:11824>
+[    6,6630] # Total accessable memory size: 32 MB (B:2:8:0) (400:2:7c30)
+[    6,6683] # TLB spad=0 kernel=1:12 default=13:30 extended=31:38
+[    7,8820] # Initialize Start.
+[    7,8837] # Initialize GS ...
+[    7,8838] # Initialize INTC ...
+[    7,8839] # Initialize TIMER ...
+[    7,8841] # Initialize DMAC ...
+[    7,8845] # Initialize VU1 ...
+[    7,8863] # Initialize VIF1 ...
+[    7,8867] # Initialize GIF ...
+[    7,8868] # Initialize VU0 ...
+[    7,8874] # Initialize VIF0 ...
+[    7,8876] # Initialize IPU ...
+[    7,8884] # Initialize FPU ...
+[    7,8885] # Initialize User Memory ...
+[    8,0683] # Initialize Scratch Pad ...
+[    8,0686] # Initialize Done.
+[    8,0727] 
+[    8,0728] EE DECI2 Manager version 0.06 Sep  5 2006 12:57:08
+[    8,0729]   CPUID=2e20, BoardID=0, ROMGEN=2006-0905, 32M
+[    8,0729] 
+[    8,0737] RegisterLibraryEntries:   sifcmd version 1.01
+[    8,0769] ISOReader: PVD found at index 0
+[    8,0771] (SYSTEM.CNF) Detected PS2 Disc = cdrom0:\SLPS_251.05;1
+[    8,0771] (SYSTEM.CNF) Software version = 1.01
+[    8,0771] (SYSTEM.CNF) Disc region type = NTSC
+[    8,0774] ISOReader: PVD found at index 0
+[    8,0774] cdvdLoadElf(): 'cdrom0:\SLPS_251.05;1' -> 'SLPS_251.05' in ISO.
+[    8,0887] Initializing Elf: 3778176 bytes
+[    8,1028] ELF Loading: cdrom0:\SLPS_251.05;1, Game CRC = DB557147, EntryPoint = 0x00100008
+[    8,1171] RegisterLibraryEntries:  cdvdman version 1.01
+[    8,1241] RegisterLibraryEntries:  cdvdfsv version 1.01
+[    8,1350] RegisterLibraryEntries:  secrman version 1.03
+[    8,1356] RegisterLibraryEntries:   eesync version 1.01
+[    8,1362] 
+[    8,1363] IOP Realtime Kernel Ver.0.9.1
+[    8,1364]     Copyright 1999 (C) Sony Computer Entertainment Inc. 
+[    8,1405] Reboot service module.(99/11/10)
+[    8,1547] cdvd driver module version 0.1.1 (C)SCEI
+[    8,1563] Load File service.(99/11/05)
+[    8,1566] Multi Threaded Fileio module.(99/11/15) 
+[    8,1567] iop heap service (99/11/03)
+[    8,1724] loadelf: fname cdrom0:SLPS_251.05;1 secname all
+[    8,1726] loadelf version 3.30
+[    8,2728] Input ELF format filename = cdrom0:SLPS_251.05;1
+[    9,9370] 1 00100000 0038db18 .........................................................
+[    9,9371] Loaded, cdrom0:SLPS_251.05;1
+[    9,9374] start address 0x100008
+[    9,9375] gp address 00000000
+[    9,9397] # Restart Without Memory Clear.
+[    9,9518] # Initialize GS ...
+[    9,9521] # Initialize INTC ...
+[    9,9522] # Initialize TIMER ...
+[    9,9528] # Initialize DMAC ...
+[    9,9529] # Initialize VU1 ...
+[    9,9530] # Initialize VIF1 ...
+[    9,9531] # Initialize GIF ...
+[    9,9531] # Initialize VU0 ...
+[    9,9532] # Initialize VIF0 ...
+[    9,9532] # Initialize IPU ...
+[    9,9533] # Initialize FPU ...
+[    9,9533] # Initialize Scratch Pad ...
+[    9,9534] # Restart Without Memory Clear Done.
+[    9,9546] ELF cdrom0:\SLPS_251.05;1 with entry point at 0x00100008 is executing.
+[    9,9547] ELF changed, active CRC DB557147 (cdrom0:\SLPS_251.05;1)
+[    9,9601] Found 1 game patches in SLPS-25105_DB557147.pnach.
+[    9,9607] Applying core settings...
+[    9,9617] GameDB: Enabled GS Hardware Fix: nativeScaling to [mode=3]
+[    9,9619] Updating CPU configuration...
+[    9,9620] iR3000A Recompiler reset.
+[   10,2606] iR3000A Recompiler reset.
+[   10,3324] EE/iR5900 Recompiler Reset
+[   10,4065] BIOS: Successfully found the instruction pattern. Assuming the thread list is here: 8001ac00
+[   10,4131] UpdateVSyncRate: Mode Changed to NTSC.
+[   10,4131] Frame rate: 59.829998, target speed: 1, target frame rate: 59.829998, ticks per frame: 167140
+[   10,4132] Set GS CRTC configuration. NTSC 640x448 @ 59.940 (59.82) Interlaced (FIELD)
+[   10,4136] UpdateVSyncRate: Mode Changed to NTSC.
+[   10,4137] Frame rate: 59.94, target speed: 1, target frame rate: 59.94, ticks per frame: 166833
+[   10,4291] Get Reboot Request From EE
+[   10,4338] R3000 Debugger: Branch to 0x890 (SYSMEM). Clearing modules.
+[   10,4447] RegisterLibraryEntries: excepman version 1.01
+[   10,4503] RegisterLibraryEntries:  intrman version 1.02
+[   10,4509] RegisterLibraryEntries:   ssbusc version 1.01
+[   10,4535] RegisterLibraryEntries:  dmacman version 1.02
+[   10,4558] RegisterLibraryEntries:  timrman version 1.01
+[   10,4577] RegisterLibraryEntries:  sysclib version 1.01
+[   10,4580] RegisterLibraryEntries:    stdio version 1.01
+[   10,4592] RegisterLibraryEntries:  heaplib version 1.01
+[   10,4660] RegisterLibraryEntries:   thbase version 1.01
+[   10,4664] RegisterLibraryEntries:  thevent version 1.01
+[   10,4665] RegisterLibraryEntries:  thsemap version 1.01
+[   10,4667] RegisterLibraryEntries:  thmsgbx version 1.01
+[   10,4668] RegisterLibraryEntries:  thfpool version 1.01
+[   10,4669] RegisterLibraryEntries:  thvpool version 1.01
+[   10,4714] RegisterLibraryEntries:   vblank version 1.01
+[   10,4756] RegisterLibraryEntries:    ioman version 1.02
+[   10,4821] RegisterLibraryEntries:  modload version 1.01
+[   10,4841] RegisterLibraryEntries:   romdrv version 2.01
+[   10,4865] RegisterLibraryEntries:    stdio version 1.02
+[   10,4888] RegisterLibraryEntries:   sifman version 1.01
+[   10,4906] 
+[   10,4908] PlayStation 2 ======== Update rebooting..
+[   10,5005] RegisterLibraryEntries:  cdvdman version 1.01
+[   10,5039] RegisterLibraryEntries:  secrman version 1.03
+[   10,5054] RegisterLibraryEntries:  sio2man version 1.01
+[   10,5244] RegisterLibraryEntries:    mcman version 1.01
+[   10,9309] R3000 Debugger: Branch to 0x890 (SYSMEM). Clearing modules.
+[   10,9574] RegisterLibraryEntries: excepman version 1.01
+[   10,9667] RegisterLibraryEntries:  intrman version 1.02
+[   10,9684] RegisterLibraryEntries:   ssbusc version 1.01
+[   10,9747] RegisterLibraryEntries:  dmacman version 1.02
+[   10,9828] RegisterLibraryEntries:  timrman version 1.02
+[   10,9895] RegisterLibraryEntries:  sysclib version 1.03
+[   10,9899] RegisterLibraryEntries:    stdio version 1.02
+[   10,9941] RegisterLibraryEntries:  heaplib version 1.01
+[   11,0168] RegisterLibraryEntries:   thbase version 1.01
+[   11,0173] RegisterLibraryEntries:  thevent version 1.01
+[   11,0175] RegisterLibraryEntries:  thsemap version 1.01
+[   11,0177] RegisterLibraryEntries:  thmsgbx version 1.01
+[   11,0178] RegisterLibraryEntries:  thfpool version 1.01
+[   11,0179] RegisterLibraryEntries:  thvpool version 1.01
+[   11,0251] RegisterLibraryEntries:   vblank version 1.01
+[   11,0349] RegisterLibraryEntries:    ioman version 1.04
+[   11,0471] RegisterLibraryEntries:  modload version 1.05
+[   11,0499] RegisterLibraryEntries:   romdrv version 2.01
+[   11,0522] RegisterLibraryEntries:    stdio version 1.03
+[   11,0559] RegisterLibraryEntries:   sifman version 1.01
+[   11,0574] 
+[   11,0577] PlayStation 2 ======== Update reboot complete
+[   11,0630] RegisterLibraryEntries:   sifcmd version 1.01
+[   11,0827] RegisterLibraryEntries:  cdvdman version 1.01
+[   11,0834] cdvdman Init
+[   11,0962] RegisterLibraryEntries:  cdvdfsv version 1.01
+[   11,1057] RegisterLibraryEntries:  secrman version 1.03
+[   11,1065] RegisterLibraryEntries:   eesync version 1.01
+[   11,1086] 
+[   11,1087] IOP Realtime Kernel Ver. 2.1
+[   11,1107]     Copyright 1999-2001 (C) Sony Computer Entertainment Inc. 
+[   11,1124] Reboot service module.(99/11/10)
+[   11,1161] cdvd driver module version 0.1.1 (C)SCEI
+[   11,1186] Load File service.(99/11/05)
+[   11,1189] Multi Threaded Fileio module.(99/11/15) 
+[   11,1193] iop heap service (99/11/03)
+[   11,1468] loadmodule: fname cdrom0:SIO2MAN.IRX args 0 arg 
+[   11,2392] RegisterLibraryEntries:  sio2man version 2.03
+[   11,2414] loadmodule: id 25, ret 0
+[   11,2459] loadmodule: fname cdrom0:SIO2D.IRX args 0 arg 
+[   11,2487] RegisterLibraryEntries:    sio2d version 2.03
+[   11,2498] loadmodule: id 26, ret 0
+[   11,2501] loadmodule: fname cdrom0:DBCMAN.IRX args 0 arg 
+[   11,2521] RegisterLibraryEntries:   dbcman version 1.01
+[   11,2535] loadmodule: id 27, ret 0
+[   11,2538] loadmodule: fname cdrom0:DS2O.IRX args 0 arg 
+[   11,2603] loadmodule: id 28, ret 0
+[   11,2614] loadmodule: fname cdrom0:DS2O.IRX args 0 arg 
+[   11,2644] loadmodule: id 29, ret 0
+[   11,2669] loadmodule: fname cdrom0:MCMAN.IRX args 0 arg 
+[   11,3053] RegisterLibraryEntries:    mcman version 2.06
+[   11,3079] loadmodule: id 30, ret 2
+[   11,3082] loadmodule: fname cdrom0:MCSERV.IRX args 0 arg 
+[   11,3140] RegisterLibraryEntries:   mcserv version 2.01
+[   11,3155] loadmodule: id 31, ret 2
+[   11,3158] loadmodule: fname cdrom0:LIBSD.IRX args 0 arg 
+[   11,3229] RegisterLibraryEntries:    libsd version 1.05
+[   11,3234] loadmodule: id 32, ret 0
+[   11,3237] loadmodule: fname cdrom0:LIBSSL.IRX args 0 arg 
+[   11,4307] [44mSquareSounds SoundDriver Feb 24 2002 17:14:55[0m
+[   11,4311] loadmodule: id 33, ret 2
+[   11,4317] loadmodule: fname cdrom0:DEV9.IRX args 0 arg 
+[   11,4575] dev9: unknown dev9 hardware.
+[   11,4581] loadmodule: id 34, ret 1
+[   11,4584] loadmodule: fname cdrom0:ATAD.IRX args 0 arg 
+[   11,4719] loadmodule: id -200, ret 1
+[   11,5954] KINGDOM.IDX;1 len = 57344
+[   11,7993] 044900:044900 03bfd8:03c000:03bfd8 0000:0000 1:00000 3:000 4:000 5:000 6:0000 7:0000 8:0000
+[   12,4950] 044900:044900 03bfd8:0361e0:0361a8 0000:0000 1:00000 3:000 4:000 5:000 6:0000 7:0000 8:0000
+[   12,7044] Pad: DS2 Config Finished - P1/S1 - AL: On - AB: Locked - VS: Normal - VL: Normal - RB: D+A+P (0x0003FFFF)
+[   12,8151] 044900:044900 03bfd8:0361e0:0361a8 0000:0000 1:00000 3:000 4:000 5:000 6:0000 7:0000 8:0000
+[   13,0428] 044900:044900 03bfd8:035e60:035e18 0000:0000 1:00000 3:000 4:000 5:000 6:0000 7:0000 8:0380
+[   13,3907] 044900:044900 03bfd8:0354a0:035448 09c0:0000 1:00000 3:000 4:000 5:000 6:0000 7:0000 8:0380

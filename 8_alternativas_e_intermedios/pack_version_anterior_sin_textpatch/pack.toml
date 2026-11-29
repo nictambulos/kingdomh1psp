@@ -1,0 +1,40 @@
+format = 1
+
+[id]
+serial = "SLPS-25105"
+version = "1.01"
+region = "NTSC-J"
+boot_elf = "SLPS_251.05"
+psp_title = "Kingdom Hearts (Japan)"
+
+[verify]
+system_cnf_boot2 = 'cdrom0:\SLPS_251.05;1'
+elf_size = 3778176
+elf_sha256 = "c896293b800622f552be148d7e41526ab88a7dd5fcf73a5e74b6d7c6f8f9f45c"
+
+[memory]
+code = [0x00100000, 0x00275000]
+data_end = 0x0048DB18
+bss_end = 0x0066F018
+ram_end_psp = 0x01C00000
+
+[runtime]
+cfg = "ps2rc.cfg"
+psp_module = "PS2RC"
+
+[translate]
+variant = "v0"
+unit = "main"
+
+[build]
+translation = "{work}/trans"
+hooks = "hooks.def"
+sources = ["src"]
+pkg_out = "{work}/psp"
+
+[run]
+discmap = "{work}/discmap.txt"
+out = "{work}/runs"
+
+[stage]
+files = []

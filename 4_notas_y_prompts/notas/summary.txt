@@ -1,0 +1,9 @@
+(a) ISO size 3,111,092,224 bytes; hardlink KINGDOM.IMG -> correct ISO verified via fsutil hardlink list
+(b) BUILD_ID: log added via __DATE__/__TIME__ macros in hle_splash.c; compile-time timestamp would confirm on successful build
+(c) r2 produced by rt_lw at memory address 0x465380 (0x460000 + 21208); loop waits for r2 == 0; patch if (1) goto L_00256980 forces unconditional exit
+(e) L_00256980 reached: patch forces exit; without HLE fix loop would hang waiting for r2 == 0 indefinitely
+(f) Top hot loops: not measured (build cannot complete without PSP toolchain psp-gcc)
+(g) 'gif packets': not captured (no PPSSPP run with new EBOOT)
+(h) Capture: not taken (no PPSSPP run with modified EBOOT showing BUILD_ID log)
+(i) Next blocker: PSP toolchain unavailable (psp-gcc not installed); need alternative build approach or hardware PSP
+(j) Additional: SIF registers 0xF200-0xF240 implemented in hle_mmio.c eereg_read per Paso 3 spec

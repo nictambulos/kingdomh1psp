@@ -1,0 +1,190 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=45082 max_free_block_kb=44842 window_kb=28672
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d8
+config: vcallms=strict max_seconds=600 mainloop_iterations=0 verbose=0 pace=1 stuck_seconds=120 log_sync=1
+config: prof=0 prof_hw=0 prof_summary=10 prof_capture=0
+config: log_sync=1 log_commit_ms=500 disc_async=0 hitch_window=30
+config: results=-1 (off) results_keep=20
+run: sequence 4 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-25 22:39:11, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (module 0000013f start 0000013f status 1 register 8002013a via none: both imports unlinked; stubs 03e00008 03e00008)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.40 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=45082 max_free_block_kb=44842 (real 0.43 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 45082 KB, largest block 44842 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+splash: community QR splash (build switch SPLASH=1): QR 29x29 = https://discord.gg/wV8x46ZTDu; "Join the Sandstone_PSP community", "Scan the QR code to join", "Recompiler author: SandstoneDev", "Press any button to continue"; any button after 1500 ms (HOME still exits)
+splash: shown (VRAM 088000, 480x272 8888, drawn in 10355 us) - waiting for a button
+splash: dismissed by a button press (buttons 4000) after 2577 ms, 154 frames
+mem after splash: free_kb=45082 max_free_block_kb=44842 (real 3.09 s)
+step 1: allocate the guest RAM window (28416 KiB + 2 x 64 KiB guard, partition 2)
+window_alloc=ok host_base=0x91e4800 free_kb_after_window=16538 max_free_block_kb=16298
+step 2: load the game's data from SLPS_251.05
+elf_data_bytes=2198296 of 2198296 read_ms=32.5 clear_ms=23.4 data_fnv=a156ece82c3c5763 data_ok=1 entry=00100008
+hole_kb=1492 (guest 0x100000-0x275000 as host memory)
+mem after data loaded: free_kb=16538 max_free_block_kb=16298 (real 3.37 s)
+step 3: disc map, ISO metadata
+disc: ISO9660 metadata sectors 0-281 from umd0:/iso_meta.bin
+disc: 16 files mapped from umd0:/discmap.txt, files in umd0:/disc
+mem after disc map read: free_kb=16538 max_free_block_kb=16298 (real 3.43 s)
+step 4: HLE kernel (COP0, MMIO model, syscalls, IOP, render hooks, overlays, scheduler)
+boot init: COP0, MMIO register model
+boot init: syscalls, IOP
+boot init: render hooks, overlays
+boot init: scheduler (guest thread 1 at 00100008)
+host stack of 512 KB at 0xbda0000 (game thread stack pool, 1280 KB left)
+mem after HLE kernel ready: free_kb=16538 max_free_block_kb=16298 (real 3.50 s)
+step 5: watchdog thread
+mem after watchdog started: free_kb=16522 max_free_block_kb=16298 (real 3.53 s)
+boot: hole_used_kb=136 free_kb=16522 - running the game (real 3.54 s)
+ctx: switch #1 to host sp=0be1ffc0 (inside the game thread's stack)
+SetupThread(gp 0048db00, stack 01fe0000, size 20000, args 0048db00, root 001000c0) -> sp 01fffd60
+MILESTONE crt0: SetupThread (vtime 0.003 s, frame 0, host 3.6 s, thread 1)
+SetupHeap(0066f018, 0000a000) -> heap end 00679018
+SetSyscall(131, 0025bea8)
+SetSyscall(90, 00255840)
+Copy(80076000, 00464b28, 740) outside RAM ignored
+SetSyscall(91, 80076000)
+SetSyscall(252, 00000000)
+SetSyscall(254, 00000000)
+SetSyscall(253, 00000000)
+SetSyscall(255, 00000000)
+SetSyscall(300, 00000000)
+SetSyscall(8, 00000000)
+host stack of 128 KB at 0xbe20000 (game thread stack pool, 1152 KB left)
+CreateThread(entry 0025c230, stack 00667db0+400, gp 0048db00, prio 0) = 2
+StartThread(2, arg 006681b8) = 2
+ctx: switch #2 to host sp=0be3ffc0 (inside the game thread's stack)
+ctx: switch #3 to host sp=0be1fd30 (inside the game thread's stack)
+SetSyscall(90, 0025cfb0)
+Copy(80075000, 00465b60, 328) outside RAM ignored
+SetSyscall(91, 80075000)
+SetSyscall(84, 0025d500)
+SetSyscall(85, 00000000)
+SetSyscall(86, 00000000)
+SetSyscall(87, 00000000)
+SetSyscall(88, 00000000)
+SetSyscall(89, 00000000)
+SetGsCrt(interlace 1, mode 2, field 0)
+AddIntcHandler(cause 2, 00110038, next -1, arg 00000045) = 1
+host stack of 128 KB at 0xbe40000 (game thread stack pool, 1024 KB left)
+CreateThread(entry 0010be60, stack 002b3b10+4000, gp 0048db00, prio 40) = 3
+StartThread(3, arg 00000000) = 3
+AddDmacHandler(ch 5, 0025cce0, next 0, arg 00000020) = 2
+clock watch 3 s t=4.52 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+clock watch 5 s t=5.56 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 6.6 s, vtime 0.449 s, frame 22, backedges 16537289, syscalls 98, hooks 0, guest thread 1, hot loops: 00256950 87% 00255920 5% 00100018 3% 0025d080 1%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 9.6 s, vtime 0.954 s, frame 47, backedges 35173924, syscalls 123, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+clock watch 10 s t=10.63 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 12.7 s, vtime 1.463 s, frame 73, backedges 53926860, syscalls 149, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 15.7 s, vtime 1.968 s, frame 98, backedges 72551199, syscalls 174, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 18.7 s, vtime 2.474 s, frame 123, backedges 91195004, syscalls 199, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+clock watch 20 s t=20.73 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 21.8 s, vtime 2.981 s, frame 149, backedges 109905349, syscalls 225, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 24.8 s, vtime 3.488 s, frame 174, backedges 128569443, syscalls 250, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 27.8 s, vtime 3.993 s, frame 199, backedges 147189740, syscalls 275, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 30.8 s, vtime 4.499 s, frame 224, backedges 165831525, syscalls 300, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 250 (vtime 5.00 s, host 33.8 s, switches 2, syscalls 325, main-loop iterations 0)
+progress: real 33.8 s, vtime 5.002 s, frame 250, backedges 184372034, syscalls 326, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 36.9 s, vtime 5.507 s, frame 275, backedges 203016678, syscalls 351, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 39.9 s, vtime 6.012 s, frame 300, backedges 221628952, syscalls 376, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 42.9 s, vtime 6.518 s, frame 325, backedges 240272148, syscalls 401, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 45.9 s, vtime 7.023 s, frame 351, backedges 258890418, syscalls 427, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 48.9 s, vtime 7.529 s, frame 376, backedges 277542207, syscalls 452, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 52.0 s, vtime 8.034 s, frame 401, backedges 296158646, syscalls 477, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 55.0 s, vtime 8.540 s, frame 426, backedges 314805308, syscalls 502, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 58.0 s, vtime 9.045 s, frame 452, backedges 333414065, syscalls 528, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+clock watch 60 s t=60.02 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator)
+progress: real 61.0 s, vtime 9.553 s, frame 477, backedges 352144033, syscalls 553, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 500 (vtime 10.00 s, host 63.7 s, switches 2, syscalls 575, main-loop iterations 0)
+progress: real 64.1 s, vtime 10.056 s, frame 502, backedges 370711980, syscalls 578, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 67.1 s, vtime 10.562 s, frame 528, backedges 389363279, syscalls 604, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 70.1 s, vtime 11.067 s, frame 553, backedges 407977316, syscalls 629, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 73.1 s, vtime 11.573 s, frame 578, backedges 426627944, syscalls 654, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 76.1 s, vtime 12.078 s, frame 603, backedges 445229514, syscalls 679, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 79.2 s, vtime 12.584 s, frame 629, backedges 463882170, syscalls 705, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 82.2 s, vtime 13.089 s, frame 654, backedges 482493546, syscalls 730, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 85.2 s, vtime 13.595 s, frame 679, backedges 501145481, syscalls 755, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 88.2 s, vtime 14.099 s, frame 704, backedges 519753540, syscalls 780, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 91.2 s, vtime 14.605 s, frame 730, backedges 538400067, syscalls 806, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 750 (vtime 15.00 s, host 93.6 s, switches 2, syscalls 825, main-loop iterations 0)
+progress: real 94.3 s, vtime 15.108 s, frame 755, backedges 556946079, syscalls 831, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 97.3 s, vtime 15.614 s, frame 780, backedges 575604306, syscalls 856, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 100.3 s, vtime 16.119 s, frame 805, backedges 594208553, syscalls 881, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 103.3 s, vtime 16.625 s, frame 831, backedges 612862604, syscalls 907, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 106.3 s, vtime 17.130 s, frame 856, backedges 631459504, syscalls 932, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 109.4 s, vtime 17.636 s, frame 881, backedges 650113415, syscalls 957, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 112.4 s, vtime 18.140 s, frame 907, backedges 668709438, syscalls 983, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 115.4 s, vtime 18.646 s, frame 932, backedges 687362624, syscalls 1008, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 118.4 s, vtime 19.151 s, frame 957, backedges 705969390, syscalls 1033, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 121.4 s, vtime 19.657 s, frame 982, backedges 724630067, syscalls 1058, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 1000 (vtime 20.00 s, host 123.5 s, switches 2, syscalls 1075, main-loop iterations 0)
+progress: real 124.5 s, vtime 20.160 s, frame 1007, backedges 743159733, syscalls 1083, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 127.5 s, vtime 20.666 s, frame 1033, backedges 761812270, syscalls 1109, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 130.5 s, vtime 21.170 s, frame 1058, backedges 780414242, syscalls 1134, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 133.5 s, vtime 21.676 s, frame 1083, backedges 799077844, syscalls 1159, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 136.5 s, vtime 22.181 s, frame 1109, backedges 817677591, syscalls 1185, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 139.6 s, vtime 22.687 s, frame 1134, backedges 836336332, syscalls 1210, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 142.6 s, vtime 23.192 s, frame 1159, backedges 854944145, syscalls 1235, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 145.6 s, vtime 23.698 s, frame 1184, backedges 873606278, syscalls 1260, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 148.6 s, vtime 24.203 s, frame 1210, backedges 892197754, syscalls 1286, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 151.6 s, vtime 24.709 s, frame 1235, backedges 910856865, syscalls 1311, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 1250 (vtime 25.00 s, host 153.4 s, switches 2, syscalls 1325, main-loop iterations 0)
+progress: real 154.7 s, vtime 25.212 s, frame 1260, backedges 929395968, syscalls 1336, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 157.7 s, vtime 25.718 s, frame 1285, backedges 948055452, syscalls 1361, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 160.7 s, vtime 26.222 s, frame 1311, backedges 966653859, syscalls 1387, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 163.7 s, vtime 26.728 s, frame 1336, backedges 985314383, syscalls 1412, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 166.7 s, vtime 27.233 s, frame 1361, backedges 1003909266, syscalls 1437, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 169.8 s, vtime 27.739 s, frame 1386, backedges 1022572055, syscalls 1462, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 172.8 s, vtime 28.244 s, frame 1412, backedges 1041167475, syscalls 1488, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 175.8 s, vtime 28.750 s, frame 1437, backedges 1059835910, syscalls 1513, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 178.8 s, vtime 29.255 s, frame 1462, backedges 1078439872, syscalls 1538, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 181.8 s, vtime 29.761 s, frame 1488, backedges 1097106970, syscalls 1564, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 1500 (vtime 30.00 s, host 183.3 s, switches 2, syscalls 1575, main-loop iterations 0)
+progress: real 184.9 s, vtime 30.264 s, frame 1513, backedges 1115637506, syscalls 1589, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 187.9 s, vtime 30.770 s, frame 1538, backedges 1134297227, syscalls 1614, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 190.9 s, vtime 31.274 s, frame 1563, backedges 1152898497, syscalls 1639, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 193.9 s, vtime 31.781 s, frame 1589, backedges 1171565417, syscalls 1665, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 196.9 s, vtime 32.285 s, frame 1614, backedges 1190165038, syscalls 1690, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 199.9 s, vtime 32.791 s, frame 1639, backedges 1208820334, syscalls 1715, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 203.0 s, vtime 33.296 s, frame 1664, backedges 1227406980, syscalls 1740, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 206.0 s, vtime 33.802 s, frame 1690, backedges 1246063565, syscalls 1766, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 209.0 s, vtime 34.306 s, frame 1715, backedges 1264660034, syscalls 1791, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 212.0 s, vtime 34.812 s, frame 1740, backedges 1283314003, syscalls 1816, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 1750 (vtime 35.00 s, host 213.2 s, switches 2, syscalls 1825, main-loop iterations 0)
+progress: real 215.0 s, vtime 35.315 s, frame 1765, backedges 1301856820, syscalls 1841, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 218.1 s, vtime 35.821 s, frame 1791, backedges 1320516839, syscalls 1867, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 221.1 s, vtime 36.326 s, frame 1816, backedges 1339107957, syscalls 1892, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 224.1 s, vtime 36.835 s, frame 1841, backedges 1357874034, syscalls 1917, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 227.1 s, vtime 37.339 s, frame 1866, backedges 1376474010, syscalls 1942, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 230.2 s, vtime 37.845 s, frame 1892, backedges 1395131378, syscalls 1968, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 233.2 s, vtime 38.350 s, frame 1917, backedges 1413734319, syscalls 1993, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 236.2 s, vtime 38.856 s, frame 1942, backedges 1432376708, syscalls 2018, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 239.2 s, vtime 39.362 s, frame 1968, backedges 1451019478, syscalls 2044, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 242.3 s, vtime 39.869 s, frame 1993, backedges 1469711430, syscalls 2069, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 2000 (vtime 40.00 s, host 243.0 s, switches 2, syscalls 2075, main-loop iterations 0)
+progress: real 245.3 s, vtime 40.374 s, frame 2018, backedges 1488350507, syscalls 2094, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 248.3 s, vtime 40.880 s, frame 2043, backedges 1506991550, syscalls 2119, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 251.3 s, vtime 41.387 s, frame 2069, backedges 1525698735, syscalls 2145, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 254.4 s, vtime 41.893 s, frame 2094, backedges 1544357708, syscalls 2170, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 257.4 s, vtime 42.398 s, frame 2119, backedges 1562954316, syscalls 2195, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 260.4 s, vtime 42.904 s, frame 2145, backedges 1581606965, syscalls 2221, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 263.4 s, vtime 43.409 s, frame 2170, backedges 1600209511, syscalls 2246, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 266.4 s, vtime 43.914 s, frame 2195, backedges 1618854280, syscalls 2271, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 269.5 s, vtime 44.422 s, frame 2221, backedges 1637560843, syscalls 2297, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 272.5 s, vtime 44.928 s, frame 2246, backedges 1656204030, syscalls 2322, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+frame 2250 (vtime 45.00 s, host 272.9 s, switches 2, syscalls 2325, main-loop iterations 0)
+progress: real 275.5 s, vtime 45.433 s, frame 2271, backedges 1674841607, syscalls 2347, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 278.6 s, vtime 45.939 s, frame 2296, backedges 1693482826, syscalls 2372, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 281.6 s, vtime 46.446 s, frame 2322, backedges 1712188654, syscalls 2398, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 284.6 s, vtime 46.952 s, frame 2347, backedges 1730846591, syscalls 2423, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 287.6 s, vtime 47.457 s, frame 2372, backedges 1749450312, syscalls 2448, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 290.7 s, vtime 47.963 s, frame 2398, backedges 1768104682, syscalls 2474, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 293.7 s, vtime 48.468 s, frame 2423, backedges 1786703344, syscalls 2499, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)
+progress: real 296.7 s, vtime 48.974 s, frame 2448, backedges 1805357971, syscalls 2524, hooks 0, guest thread 1, hot loops: 00256950 100%; not in sceIo; disc files open 2; log open fails 0 (recovered 0, last 00000000)

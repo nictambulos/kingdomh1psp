@@ -1,0 +1,9 @@
+PS2RC workspace (made by universal-ps2-recompiler's setup_ps2rc.py)
+
+PS2RC/      the engine at a pinned release - do not port inside it; `setup_ps2rc.py update` replaces it
+packs/      your game packs (linked into PS2RC/games/) - your own work
+work/       files made from your disc - never share, upload or commit anything from here
+refdocs/    public reference documents
+downloads/  release archives
+local.toml  PS2RC settings (edit here, then `setup_ps2rc.py link`)
+ps2rc-workspace.json  what is installed and how it was verified

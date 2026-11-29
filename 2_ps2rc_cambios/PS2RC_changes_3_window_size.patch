@@ -1,0 +1,13 @@
+diff --git a/a/hle/psp/hle_psp.c b/b/hle/psp/hle_psp.c
+index 410bf21..108f865 100644
+--- a/a/hle/psp/hle_psp.c
++++ b/b/hle/psp/hle_psp.c
+@@ -124,7 +124,7 @@ static int opt_heap_extra_kb, opt_mem_volatile, opt_mem_reserve_kb = -1, opt_mem
+ static int opt_mem_fake_model = -1;
+ static int cfg_movies = 1, cfg_audio = 1;          /* read here only for the reserve estimate (hle_movie / hle_audio_psp
+                                                       parse their own keys) */
+-static uint32_t window_size = 0x01BC0000u;         /* = WINDOW_SIZE + heap extra */
++static uint32_t window_size = WINDOW_SIZE;         /* = WINDOW_SIZE + heap extra (was a fixed 0x01BC0000: ignored ram_end_psp without heap_extra_kb) */
+ static unsigned heap_extra_kb_got, mem_reserve_kb_used;
+ static int vol_lock_rc = 0x7FFFFFFF;
+ static unsigned big_in_vol_kb, big_in_part_kb;

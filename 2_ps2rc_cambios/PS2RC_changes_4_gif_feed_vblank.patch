@@ -1,0 +1,75 @@
+diff --git a/a/hle/core/hle.h b/b/hle/core/hle.h
+index 498dd8e..d4c9b43 100644
+--- a/a/hle/core/hle.h
++++ b/b/hle/core/hle.h
+@@ -201,6 +201,8 @@ void hle_safe_point(R5900Ctx *c, uint64_t cost);   /* charge + deliver pending i
+ void hle_idle_advance(void);         /* nothing ready: jump to the next event and process it */
+ void hle_vsync_flag_update(void);    /* SetVSyncFlag targets (hle_syscall.c) */
+ void hle_frame_event(void);          /* VBlank start bookkeeping: wakes threads blocked in WK_VSYNC */
++void hle_pack_vblank(void) __attribute__((weak));   /* optional: the pack's renderer presents a frame at VBlank start */
++uint64_t hle_gs_priv_read(uint32_t off);              /* GS privileged register (0x12000000 + off): PMODE, DISPFB, DISPLAY */
+ void hle_wait_vsync(void);           /* block the current thread until the next VBlank start */
+ void hle_sched_dump(void);
+ void hle_intc_raise(int cause);      /* INTC cause 0..14 */
+diff --git a/a/hle/core/hle_mmio.c b/b/hle/core/hle_mmio.c
+index 3dacb51..c220b4a 100644
+--- a/a/hle/core/hle_mmio.c
++++ b/b/hle/core/hle_mmio.c
+@@ -27,6 +27,7 @@ uint32_t hle_gs_csr;
+ static uint32_t *eereg;                              /* 0x10000000-0x1000FFFF register file (32-bit view), 64 KB */
+ static uint8_t *vumem;                               /* 0x11000000-0x1100FFFF, 64 KB */
+ static uint64_t *gspriv;                             /* 0x12000000-0x12001FFF, 8 KB */
++uint64_t hle_gs_priv_read(uint32_t off) { return gspriv && off < 0x2000u ? gspriv[off >> 3] : 0; }
+ static uint64_t timer_base[4];
+ static uint64_t dma_kicks[10], dma_qwords[10];
+ /* GIF PATH3 masking as a renderer's DMA queue may use it (VIF command 0x21): it writes VIF MSKPATH3(1) straight
+@@ -265,10 +266,15 @@ void hle_dma_kick(R5900Ctx *c, int ch)
+         /* VIF0/VIF1/GIF/IPU/SIF: graphics/MPEG/IOP data is otherwise dropped; the transfer completes immediately.
+            GIF (ch 2) is handed to the pack's GS back-end so real game drawing data is not lost. */
+         if (ch == 2 && hle_gs_gif_feed) {
+-            if (mode == 0) {
+-                uint32_t pa = sadr & 0x1FFFFFF0u;
+-                if (pa < hle_ram_end && (uint64_t)pa + 16ull * qwc <= hle_ram_end)
+-                    hle_gs_gif_feed(hle_ram + pa, 16u * qwc);
++            if (mode == 0) {                         /* normal: qwc qwords at MADR (bit 31: scratchpad) */
++                if (madr & 0x80000000u) {
++                    uint32_t so = madr & (HLE_SPR_SIZE - 16);
++                    if (so + 16ull * qwc <= HLE_SPR_SIZE) hle_gs_gif_feed(hle_spr + so, 16u * qwc);
++                } else {
++                    uint32_t pa = madr & 0x1FFFFFF0u;
++                    if (pa < hle_ram_end && (uint64_t)pa + 16ull * qwc <= hle_ram_end)
++                        hle_gs_gif_feed(hle_ram + pa, 16u * qwc);
++                }
+             } else if (mode == 1) {                  /* source chain: each tag's data block is a GIF packet */
+                 int guard = 0, end = 0;
+                 uint32_t cur = tadr;
+@@ -284,9 +290,14 @@ void hle_dma_kick(R5900Ctx *c, int ch)
+                     default: data = cur + 16; end = 1; break;
+                     }
+                     if (n) {
+-                        uint32_t pa = data & 0x1FFFFFF0u;
+-                        if (pa < hle_ram_end && (uint64_t)pa + 16ull * n <= hle_ram_end)
+-                            hle_gs_gif_feed(hle_ram + pa, 16u * n);
++                        if (data & 0x80000000u) {            /* data in the scratchpad */
++                            uint32_t so = data & (HLE_SPR_SIZE - 16);
++                            if (so + 16ull * n <= HLE_SPR_SIZE) hle_gs_gif_feed(hle_spr + so, 16u * n);
++                        } else {
++                            uint32_t pa = data & 0x1FFFFFF0u;
++                            if (pa < hle_ram_end && (uint64_t)pa + 16ull * n <= hle_ram_end)
++                                hle_gs_gif_feed(hle_ram + pa, 16u * n);
++                        }
+                     }
+                     if ((tag >> 31) & 1 && (chcr & 0x80)) end = 1;
+                 }
+diff --git a/a/hle/core/hle_sched.c b/b/hle/core/hle_sched.c
+index d0d6ab0..b66b835 100644
+--- a/a/hle/core/hle_sched.c
++++ b/b/hle/core/hle_sched.c
+@@ -449,6 +449,7 @@ void hle_frame_event(void)
+         HleThread *t = &threads[i];
+         if (t->status == TS_WAIT && t->wait_kind == WK_VSYNC) hle_make_ready(t);
+     }
++    if (hle_pack_vblank) hle_pack_vblank();               /* the pack's renderer: present the displayed GS buffer */
+     if (hle_frame % 250 == 0)
+         LOG("frame %llu (vtime %.2f s, host %.1f s, switches %llu, syscalls %llu, main-loop iterations %llu)\n",
+             (unsigned long long)hle_frame, (double)hle_vtime / EE_HZ, hle_host_seconds(),

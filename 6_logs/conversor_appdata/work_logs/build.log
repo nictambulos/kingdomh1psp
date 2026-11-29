@@ -1,0 +1,784 @@
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (50 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+Traceback (most recent call last):
+  File "C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py", line 22, in <module>
+    main()
+    ~~~~^^
+  File "C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py", line 18, in main
+    runpy.run_path(script, run_name="__main__")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\PS2_Workspace\PS2RC\ps2rc\pipeline\prepare_gen.py", line 467, in <module>
+    main()
+    ~~~~^^
+  File "C:\PS2_Workspace\PS2RC\ps2rc\pipeline\prepare_gen.py", line 393, in main
+    names = hook_names(defs)
+  File "C:\PS2_Workspace\PS2RC\ps2rc\pipeline\prepare_gen.py", line 101, in hook_names
+    text = open(defs_path, encoding="utf-8").read()
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\PS2_Workspace\\PS2RC\\games\\SLPS-25105_v1.01\\hooks.def'
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+--- obj/hle/hle_traces.o (rc 1)
+In file included from hle/hle_traces.c:74:
+hle/hooks.def:1:1: error: expected identifier or '(' before '<' token
+    1 | <!-- hooks.def - minimal, no hooks bound for stub pack -->
+      | ^
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2973 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 0 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (1 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/prepare_gen.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep --fix-mfc0 --zones 
+prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 2972 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 48 units + 2 generated files, 50 written or removed
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/layout_apply.py C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen_prep C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\gen
+layout_apply: 50 units -> 50 files (0 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/bind.py C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01\hooks.def C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_bind.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle
+bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pack.py cheader C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc/pipeline/patch_rt_header.py C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h --mode psp --alias call
+patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h (unchanged)
+
+$ psp-gcc -Ihle/rt -Ihle -Igen -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -std=gnu11 -fno-fast-math -fno-math-errno -frounding-math -ffp-contract=off -D_PSP_FW_VERSION=600 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -Wl,-zmax-page-size=128 -Wl,-Map=ps2rc.map obj/gen/hle_fnmap.o obj/gen/hle_zones.o obj/gen/main_000.o obj/gen/main_001.o obj/gen/main_002.o obj/gen/main_003.o obj/gen/main_004.o obj/gen/main_005.o obj/gen/main_006.o obj/gen/main_007.o obj/gen/main_008.o obj/gen/main_009.o obj/gen/main_010.o obj/gen/main_011.o obj/gen/main_012.o obj/gen/main_013.o obj/gen/main_014.o obj/gen/main_015.o obj/gen/main_016.o obj/gen/main_017.o obj/gen/main_018.o obj/gen/main_019.o obj/gen/main_020.o obj/gen/main_021.o obj/gen/main_022.o obj/gen/main_023.o obj/gen/main_024.o obj/gen/main_025.o obj/gen/main_026.o obj/gen/main_027.o obj/gen/main_028.o obj/gen/main_029.o obj/gen/main_030.o obj/gen/main_031.o obj/gen/main_032.o obj/gen/main_033.o obj/gen/main_034.o obj/gen/main_035.o obj/gen/main_036.o obj/gen/main_037.o obj/gen/main_038.o obj/gen/main_039.o obj/gen/main_040.o obj/gen/main_041.o obj/gen/main_042.o obj/gen/main_043.o obj/gen/main_044.o obj/gen/main_045.o obj/gen/main_tab.o obj/hle/exc_user.o obj/hle/hle_aw_psp.o obj/hle/hle_bind.o obj/hle/hle_bootpace.o obj/hle/hle_cfg.o obj/hle/hle_cfg_save.o obj/hle/hle_crt0.o obj/hle/hle_disc.o obj/hle/hle_fast.o obj/hle/hle_hitch.o obj/hle/hle_iop.o obj/hle/hle_main.o obj/hle/hle_mcfs_psp.o obj/hle/hle_me.o obj/hle/hle_mem_psp.o obj/hle/hle_memcard.o obj/hle/hle_mmio.o obj/hle/hle_model_psp.o obj/hle/hle_movie.o obj/hle/hle_overlay.o obj/hle/hle_pad.o obj/hle/hle_padmap.o obj/hle/hle_prof.o obj/hle/hle_prof_psp.o obj/hle/hle_psp.o obj/hle/hle_sce.o obj/hle/hle_sched.o obj/hle/hle_splash.o obj/hle/hle_syscall.o obj/hle/hle_traces.o obj/hle/hle_wavsrc.o obj/hle/r5900_rt.o obj/hle/hle_ctx.o obj/hle/ps2rc_kcall.o -lpspgu -lpsppower -lpsprtc -lpspmpeg -lpspaudio -lpspdebug -lpspdisplay -lpspge -lpspctrl -lpspnet -lpspnet_apctl -o ps2rc.elf
+
+
+$ psp-fixup-imports ps2rc.elf
+
+
+$ psp-strip ps2rc.elf -o ps2rc_strip.elf
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_main.o exc_main.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_asm.o exc_asm.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o exc_me.o exc_me.c
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -c -o ps2rc_sctrl.o ps2rc_sctrl.S
+
+
+$ psp-gcc -I. -I. -IC:\PS2_Workspace\PS2RC\toolchain\psp\include -IC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\include -O2 -G0 -Wall -D_PSP_FW_VERSION=660 -L. -LC:\PS2_Workspace\PS2RC\toolchain\psp\lib -LC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib -specs=C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxspecs -Wl,-q,-TC:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\linkfile.prx -Wl,-zmax-page-size=128 exc_main.o exc_asm.o exc_me.o ps2rc_sctrl.o C:\PS2_Workspace\PS2RC\toolchain\psp\sdk\lib\prxexports.o -nostdlib -lpspdebug -lpspdisplay_driver -lpspctrl_driver -lpspmodinfo -lpspsdk -lpspkernel -o ps2rc_exc.elf
+
+
+$ psp-fixup-imports ps2rc_exc.elf
+
+
+$ psp-prxgen ps2rc_exc.elf ps2rc_exc.prx
+

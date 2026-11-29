@@ -1,0 +1,15 @@
+{
+ "fingerprint": "f22e3c557bb0b65ba0c5ada675ca432b588a3c0285de2181b22b0fe9f88406c0",
+ "outputs": {
+  "C:\\Users\\lenovo 100\\AppData\\Local\\PS2RC\\work\\build\\ps2rc.elf": [
+   "file",
+   10008460
+  ],
+  "C:\\Users\\lenovo 100\\AppData\\Local\\PS2RC\\work\\build\\ps2rc_strip.elf": [
+   "file",
+   8918264
+  ]
+ },
+ "seconds": 2.4,
+ "time": "2026-11-26 00:57:06"
+}

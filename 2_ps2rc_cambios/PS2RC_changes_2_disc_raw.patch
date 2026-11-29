@@ -1,0 +1,97 @@
+diff --git a/a/hle/core/hle_disc.c b/b/hle/core/hle_disc.c
+index 72c319b..c4c250c 100644
+--- a/a/hle/core/hle_disc.c
++++ b/b/hle/core/hle_disc.c
+@@ -9,7 +9,9 @@
+ #include "hle.h"
+ #include "hle_prof.h"                          /* build 22: PZ_SCOPE zones */
+ 
+-typedef struct { uint32_t lsn, size; char iso[96], rel[96]; int h; uint32_t reads; uint64_t bytes; } DiscFile;
++typedef struct { uint32_t lsn, size; char iso[96], rel[96]; int h; uint32_t reads; uint64_t bytes; uint64_t base; } DiscFile;
++static DiscFile *raw_entry(void);
++static int use_raw(DiscFile *f);
+ static DiscFile *files;
+ static int nfiles;
+ /* the disc lock (psp/hle_psp.c; a no-op until an asynchronous reader thread of the pack exists, absent on
+@@ -45,7 +47,10 @@ static int open_entry(DiscFile *f)
+             LOG("disc: %s served from %s\n", f->iso, path);
+         }
+     f->h = hle_plat_open(path);
+-    if (f->h < 0) LOG("disc: cannot open %s\n", path);
++    if (f->h < 0) {
++        if (use_raw(f)) LOG("disc: %s served from the raw image (lsn %u)\n", f->iso, f->lsn);
++        else LOG("disc: cannot open %s\n", path);
++    }
+     return f->h;
+ }
+ 
+@@ -97,6 +102,23 @@ int hle_disc_init(const char *dir, const char *mapfile, const char *metafile)
+         line = nl ? nl + 1 : NULL;
+     }
+     free(text);
++    if (!raw_entry()) {                              /* a whole-disc image staged as disc/KINGDOM.IMG */
++        char path[512];
++        snprintf(path, sizeof path, "%s/KINGDOM.IMG", dir);
++        int h = hle_plat_open(path);
++        int64_t sz = h >= 0 ? hle_plat_size(h) : -1;
++        if (sz > 0 && sz < 0x100000000LL) {
++            if (nfiles == cap) files = realloc(files, (cap *= 2) * sizeof *files);
++            memmove(files + 1, files, (size_t)nfiles * sizeof *files);   /* lsn 0 first: the table stays sorted */
++            memset(&files[0], 0, sizeof files[0]);
++            files[0].size = (uint32_t)sz;
++            files[0].h = h;
++            snprintf(files[0].iso, sizeof files[0].iso, "KINGDOM.IMG");
++            snprintf(files[0].rel, sizeof files[0].rel, "KINGDOM.IMG");
++            nfiles++;
++            LOG("disc: raw image %s (%lld bytes) added at lsn 0\n", path, (long long)sz);
++        }
++    }
+     LOG("disc: %d files mapped from %s, files in %s\n", nfiles, mapfile, dir);
+     return nfiles > 0;
+ }
+@@ -164,7 +186,7 @@ static int64_t hle_disc_read_fd_unlocked(int idx, uint64_t off, void *dst, uint3
+     if (open_entry(f) < 0) return -1;
+     if (off >= f->size) return 0;
+     if (off + n > f->size) n = (uint32_t)(f->size - off);
+-    int64_t r = hle_plat_pread(f->h, off, dst, n);
++    int64_t r = hle_plat_pread(f->h, f->base + off, dst, n);
+     if (r > 0) {
+         bytes_read += (uint64_t)r;
+         f->bytes += (uint64_t)r;
+@@ -192,6 +214,22 @@ static DiscFile *raw_entry(void)
+     return NULL;
+ }
+ 
++/* a mapped file that was not extracted: every file is also inside the raw whole-disc image, at its LSN */
++static int use_raw(DiscFile *f)
++{
++    DiscFile *raw = raw_entry();
++    if (!raw || raw == f || (uint64_t)f->lsn * 2048 + f->size > raw->size) return 0;
++    if (raw->h < 0) {
++        char path[512];
++        snprintf(path, sizeof path, "%s/%s", hle_disc_dir, raw->rel);
++        raw->h = hle_plat_open(path);
++        if (raw->h < 0) return 0;
++    }
++    f->h = raw->h;
++    f->base = (uint64_t)f->lsn * 2048;
++    return 1;
++}
++
+ static DiscFile *file_of_lsn(uint32_t lsn)
+ {
+     int lo = 0, hi = nfiles - 1, best = -1;
+@@ -291,11 +329,12 @@ int hle_disc_read_lsn_quiet(uint32_t lsn, uint32_t nsect, void *dst)
+             for (int i = 0; i < noverrides; i++)
+                 if (strcmp(overrides[i].iso, f->iso) == 0) snprintf(path, sizeof path, "%s", overrides[i].path);
+             f->h = hle_plat_open(path);
++            if (f->h < 0) use_raw(f);
+         }
+         if (f->h >= 0 && foff < f->size) {
+             uint32_t n = cnt * 2048;
+             if (foff + n > f->size) n = (uint32_t)(f->size - foff);
+-            r = hle_plat_pread(f->h, foff, out + (size_t)s * 2048, n);
++            r = hle_plat_pread(f->h, f->base + foff, out + (size_t)s * 2048, n);
+             if (r > 0) { f->bytes += (uint64_t)r; bytes_read += (uint64_t)r; }
+             f->reads++;
+         } else if (f->h >= 0) r = 0;

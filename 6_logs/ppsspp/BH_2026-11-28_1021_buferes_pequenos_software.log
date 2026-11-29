@@ -1,0 +1,1080 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=41722 max_free_block_kb=41482 window_kb=32768
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d0
+config: vcallms=strict max_seconds=570 mainloop_iterations=0 verbose=0 pace=1 stuck_seconds=120 log_sync=1
+config: prof=0 prof_hw=0 prof_summary=10 prof_capture=0
+config: log_sync=1 log_commit_ms=500 disc_async=0 hitch_window=30
+config: results=-1 (off) results_keep=20
+run: sequence 164 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-28 10:12:34, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (module 0000013f start 0000013f status 1 register 8002013a via none: both imports unlinked; stubs 03e00008 03e00008)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.40 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=41722 max_free_block_kb=41482 (real 0.43 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 41722 KB, largest block 41482 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+step 1: allocate the guest RAM window (32768 KiB + 2 x 64 KiB guard, partition 2)
+window_alloc=ok host_base=0x952c600 free_kb_after_window=8826 max_free_block_kb=8586
+step 2: load the game's data from SLPS_251.05
+elf_data_bytes=2222120 of 2222120 read_ms=32.7 clear_ms=27.8 data_fnv=09afbfd8074d0b20 data_ok=1 entry=00100008
+hole_kb=1468 (guest 0x100000-0x26f2f0 as host memory)
+mem after data loaded: free_kb=8826 max_free_block_kb=8586 (real 0.75 s)
+step 3: disc map, ISO metadata
+disc: ISO9660 metadata sectors 0-281 from umd0:/iso_meta.bin
+disc: raw image umd0:/disc/KINGDOM.IMG (3111092224 bytes) added at lsn 0
+disc: 17 files mapped from umd0:/discmap.txt, files in umd0:/disc
+mem after disc map read: free_kb=8826 max_free_block_kb=8586 (real 0.83 s)
+step 4: HLE kernel (COP0, MMIO model, syscalls, IOP, render hooks, overlays, scheduler)
+boot init: COP0, MMIO register model
+boot init: syscalls, IOP
+boot init: render hooks, overlays
+OV_HLE: overlay 1 dktitle.x (lsn 96804): translated
+OV_HLE: overlay 2 dkmovie.x (lsn 96787): translated
+OV_HLE: overlay 3 xl_limit.x (lsn 551801): translated
+OV_HLE: overlay 4 xs_dh_break.x (lsn 552993): translated
+boot init: scheduler (guest thread 1 at 00100008)
+host stack of 512 KB at 0xbda0000 (game thread stack pool, 1280 KB left)
+mem after HLE kernel ready: free_kb=8826 max_free_block_kb=8586 (real 0.94 s)
+step 5: watchdog thread
+mem after watchdog started: free_kb=8810 max_free_block_kb=8586 (real 0.97 s)
+boot: hole_used_kb=136 free_kb=8810 - running the game (real 0.98 s)
+ctx: switch #1 to host sp=0be1ffc0 (inside the game thread's stack)
+SetupThread(gp 0048db00, stack 01fe0000, size 20000, args 0048db00, root 001000c0) -> sp 01fffd60
+MILESTONE crt0: SetupThread (vtime 0.003 s, frame 0, host 1.0 s, thread 1)
+SetupHeap(0066f018, 0000a000) -> heap end 00679018
+SetSyscall(131, 0025bea8)
+SetSyscall(90, 00255840)
+Copy(80076000, 00464b28, 740) outside RAM ignored
+SetSyscall(91, 80076000)
+SetSyscall(252, 00000000)
+SetSyscall(254, 00000000)
+SetSyscall(253, 00000000)
+SetSyscall(255, 00000000)
+SetSyscall(300, 00000000)
+SetSyscall(8, 00000000)
+host stack of 128 KB at 0xbe20000 (game thread stack pool, 1152 KB left)
+CreateThread(entry 0025c230, stack 00667db0+400, gp 0048db00, prio 0) = 2
+StartThread(2, arg 006681b8) = 2
+ctx: switch #2 to host sp=0be3ffc0 (inside the game thread's stack)
+ctx: switch #3 to host sp=0be1fd30 (inside the game thread's stack)
+SetSyscall(90, 0025cfb0)
+Copy(80075000, 00465b60, 328) outside RAM ignored
+SetSyscall(91, 80075000)
+SetSyscall(84, 0025d500)
+SetSyscall(85, 00000000)
+SetSyscall(86, 00000000)
+SetSyscall(87, 00000000)
+SetSyscall(88, 00000000)
+SetSyscall(89, 00000000)
+GS CSR reset
+SetGsCrt(interlace 1, mode 2, field 0)
+GS: software GS ready (4 MB local memory at 0xb99ef00)
+AddIntcHandler(cause 2, 00110038, next -1, arg 00000045) = 1
+host stack of 128 KB at 0xbe40000 (game thread stack pool, 1024 KB left)
+CreateThread(entry 0010be60, stack 002b3b10+4000, gp 0048db00, prio 40) = 3
+StartThread(3, arg 00000000) = 3
+sceSifRebootIop(cdrom0:\IOPRP243.IMG)
+MILESTONE IOP reboot (HLE) (vtime 0.004 s, frame 0, host 1.4 s, thread 1)
+IOP module load: cdrom0:\SIO2MAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\SIO2D.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DBCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+sceSifBindRpc(cd 00669b08, rpc 80000900) -> server 000f8000
+sceSifBindRpc(cd 00669b30, rpc 8000091b) -> server 000f8040
+DBC_HLE: fno 80000963 send 00669b80/1024 [00000000 00000000 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000904 send 00669b80/1024 [00000200 00669f80 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000901 send 00669b80/1024 [00000003 00000001 00000000 00000000] recv 00669b80/1024
+DBC_HLE: socket 0 type 3/1 records 004dda00 004dda80
+controls: modifier=select* select_to_game=always* map_l2=select+l* map_r2=select+r* map_l3=select+triangle* map_r3=select+circle* map_rstick=select+dpad* map_l1=l* map_r1=r* map_select=select* map_start=start* (* = built-in, not in the cfg file; ! = the file's value was not used, see the notes)
+AUTOPAD: 4 scripted presses from umd0:/autopad.txt
+IOP module load: cdrom0:\MCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\MCSERV.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSSL.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DEV9.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\ATAD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\HDD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\PFS.IRX (HLE: services provided by hle_iop.c)
+host stack of 128 KB at 0xbe60000 (game thread stack pool, 896 KB left)
+CreateThread(entry 0024a188, stack 00663a90+1000, gp 0048db00, prio 1) = 4
+StartThread(4, arg 00000006) = 4
+disc: SYSTEM.CNF served from the raw image (lsn 282)
+CD_HLE: sceCdRead lsn 282 n 1 -> 004ec140 (SYSTEM.CNF)
+sceSifBindRpc(cd 00467d88, rpc 80000593) -> server 000f8080
+CD_HLE: scmd fno 4 send 0 [00000000] recv 4 -> 0
+disc: KINGDOM.IDX served from the raw image (lsn 2428)
+CD_HLE: sceCdRead lsn 2428 n 28 -> 004de140 (KINGDOM.IDX)
+CD_HLE: sceCdRead lsn 66058 n 12 -> 0053b350 (KINGDOM.IMG)
+SYSDIAG: [0x375bc0] ffffffff -> 00000000 (vtime 0.020, overlay 0, boot state 0, task 0 run -1, movie ctx 00000000)
+BOOT: frame 0 state 0 (word 0x2b8350 = 0)
+FIO_HLE: sceDevctl("hdd0:", 4807) -> -1 (no HDD)
+sceSifBindRpc(cd 003de5c0, rpc 00000011) -> server 000f80c0
+SND_HLE: fno 0 send 0062d980/8192 [00637980 00000000 00639980 00000000] recv 0062d980/8192
+TRACE file_queue_add #1 enter a0 00000000004dd188 a1 0000000000009c40 vtime 0.0206
+MILESTONE file_queue_add (0011eeb8) entered (vtime 0.021 s, frame 1, host 1.8 s, thread 1)
+TRACE file_queue_add #1 returns v0 00000000004dd1a8 f0 60 (42700000) a0-in? vtime 0.0206
+MILESTONE file_queue_add (0011eeb8) returned v0=004dd1a8 (vtime 0.021 s, frame 1, host 1.8 s, thread 1)
+TRACE file_queue_add #2 enter a0 00000000004dd188 a1 0000000000027cb8 vtime 0.0206
+TRACE file_queue_add #2 returns v0 00000000004dd1b8 f0 60 (42700000) a0-in? vtime 0.0206
+TRACE file_queue_add #3 enter a0 00000000004dd188 a1 0000000000030d40 vtime 0.0206
+TRACE file_queue_add #3 returns v0 00000000004dd1c8 f0 60 (42700000) a0-in? vtime 0.0206
+TRACE file_queue_add #4 enter a0 00000000004dd188 a1 000000000002d2a8 vtime 0.0206
+TRACE file_queue_add #4 returns v0 00000000004dd1d8 f0 60 (42700000) a0-in? vtime 0.0206
+TRACE file_queue_add #5 enter a0 00000000004dd188 a1 0000000000023668 vtime 0.0207
+TRACE file_queue_add #5 returns v0 00000000004dd1e8 f0 60 (42700000) a0-in? vtime 0.0207
+TRACE file_queue_add #6 enter a0 00000000004dd188 a1 0000000000002710 vtime 0.0207
+TRACE file_queue_add #6 returns v0 00000000004dd1f8 f0 60 (42700000) a0-in? vtime 0.0207
+TRACE file_queue_add #7 enter a0 00000000004dd188 a1 00000000000249f0 vtime 0.0207
+TRACE file_queue_add #7 returns v0 00000000004dd208 f0 60 (42700000) a0-in? vtime 0.0207
+clock watch 1 s t=1.96 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+SND_HLE: fno 39 send 0062d980/8192 [0000000a 00000000 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 15 send 0062d980/8192 [00000000 00000000 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 30 send 0062f980/8192 [00000026 00000000 fffffffd 00000000] recv 0062f980/8192
+memcard: slot 1 = umd0:/memcard/slot1/ (formatted, 0 directories, 0 files, 8000 KB free of 8,000)
+CD_HLE: sceCdRead lsn 66070 n 26 -> 01ce0000 (KINGDOM.IMG)
+BOOT: frame 0 state 0 (word 0x2b8350 = 1)
+CD_HLE: sceCdRead lsn 24800 n 1 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 157681 n 129 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 35080 n 105 -> 009a0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 24798 n 2 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 180727 n 23 -> 01ce0000 (KINGDOM.IMG)
+GE: renderer ready (lists 0xb896e00, texture pool 3072 KB, 3 VRAM surfaces of 512x272)
+GE: frame buffer bp 6656 -> VRAM surface 2
+GSDIAG: prim 6 into bp 0 (frame 0): PRIM 006 TEX0 tbp 2 tbw 2 psm 13, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 0): PRIM 006 TEX0 tbp 2 tbw 2 psm 13, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GE: frame buffer bp 0 -> VRAM surface 1
+TRACE file_queue_add #8 enter a0 00000000004dd188 a1 00000000000222e0 vtime 0.1600
+TRACE file_queue_add #8 returns v0 00000000004dd218 f0 1 (3f800000) a0-in? vtime 0.1600
+AddDmacHandler(ch 1, 00121fb8, next 0, arg 00000001) = 2
+AddDmacHandler(ch 2, 00121fb8, next 0, arg 00000001) = 3
+TRACE file_load_request #1 enter a0 0000000000486a08 a1 0000000000f20000 vtime 0.1601
+MILESTONE file_load_request (00120590) entered (vtime 0.160 s, frame 8, host 2.3 s, thread 1)
+TRACE file_load_request #1 returns v0 0000000000000000 f0 1 (3f800000) a0-in? vtime 0.1601
+MILESTONE file_load_request (00120590) returned v0=00000000 (vtime 0.160 s, frame 8, host 2.3 s, thread 1)
+DBC_HLE: fno 80000903 send 00669b80/1024 [00000000 00000000 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 8000091a send 00669b80/1024 [00000000 0102c002 00000001 00000000] recv 00669b80/1024
+DBC_HLE: fno 8000091b send 00669b80/1024 [00000000 0103400b 00000028 00000001] recv 00669b80/1024
+TRACE boot_frame_check #1 enter a0 0000000000000003 a1 0000000000000000 vtime 0.1601
+MILESTONE boot_frame_check (00109468) entered (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+TRACE boot_frame_check #1 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.1601
+MILESTONE boot_frame_check (00109468) returned v0=00000001 (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+TRACE file_loaded_callback #1 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.1602
+MILESTONE file_loaded_callback (001204c0) entered (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+TRACE file_loaded_callback #1 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.1602
+MILESTONE file_loaded_callback (001204c0) returned v0=00000008 (vtime 0.160 s, frame 8, host 2.5 s, thread 1)
+SND_HLE: pending-request counter 2 cleared (boot state 1)
+BOOT: frame 0 state 1 (word 0x2b8350 = 1)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #1 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: copy to bp 0 at frame 1: rgba 80000000 (RGBAQ from guest 002a2ba0)
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+GSDIAG: prim 6 into bp 0 (frame 1): PRIM 116 TEX0 tbp 6656 tbw 8 psm 01, FRAME 0000000001080000, TEST 30000, ALPHA 44
+TRACE boot_frame_check #2 enter a0 0000000000000003 a1 0000000000000000 vtime 0.1800
+TRACE boot_frame_check #2 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.1800
+TRACE file_loaded_callback #2 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.1801
+TRACE file_loaded_callback #2 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.1801
+CD_HLE: sceCdRead lsn 96804 n 13 -> 00f20000 (KINGDOM.IMG)
+MILESTONE overlay dktitle.x loaded (id 1, translated) (vtime 0.180 s, frame 9, host 2.7 s, thread 3)
+TRACE boot_frame_check #3 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2000
+TRACE boot_frame_check #3 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2000
+TRACE file_loaded_callback #3 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.2001
+TRACE file_load_request #2 enter a0 0000000000f265f0 a1 00000000009a0000 vtime 0.2010
+TRACE file_load_request #2 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2010
+TRACE file_loaded_callback #3 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 0.2010
+TRACE file_loaded_callback #4 enter a0 00000000004ddd00 a1 0000000000f26601 vtime 0.2010
+TRACE file_loaded_callback #4 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.2010
+CD_HLE: sceCdRead lsn 39234 n 87 -> 009a0000 (KINGDOM.IMG)
+TRACE boot_frame_check #4 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2200
+TRACE boot_frame_check #4 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2200
+TRACE file_loaded_callback #5 enter a0 00000000004ddd00 a1 0000000000000000 vtime 0.2201
+TRACE file_loaded_callback #5 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 0.2201
+SND_HLE: pending-request counter 2 cleared (boot state 1)
+TRACE boot_frame_check #5 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2400
+TRACE boot_frame_check #5 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2400
+TRACE file_load_request #3 enter a0 0000000000f265d8 a1 00000000009a0000 vtime 0.2400
+TRACE file_load_request #3 returns v0 0000000000000002 f0 1 (3f800000) a0-in? vtime 0.2400
+TRACE file_loaded_callback #6 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.2401
+TRACE file_loaded_callback #6 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.2401
+CD_HLE: sceCdRead lsn 26412 n 214 -> 009a0000 (KINGDOM.IMG)
+TRACE boot_frame_check #6 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2600
+TRACE boot_frame_check #6 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2600
+TRACE file_loaded_callback #7 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.2601
+TRACE file_loaded_callback #7 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 0.2601
+SND_HLE: pending-request counter 2 cleared (boot state 1)
+TRACE boot_frame_check #7 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2800
+TRACE boot_frame_check #7 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2800
+TRACE boot_frame_check #8 enter a0 0000000000000003 a1 0000000000000000 vtime 0.3000
+clock watch 2 s t=2.99 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+TRACE boot_frame_check #8 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.3000
+TRACE file_load_request #4 enter a0 0000000000f264e8 a1 00000000009a0000 vtime 0.3201
+TRACE file_load_request #4 returns v0 0000000000000003 f0 0 (00000000) a0-in? vtime 0.3201
+TRACE file_loaded_callback #8 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.3201
+TRACE file_loaded_callback #8 returns v0 0000000000000008 f0 6.4 (40cccccc) a0-in? vtime 0.3201
+CD_HLE: sceCdRead lsn 262232 n 2 -> 009a0000 (KINGDOM.IMG)
+GS: frame 30 saved as umd0:/gs_frame_0030.bmp
+GS: frame 60 saved as umd0:/gs_frame_0060.bmp
+GS: frame 90 saved as umd0:/gs_frame_0090.bmp
+GS: frame 120 saved as umd0:/gs_frame_0120.bmp
+GS: frame 150 saved as umd0:/gs_frame_0150.bmp
+GS: frame 180 saved as umd0:/gs_frame_0180.bmp
+progress: real 4.0 s, vtime 4.020 s, frame 201, backedges 810490, syscalls 4301, hooks 274, guest thread 3, hot loops: 0010bea0 35% 001207d8 9% 0011ef08 6% 0010fc54 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+clock watch 3 s t=4.03 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+GS: frame 210 saved as umd0:/gs_frame_0210.bmp
+GS: frame 240 saved as umd0:/gs_frame_0240.bmp
+frame 250 (vtime 5.00 s, host 5.0 s, switches 503, syscalls 5309, main-loop iterations 0)
+clock watch 5 s t=5.05 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+TRACE boot_frame_check #256 enter a0 0000000000000003 a1 0000000000000000 vtime 5.2600
+TRACE boot_frame_check #256 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 5.2600
+GS: frame 270 saved as umd0:/gs_frame_0270.bmp
+GS: frame 300 saved as umd0:/gs_frame_0300.bmp
+GSDIAG: copy to bp 0 at frame 300: rgba 19808080 (RGBAQ from guest 002a2ba0)
+TRACE file_load_request #5 enter a0 0000000000f26500 a1 00000000009a0000 vtime 6.5801
+TRACE file_load_request #5 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 6.5801
+CD_HLE: sceCdRead lsn 262234 n 2 -> 009a0000 (KINGDOM.IMG)
+GS: frame 330 saved as umd0:/gs_frame_0330.bmp
+progress: real 7.1 s, vtime 7.082 s, frame 354, backedges 1006986, syscalls 7522, hooks 449, guest thread 3, hot loops: 0010bea0 95% 00f20c78 1% 00255380 0% 0010fc54 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 360 saved as umd0:/gs_frame_0360.bmp
+GS: frame 390 saved as umd0:/gs_frame_0390.bmp
+GS: frame 420 saved as umd0:/gs_frame_0420.bmp
+GS: frame 450 saved as umd0:/gs_frame_0450.bmp
+GS: frame 480 saved as umd0:/gs_frame_0480.bmp
+frame 500 (vtime 10.00 s, host 10.0 s, switches 1003, syscalls 10567, main-loop iterations 0)
+progress: real 10.1 s, vtime 10.102 s, frame 505, backedges 1175680, syscalls 10693, hooks 618, guest thread 3, hot loops: 0010bea0 96% 001095c0 0% 00255380 0% 0011f528 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+clock watch 10 s t=10.11 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+GS: frame 510 saved as umd0:/gs_frame_0510.bmp
+TRACE boot_frame_check #512 enter a0 0000000000000003 a1 0000000000000000 vtime 10.3800
+TRACE boot_frame_check #512 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 10.3800
+GS: frame 540 saved as umd0:/gs_frame_0540.bmp
+GS: frame 570 saved as umd0:/gs_frame_0570.bmp
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #600 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 600: GIF feeds +4820, GIFtags +9010, uploads +16, primitives +19789, GE draws +19789
+GSDIAG: draws per FRAME bp: 6656:20408 0:19170 other 0; GE lists closed when nearly full: 0; depth-tested 19789, ZTST NEVER 0
+GSDIAG: scene texture tbp 11776 tbw 6 psm 14 512x512 cbp 12800: 1176 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: drawn into bp 14848 (FRAME psm 00 fbw 0): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 0, textured 0, box (0,0)-(0,0)
+GSDIAG: drawn into bp 13824 (FRAME psm 00 fbw 0): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 0, textured 0, box (0,0)-(0,0)
+GS: frame 600 saved as umd0:/gs_frame_0600.bmp
+GSDIAG: copy to bp 0 at frame 600: rgba 35808080 (RGBAQ from guest 002a2ba0)
+TRACE file_load_request #6 enter a0 0000000000f26518 a1 00000000009a0000 vtime 12.8401
+TRACE file_load_request #6 returns v0 0000000000000005 f0 0 (00000000) a0-in? vtime 12.8401
+CD_HLE: sceCdRead lsn 262224 n 8 -> 009a0000 (KINGDOM.IMG)
+progress: real 13.1 s, vtime 13.142 s, frame 657, backedges 1443867, syscalls 13893, hooks 793, guest thread 3, hot loops: 0010bea0 94% 00f20d40 1% 001095c0 0% 0010fc54 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+frame 750 (vtime 15.00 s, host 15.0 s, switches 1503, syscalls 15825, main-loop iterations 0)
+TRACE boot_frame_check #768 enter a0 0000000000000003 a1 0000000000000000 vtime 15.5000
+TRACE boot_frame_check #768 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 15.5000
+progress: real 16.2 s, vtime 16.162 s, frame 808, backedges 1612461, syscalls 17064, hooks 961, guest thread 3, hot loops: 0010bea0 96% 001095c0 0% 00255380 0% 0010fc54 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 900 saved as umd0:/gs_frame_0900.bmp
+GSDIAG: copy to bp 0 at frame 900: rgba 51808080 (RGBAQ from guest 002a2ba0)
+progress: real 19.2 s, vtime 19.180 s, frame 959, backedges 1780198, syscalls 20230, hooks 1129, guest thread 3, hot loops: 0010bea0 96% 001095c0 1% 00255380 0% 0010fc54 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_load_request #7 enter a0 0000000000f26530 a1 00000000009a0000 vtime 19.5601
+TRACE file_load_request #7 returns v0 0000000000000006 f0 0 (00000000) a0-in? vtime 19.5601
+CD_HLE: sceCdRead lsn 262236 n 169 -> 009a0000 (KINGDOM.IMG)
+clock watch 20 s t=20.19 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+frame 1000 (vtime 20.00 s, host 20.7 s, switches 2003, syscalls 21476, main-loop iterations 0)
+TRACE boot_frame_check #1024 enter a0 0000000000000003 a1 0000000000000000 vtime 20.6200
+TRACE boot_frame_check #1024 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 20.6200
+progress: real 22.2 s, vtime 20.780 s, frame 1039, backedges 2890960, syscalls 23191, hooks 1217, guest thread 1, hot loops: 0011ef98 57% 00f21494 22% 0010bea0 13% 0011ff00 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 25.3 s, vtime 22.440 s, frame 1122, backedges 2983695, syscalls 26740, hooks 1300, guest thread 1, hot loops: 0011ef98 76% 00f21494 21% 00182ce0 0% 00182de0 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 28.3 s, vtime 24.100 s, frame 1205, backedges 3075368, syscalls 30308, hooks 1383, guest thread 1, hot loops: 0011ef98 88% 00f21494 10% 0010bea0 1% 00182ce0 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #1200 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 1200: GIF feeds +19712, GIFtags +26372, uploads +4996, primitives +23164, GE draws +23164
+GSDIAG: draws per FRAME bp: 0:19200 6656:27128 other 0; GE lists closed when nearly full: 0; depth-tested 42953, ZTST NEVER 0
+GSDIAG: scene texture tbp 11776 tbw 6 psm 14 512x512 cbp 12800: 68 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 11776 tbw 8 psm 14 512x512 cbp 12800: 622 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 12800 tbw 8 psm 14 512x512 cbp 13824: 454 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 9728 tbw 8 psm 00 512x512 cbp 0: 454 prims; upload at tbp: yes psm 00; at cbp: NO
+GSDIAG: scene texture tbp 13568 tbw 4 psm 13 256x256 cbp 13856: 454 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 14496 tbw 8 psm 13 512x512 cbp 14624: 452 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 13984 tbw 8 psm 14 512x512 cbp 14112: 1808 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 14656 tbw 8 psm 13 512x512 cbp 14784: 452 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 14176 tbw 8 psm 14 512x512 cbp 14304: 904 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 14816 tbw 8 psm 13 512x512 cbp 14944: 452 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 14336 tbw 8 psm 14 512x512 cbp 14464: 904 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 14976 tbw 1 psm 14 512x512 cbp 15008: 452 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 15040 tbw 1 psm 14 512x512 cbp 15072: 452 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: drawn into bp 14848 (FRAME psm 00 fbw 0): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 0, textured 0, box (0,0)-(0,0)
+GSDIAG: drawn into bp 13824 (FRAME psm 00 fbw 0): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 0, textured 0, box (0,0)-(0,0)
+GS: frame 1200 saved as umd0:/gs_frame_1200.bmp
+GSDIAG: copy to bp 0 at frame 1200: rgba 00808080 (RGBAQ from guest 002a2ba0)
+AUTOPAD: VBlank 1250 press 2000
+frame 1250 (vtime 25.00 s, host 30.2 s, switches 2503, syscalls 32226, main-loop iterations 0)
+AUTOPAD: VBlank 1251 game pad 0 pressed 00002000 held 00002000
+progress: real 31.3 s, vtime 25.360 s, frame 1268, backedges 3154665, syscalls 33016, hooks 1447, guest thread 1, hot loops: 0011ef98 84% 0010bea0 11% 001f90d0 1% 001fa214 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE boot_frame_check #1280 enter a0 0000000000000003 a1 0000000000000000 vtime 25.7400
+TRACE boot_frame_check #1280 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 25.7400
+GS: frame 1292 saved as umd0:/gs_frame_1292.bmp
+progress: real 34.3 s, vtime 26.820 s, frame 1341, backedges 3241681, syscalls 36177, hooks 1520, guest thread 1, hot loops: 0011ef98 87% 001fa214 5% 0010bea0 2% 001f8e78 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+AUTOPAD: VBlank 1400 press 0008
+AUTOPAD: VBlank 1401 game pad 0 pressed 00000008 held 00000008
+progress: real 37.3 s, vtime 28.320 s, frame 1416, backedges 3331081, syscalls 39381, hooks 1595, guest thread 1, hot loops: 0011ef98 83% 001fa214 8% 0010bea0 2% 00255380 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 1442 saved as umd0:/gs_frame_1442.bmp
+progress: real 40.4 s, vtime 29.800 s, frame 1490, backedges 3419289, syscalls 42562, hooks 1669, guest thread 1, hot loops: 0011ef98 89% 001fa214 4% 0010bea0 1% 001f8e78 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+SYSDIAG: VBlank 1500: step 1.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 0, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 1, loaded 0, skip 0, ctx 00000000 flags 00000000, status fn 00000000, mode 0 0, phase 0, boot state 1, [2c1ea8] 00000000 [358be0] 1
+SYSDIAG: actors: present 00 00 00 00, state 0 0 0 0, [375bc0] 00000000
+SYSDIAG: GS FINISH writes 0, CSR 00000008
+frame 1500 (vtime 30.00 s, host 40.8 s, switches 3003, syscalls 42976, main-loop iterations 0)
+GS: frame 1500 saved as umd0:/gs_frame_1500.bmp
+GSDIAG: copy to bp 0 at frame 1500: rgba 40808080 (RGBAQ from guest 002a2ba0)
+TRACE boot_frame_check #1536 enter a0 0000000000000003 a1 0000000000000000 vtime 30.8600
+TRACE boot_frame_check #1536 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 30.8600
+AUTOPAD: VBlank 1550 press 2000
+AUTOPAD: VBlank 1551 game pad 0 pressed 00002000 held 00002000
+progress: real 43.4 s, vtime 31.220 s, frame 1561, backedges 3512112, syscalls 45617, hooks 1740, guest thread 1, hot loops: 0011ef98 92% 0010bea0 4% 001095c0 0% 00255380 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 1592 saved as umd0:/gs_frame_1592.bmp
+progress: real 46.4 s, vtime 32.700 s, frame 1635, backedges 3599290, syscalls 48798, hooks 1814, guest thread 1, hot loops: 0011ef98 90% 001fa214 3% 001f1328 1% 001f8e78 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 65536 kicks (44366458 qw)
+AUTOPAD: VBlank 1700 press 2000
+AUTOPAD: VBlank 1701 game pad 0 pressed 00002000 held 00002000
+progress: real 49.4 s, vtime 34.180 s, frame 1709, backedges 3694579, syscalls 52001, hooks 1888, guest thread 1, hot loops: 0011ef98 92% 001fa214 4% 001f90d0 0% 0010bea0 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA VIF1: kick 1 chcr 00000101 mode 0 madr 01fffc60 qwc 7 tadr 00000000
+DMA VIF1: kick 2 chcr 00000100 mode 0 madr 01f60000 qwc 36864 tadr 00000000
+MILESTONE boot_state_step (0010a0e0) entered (vtime 34.740 s, frame 1737, host 50.4 s, thread 1)
+MILESTONE boot_state_step (0010a0e0) returned v0=004dd268 (vtime 34.740 s, frame 1737, host 50.5 s, thread 1)
+AddDmacHandler(ch 1, 00121fb8, next 0, arg 00000001) = 4
+AddDmacHandler(ch 2, 00121fb8, next 0, arg 00000001) = 5
+DMA VIF0: mode 1 madr 00000000 qwc 0 tadr 00274c50
+VIF0: tag at 00274c50 = 000000007000004b (qwc 75 id 7 addr 00000000)
+VIF0: 1208 bytes of VIF codes
+VIF0: MPG 113 instructions at 0 -> micro memory 904 bytes
+DMA VIF1: kick 3 chcr 00000145 mode 1 madr 01ff0000 qwc 0 tadr 0026f2f0
+VIF1: MPG 10 instructions at 0 (micro memory 80 bytes)
+VIF1: first MSCAL at VU1 0000 (micro memory 80 bytes, top 0 itop 0)
+VU1_HLE: 1 runs, 0 XGKICK, 0 without a program, next TPC 0048
+TRACE file_load_request #8 enter a0 00000000002b91f0 a1 00000000009a0000 vtime 34.7830
+TRACE file_load_request #8 returns v0 0000000000000007 f0 0.5 (3f000000) a0-in? vtime 34.7830
+PACK: 0x1000c8 (buffer set-up after crt0) served by the pack, not the crt0 nop alias
+CD_HLE: sceCdRead lsn 72906 n 8 -> 009a0000 (KINGDOM.IMG)
+BOOT: frame 1731 state 3 (word 0x2b8350 = 1)
+CD_HLE: sceCdRead lsn 35935 n 114 -> 01ce0000 (KINGDOM.IMG)
+sceSifBindRpc(cd 003de5c0, rpc 00000011) -> server 000f80c0
+SND_HLE: pending-request counter 3 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 72914 n 615 -> 009a2200 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 73529 n 293 -> 00b9ca80 (KINGDOM.IMG)
+GS: frame 1742 saved as umd0:/gs_frame_1742.bmp
+frame 1750 (vtime 35.00 s, host 51.9 s, switches 3503, syscalls 53547, main-loop iterations 0)
+CD_HLE: sceCdRead lsn 75738 n 102 -> 00b9ca80 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 25274 n 241 -> 01ce0000 (KINGDOM.IMG)
+progress: real 52.4 s, vtime 35.140 s, frame 1757, backedges 7388637, syscalls 53824, hooks 2082, guest thread 1, hot loops: 0011ef98 65% 0011ff00 11% 0011fed0 8% 0011ef08 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+SND_HLE: pending-request counter 2 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 24801 n 234 -> 01ce0000 (KINGDOM.IMG)
+SND_HLE: pending-request counter 2 cleared (boot state 3)
+EVTDIAG: first command 511 (handler 001cf1b8, context 003889c0) -> 2, vtime 35.260
+EVTDIAG: first command 643 (handler 001dc288, context 003889c0) -> 2, vtime 35.260
+EVTDIAG: first command 133 (handler 001d1fa0, context 003889c0) -> 2, vtime 35.260
+CD_HLE: sceCdRead lsn 429228 n 20 -> 019a0000 (KINGDOM.IMG)
+SYSDIAG: [0x375bc0] 00000000 -> 00000002 (vtime 35.280, overlay 1, boot state 3, task 0 run -1, movie ctx 00000000)
+CD_HLE: sceCdRead lsn 429248 n 1 -> 019b3b00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 429249 n 19 -> 01960000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 429268 n 1 -> 01970980 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 429269 n 21 -> 01920000 (KINGDOM.IMG)
+TRACE file_queue_add #256 enter a0 00000000004f4520 a1 0000000000011363 vtime 35.6603
+TRACE file_queue_add #256 returns v0 00000000004f45d0 f0 36 (42100000) a0-in? vtime 35.6603
+CD_HLE: sceCdRead lsn 429290 n 1 -> 01931f00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 488557 n 323 -> 019e0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 488880 n 2 -> 01af0f80 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 436352 n 160 -> 00fe0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 436512 n 791 -> 01067b80 (KINGDOM.IMG)
+EVTDIAG: VBlank 1800, commands in the last window: 133 x1 (-> 2) 511 x1 (-> 2) 643 x1 (-> 2)
+SYSDIAG: VBlank 1800: step 2.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 1, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 1, loaded 0, skip 0, ctx 00000000 flags 00000000, status fn 00000000, mode 0 0, phase 0, boot state 3, [2c1ea8] 0000000c [358be0] 1
+SYSDIAG: actors: present 00 00 00 00, state 0 0 0 0, [375bc0] 00000002
+SYSDIAG: GS FINISH writes 1, CSR 00000008
+progress: real 55.4 s, vtime 36.043 s, frame 1802, backedges 11835214, syscalls 55885, hooks 2312, guest thread 3, hot loops: 0011ef98 62% 0011ff00 13% 0011fed0 12% 001eecc0 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+SND_HLE: pending-request counter 1 cleared (boot state 3)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #1800 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 1800: GIF feeds +68848, GIFtags +95434, uploads +13482, primitives +61199, GE draws +61199
+GSDIAG: draws per FRAME bp: 0:18048 6656:72483 other 0; GE lists closed when nearly full: 0; depth-tested 69482, ZTST NEVER 0
+GSDIAG: scene texture tbp 12800 tbw 8 psm 14 512x512 cbp 13824: 1056 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 9728 tbw 8 psm 00 512x512 cbp 0: 1056 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13568 tbw 4 psm 13 256x256 cbp 13856: 1056 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 14496 tbw 8 psm 13 512x512 cbp 14624: 1056 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 13984 tbw 8 psm 14 512x512 cbp 14112: 4224 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 14656 tbw 8 psm 13 512x512 cbp 14784: 1056 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 14176 tbw 8 psm 14 512x512 cbp 14304: 2112 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 14816 tbw 8 psm 13 512x512 cbp 14944: 1056 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 14336 tbw 8 psm 14 512x512 cbp 14464: 2112 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 14976 tbw 1 psm 14 512x512 cbp 15008: 1056 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 15040 tbw 1 psm 14 512x512 cbp 15072: 1056 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 15740 tbw 4 psm 14 256x256 cbp 15868: 17185 prims; upload at tbp: yes psm 14; at cbp: yes
+GSDIAG: scene texture tbp 4096 tbw 4 psm 24 256x256 cbp 16380: 13754 prims; upload at tbp: yes psm 24; at cbp: yes
+GSDIAG: scene texture tbp 4096 tbw 4 psm 2c 256x256 cbp 16380: 928 prims; upload at tbp: yes psm 24; at cbp: yes
+GSDIAG: scene texture tbp 3584 tbw 8 psm 01 512x512 cbp 0: 66 prims; upload at tbp: yes psm 01; at cbp: yes
+GSDIAG: drawn into bp 14848 (FRAME psm 00 fbw 0): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 0, textured 0, box (0,0)-(0,0)
+GSDIAG: drawn into bp 13824 (FRAME psm 00 fbw 0): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 0, textured 0, box (0,0)-(0,0)
+GS: frame 1800 saved as umd0:/gs_frame_1800.bmp
+GSDIAG: copy to bp 0 at frame 1801: rgba 80000000 (RGBAQ from guest 002a2ba0)
+CD_HLE: sceCdRead lsn 551984 n 15 -> 00720000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 551836 n 25 -> 0073b800 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 552201 n 19 -> 0075fc00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 551926 n 15 -> 00784000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 552050 n 34 -> 00799400 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 552138 n 19 -> 007b4c00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 551808 n 28 -> 007d2c00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 557164 n 16 -> 006a0000 (KINGDOM.IMG)
+SND_HLE: pending-request counter 2 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 557180 n 28 -> 006a0000 (KINGDOM.IMG)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0000 0.0000 0.0000): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0001 -0.0851 1.5708): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0000 1.5708 1.5708): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0000 1.5708 1.4835): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+EVTDIAG: first command 10 (handler 001eb7c8, context 00388d10) -> 2, vtime 36.702
+EVTDIAG: first command 19 (handler 001cf3b0, context 00388d10) -> 2, vtime 36.702
+EVTDIAG: first command 55 (handler 001eb8a0, context 00388d10) -> 2, vtime 36.702
+EVTDIAG: first command 57 (handler 001cf728, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 26 (handler 001cf5f0, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 105 (handler 001d15e0, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 198 (handler 001d39b8, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 424 (handler 001d8458, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 22 (handler 001cf4d0, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 24 (handler 001cf560, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 321 (handler 001d6ac0, context 00389060) -> 2, vtime 36.702
+EVTDIAG: first command 113 (handler 001d1958, context 003889c0) -> 2, vtime 36.702
+EVTDIAG: first command 115 (handler 001d19a8, context 003889c0) -> 2, vtime 36.702
+EVTDIAG: first command 486 (handler 001da330, context 003889c0) -> 2, vtime 36.702
+EVTDIAG: first command 405 (handler 001e92e0, context 003889c0) -> 2, vtime 36.702
+EVTDIAG: first command 406 (handler 001e94f0, context 003889c0) -> 4, vtime 36.702
+EVTDIAG: first command 379 (handler 001d5248, context 00388d10) -> 2, vtime 36.702
+EVTDIAG: first command 438 (handler 001d8700, context 00388d10) -> 2, vtime 36.702
+CD_HLE: sceCdRead lsn 41669 n 229 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 41669 into the overlay window: not a known overlay (overlay 1 stays selected)
+DMA VIF1: kick 4 chcr 00000145 mode 1 madr 01ff0000 qwc 0 tadr 0048e860
+VIF1: MPG 256 instructions at 0 (micro memory 2048 bytes)
+VIF1: MPG 118 instructions at 2048 (micro memory 2992 bytes)
+VU1_HLE: 2 runs, 0 XGKICK, 0 without a program, next TPC 0038
+VIF1: first MSCAL at VU1 ffffffff (micro memory 2992 bytes, top 168 itop 0)
+VU1_HLE: 4 runs, 1 XGKICK, 0 without a program, next TPC 0228
+VU1_HLE: 8 runs, 53 XGKICK, 0 without a program, next TPC 0228
+DMA VIF1: kick 5 chcr 00000145 mode 1 madr 01ff0000 qwc 0 tadr 0048e930
+VIF1: MPG 256 instructions at 0 (micro memory 2048 bytes)
+VIF1: MPG 118 instructions at 2048 (micro memory 2992 bytes)
+VU1_HLE: 16 runs, 67 XGKICK, 0 without a program, next TPC 0228
+DMA VIF1: kick 6 chcr 00000145 mode 1 madr 01ff0000 qwc 0 tadr 0048dc70
+VIF1: MPG 256 instructions at 0 (micro memory 2048 bytes)
+VIF1: MPG 144 instructions at 2048 (micro memory 3200 bytes)
+DMA VIF1: kick 7 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 00473f20
+VU1_HLE: 32 runs, 109 XGKICK, 0 without a program, next TPC 0270
+VU1_HLE: 64 runs, 215 XGKICK, 0 without a program, next TPC 0270
+VU1_HLE: 128 runs, 295 XGKICK, 0 without a program, next TPC 0270
+DMA VIF1: kick 8 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 0026f370
+DMA VIF1: kick 9 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 0026f890
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+DMA VIF1: kick 10 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 00fe3960
+DMA VIF1: kick 11 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 0026f370
+DMA VIF1: kick 12 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 0026f890
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+DMA VIF1: kick 13 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 00ff6cd0
+DMA VIF1: kick 14 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 0026f370
+DMA VIF1: kick 15 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 0026f890
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+DMA VIF1: kick 16 chcr 00000105 mode 1 madr 01ff0000 qwc 0 tadr 00fff1b0
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+VU1_HLE: 256 runs, 456 XGKICK, 0 without a program, next TPC 0038
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+VIF1: MPG 125 instructions at 0 (micro memory 1000 bytes)
+GS: triangle drawn in software (7x3 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (6x3 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (3x6 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (3x7 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (3x5 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (3x4 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (3x4 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+GS: triangle drawn in software (2x5 box): FRAME 00000001000401d0, TEX0 00000005dc113600, PRIM 004
+VU1_HLE: 512 runs, 962 XGKICK, 0 without a program, next TPC 0038
+TRACE file_queue_add #512 enter a0 00000000004f4520 a1 000000000000271a vtime 36.7802
+TRACE file_queue_add #512 returns v0 00000000004f4570 f0 -3.14159 (c0490fdb) a0-in? vtime 36.7802
+CD_HLE: sceCdRead lsn 41669 n 229 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 41669 into the overlay window: not a known overlay (overlay 1 stays selected)
+VU1_HLE: 1024 runs, 1868 XGKICK, 0 without a program, next TPC 0270
+EVTDIAG: first command 249 (handler 001e9608, context 003889c0) -> 2, vtime 36.860
+EVTDIAG: first command 250 (handler 001e9818, context 003889c0) -> 4, vtime 36.860
+CD_HLE: sceCdRead lsn 31438 n 4 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 31438 into the overlay window: not a known overlay (overlay 1 stays selected)
+CD_HLE: sceCdRead lsn 31442 n 3 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 31442 into the overlay window: not a known overlay (overlay 1 stays selected)
+progress: real 58.5 s, vtime 36.980 s, frame 1849, backedges 13079581, syscalls 59548, hooks 2740, guest thread 1 (interrupt), hot loops: 0011ef98 30% 00160f80 15% 00160de8 14% 0010bea0 11%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+VU1_HLE: 2048 runs, 3713 XGKICK, 0 without a program, next TPC 0038
+EVTDIAG: first command 482 (handler 001da1c8, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 483 (handler 001da228, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 484 (handler 001da288, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 681 (handler 001ed578, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 416 (handler 001d8270, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 684 (handler 001dcee8, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 559 (handler 001db6c8, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 685 (handler 001dcfa8, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 503 (handler 001d8e90, context 003889c0) -> 2, vtime 37.020
+EVTDIAG: first command 126 (handler 001d1e20, context 003889c0) -> 10, vtime 37.020
+EVTDIAG: first command 69 (handler 001d0078, context 00396470) -> 2, vtime 37.020
+EVTDIAG: first command 4 (handler 001cde20, context 00396b10) -> 2, vtime 37.020
+EVTDIAG: first command 5 (handler 001cde88, context 00396b10) -> 2, vtime 37.020
+EVTDIAG: first command 6 (handler 001cded8, context 00396b10) -> 2, vtime 37.020
+EVTDIAG: first command 83 (handler 001cdf28, context 00396b10) -> 2, vtime 37.020
+EVTDIAG: first command 3 (handler 001cddb8, context 00396b10) -> 2, vtime 37.020
+EVTDIAG: first command 80 (handler 001cdcc8, context 00396b10) -> 2, vtime 37.020
+EVTDIAG: first command 513 (handler 001cf1e8, context 00396120) -> 2, vtime 37.060
+EVTDIAG: first command 384 (handler 001ea190, context 00396120) -> 2, vtime 37.060
+EVTDIAG: first command 385 (handler 001ea250, context 00396120) -> 4, vtime 37.060
+EVTDIAG: first command 98 (handler 001d13d8, context 00396470) -> 2, vtime 37.060
+CD_HLE: sceCdRead lsn 103843 n 63 -> 01de0000 (KINGDOM.IMG)
+TRACE file_queue_add #768 enter a0 00000000004f4520 a1 0000000000002724 vtime 37.1002
+TRACE file_queue_add #768 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 37.1002
+EVTDIAG: first command 92 (handler 001d0f10, context 00396120) -> 2, vtime 37.140
+EVTDIAG: first command 93 (handler 001d11c0, context 00396120) -> 4, vtime 37.140
+CD_HLE: sceCdRead lsn 75840 n 164 -> 01ce0000 (KINGDOM.IMG)
+TRACE boot_frame_check #1792 enter a0 0000000000000003 a1 0000000000000000 vtime 37.1800
+TRACE boot_frame_check #1792 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 37.1800
+MOVIE_HLE: load movie 0 (vtime 37.260)
+EVTDIAG: first command 584 (handler 001da3c0, context 00396120) -> 2, vtime 37.260
+EVTDIAG: first command 585 (handler 001da390, context 00396120) -> 4, vtime 37.260
+CD_HLE: sceCdRead lsn 96787 n 17 -> 00f20000 (KINGDOM.IMG)
+MILESTONE overlay dkmovie.x loaded (id 2, translated) (vtime 37.261 s, frame 1863, host 60.4 s, thread 3)
+VU1_HLE: 4096 runs, 7038 XGKICK, 0 without a program, next TPC 0270
+clock watch 60 s t=60.49 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator)
+SND_HLE: fno 29 send 0062d980/8192 [00000000 00000002 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 22 send 0062d980/8192 [00000000 00000002 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 50 send 0062d980/8192 [00000000 00000001 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 23 send 0062d980/8192 [ffffffff 00000001 00639980 00000000] recv 0062d980/8192
+MILESTONE mv_update (00f20140) entered (vtime 37.300 s, frame 1865, host 60.5 s, thread 1)
+host stack of 64 KB at 0xbe80000 (game thread stack pool, 832 KB left)
+TASK_HLE: task 013a0030 -> host coroutine 0 (entry 0024ab9c, guest sp 013b0310, priority 0)
+CD_HLE: sceCdRead lsn 722548 n 1 -> 013fef80 (KINGDOM.IMG)
+TASK_HLE: yield (0x24ae78) served by the pack
+host stack of 64 KB at 0xbe90000 (game thread stack pool, 768 KB left)
+TASK_HLE: task 013b0350 -> host coroutine 1 (entry 0024ab9c, guest sp 013c0630, priority 0)
+MILESTONE mv_update (00f20140) returned v0=00000000 (vtime 37.300 s, frame 1865, host 60.6 s, thread 1)
+MOVIE_HLE: game movie (context 013c1000, flags 00000102): ready (flag 0x200, status 2) (vtime 37.320)
+EVTDIAG: first command 27 (handler 001cf788, context 00396120) -> 2, vtime 37.340
+MOVIE_HLE: play (vtime 37.340)
+SND_HLE: fno 36 send 0062d980/8192 [0000007b 00000001 00639980 00000000] recv 0062d980/8192
+EVTDIAG: first command 489 (handler 001da408, context 00396120) -> 2, vtime 37.341
+EVTDIAG: first command 490 (handler 001da428, context 00396120) -> 4, vtime 37.341
+GE: frame buffer bp 4480 -> VRAM surface 0
+MOVIE_HLE: game movie (context 013c1000, flags 00000202): finished (flag 0x8000, status 4) (vtime 37.360)
+EVTDIAG: first command 251 (handler 001e90b0, context 00396120) -> 2, vtime 37.380
+EVTDIAG: first command 34 (handler 001c8470, context 00396120) -> 2, vtime 37.380
+EVTDIAG: first command 139 (handler 001d2248, context 00396120) -> 2, vtime 37.380
+EVTDIAG: first command 353 (handler 001e9eb0, context 00396120) -> 2, vtime 37.380
+EVTDIAG: first command 8 (handler 001cece0, context 00396120) -> 6, vtime 37.380
+EVTDIAG: first command 21 (handler 001cf488, context 003967c0) -> 2, vtime 37.380
+EVTDIAG: first command 23 (handler 001cf518, context 003967c0) -> 2, vtime 37.380
+EVTDIAG: first command 320 (handler 001d6a78, context 003967c0) -> 2, vtime 37.380
+EVTDIAG: first command 94 (handler 001d1238, context 003967c0) -> 2, vtime 37.380
+EVTDIAG: first command 108 (handler 001d1628, context 003967c0) -> 2, vtime 37.380
+MILESTONE mv_ended (00f200f8) entered (vtime 37.380 s, frame 1869, host 60.9 s, thread 1)
+MILESTONE mv_ended (00f200f8) returned v0=0004000e (vtime 37.381 s, frame 1869, host 60.9 s, thread 1)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+VU1_HLE: entry 0030 is not translated (program of 1464 bytes)
+progress: real 61.5 s, vtime 37.500 s, frame 1875, backedges 14054171, syscalls 63159, hooks 3098, guest thread 1 (interrupt), hot loops: 0011ef98 31% 00160f80 16% 00160de8 15% 001c3f28 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #1024 enter a0 00000000004f4520 a1 0000000000004e21 vtime 37.5007
+TRACE file_queue_add #1024 returns v0 00000000004f48b0 f0 144.883 (4310e200) a0-in? vtime 37.5007
+MOVIE_HLE: game movie (context 013c1000, flags 00008202): closed (flag 0x40000, status 5) (vtime 37.760)
+TRACE file_queue_add #1280 enter a0 00000000004f0510 a1 000000000000271a vtime 37.7803
+TRACE file_queue_add #1280 returns v0 00000000004f05a0 f0 1.5708 (3fc90fdb) a0-in? vtime 37.7803
+MILESTONE mv_finish (00110fc8) entered (vtime 37.781 s, frame 1889, host 63.5 s, thread 1)
+MILESTONE mv_finish (00110fc8) returned v0=00000000 (vtime 37.781 s, frame 1889, host 63.5 s, thread 1)
+progress: real 64.5 s, vtime 37.940 s, frame 1897, backedges 14567916, syscalls 68029, hooks 3554, guest thread 1 (interrupt), hot loops: 0011ef98 40% 00160de8 32% 00160f80 12% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #1536 enter a0 00000000004f0510 a1 0000000000004e21 vtime 38.0207
+TRACE file_queue_add #1536 returns v0 00000000004f0860 f0 143.287 (430f4990) a0-in? vtime 38.0207
+TRACE file_queue_add #1792 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 38.3003
+TRACE file_queue_add #1792 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 38.3003
+VU1_HLE: 16384 runs, 18475 XGKICK, 0 without a program, next TPC 0270
+progress: real 67.5 s, vtime 38.420 s, frame 1921, backedges 14873614, syscalls 73011, hooks 4034, guest thread 1 (interrupt), hot loops: 0011ef98 43% 00160de8 29% 00160f80 13% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+VU1DIAG: XGKICK #20000 at qw 753, 139 qwords: [311ec000 00000412 311e4000 0000802e] [33800000 3a5a3a91 3a15b66d 3a543553] [00000080 00000066 000000cc 00000080] [00008ff0 000368f7 000087dd 00008d6c] [33800000 3a5878eb 3a1a7aca 3a55e1f8] [00000080 00000066 00000066 00000066] [00008ff0 000361f1 0000880c 00008d62] [33800000 3a59c560 3a1ecf1f 3a4f8283] [00000080 00000066 00000066 00000066] [00008ff0 00036723 0000884d 00008dbe]
+VU1DIAG: XGKICK #20001 at qw 357, 142 qwords: [311ec000 00000412 311e4000 0000802f] [33800000 3a6a03cd 3994a8aa 3a320664] [00000080 00000066 00000066 00000066] [00008ff0 0003a81d 00008487 00008f81] [33800000 3a6ba6a1 3995b2ba 3a2e9c07] [00000080 00000066 00000066 00000066] [00008ff0 0003aea9 0000848a 00008fb0] [33800000 3a6b0954 397aa4f2 3a30f745] [00000080 00000066 00000066 00000066] [00008ff0 0003ac25 000083f5 00008f99]
+VU1DIAG: XGKICK #20002 at qw 761, 145 qwords: [311ec000 00000412 311e4000 00008030] [33800000 3a568e0d 3a240f1e 3a57649b] [00000080 00000066 00000066 00000066] [00008ff0 00035a45 00008877 00008d55] [33800000 3a578c0a 3a2e1459 3a586396] [00000080 00000066 000000cc 00000080] [00008ff0 00035e3d 000088f5 00008d22] [33800000 3a5974c3 3a27f9f1 3a4f35b2] [00000080 00000066 00000066 00000066] [00008ff0 000365e0 000088bb 00008db8]
+VU1DIAG: XGKICK #20003 at qw 365, 148 qwords: [311ec000 00000412 311e4000 00008031] [33800000 3a5131f6 39905518 3909b162] [00000080 00000066 000000cc 00000080] [00008ff0 000344d4 00008410 00008c15] [33800000 3a4d44f4 3998d978 39310135] [00000080 00000066 00000066 00000066] [00008ff0 00033520 00008439 00008bd0] [33800000 3a4ec181 39ad70d2 39150275] [00000080 00000066 00000066 00000066] [00008ff0 00033b12 000084b5 00008c12]
+TRACE file_queue_add #2048 enter a0 00000000004f4520 a1 0000000000004e21 vtime 38.5407
+TRACE file_queue_add #2048 returns v0 00000000004f4910 f0 139.945 (430bf1f0) a0-in? vtime 38.5407
+progress: real 70.6 s, vtime 38.781 s, frame 1939, backedges 15122959, syscalls 77360, hooks 4412, guest thread 1, hot loops: 0011ef98 49% 00160de8 26% 00160f80 11% 00164850 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #2304 enter a0 00000000004f0510 a1 000000000000ea6c vtime 38.8204
+TRACE file_queue_add #2304 returns v0 00000000004f06e0 f0 8.96831e-44 (00000040) a0-in? vtime 38.8204
+TRACE file_queue_add #2560 enter a0 00000000004f0510 a1 0000000000005013 vtime 39.0607
+TRACE file_queue_add #2560 returns v0 00000000004f09a0 f0 135.216 (4307374c) a0-in? vtime 39.0607
+progress: real 73.6 s, vtime 39.260 s, frame 1963, backedges 15416499, syscalls 82332, hooks 4874, guest thread 1 (interrupt), hot loops: 0011ef98 43% 00160de8 29% 00160f80 13% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #2816 enter a0 00000000004f4520 a1 0000000000004e21 vtime 39.3407
+TRACE file_queue_add #2816 returns v0 00000000004f4790 f0 132.212 (43043650) a0-in? vtime 39.3407
+VU1_HLE: 32768 runs, 33722 XGKICK, 0 without a program, next TPC 0270
+TRACE file_queue_add #3072 enter a0 00000000004f0510 a1 000000000000271a vtime 39.6203
+TRACE file_queue_add #3072 returns v0 00000000004f0560 f0 -3.14159 (c0490fdb) a0-in? vtime 39.6203
+progress: real 76.6 s, vtime 39.740 s, frame 1987, backedges 15725460, syscalls 87516, hooks 5354, guest thread 1 (interrupt), hot loops: 0011ef98 40% 00160de8 31% 00160f80 13% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+VIF1: 34645 MSCAL, 85155 UNPACK (0 masked, 0 fill mode), 885709 DIRECT qwords, 1907 MPG; entries: 0000 x1553 ffffffff x33092
+TRACE file_queue_add #3328 enter a0 00000000004f0510 a1 0000000000004e21 vtime 39.8607
+TRACE file_queue_add #3328 returns v0 00000000004f0820 f0 125.982 (42fbf6e8) a0-in? vtime 39.8607
+frame 2000 (vtime 40.00 s, host 78.5 s, switches 4003, syscalls 90565, main-loop iterations 0)
+TRACE file_queue_add #3584 enter a0 00000000004f4520 a1 0000000000002724 vtime 40.1403
+TRACE file_queue_add #3584 returns v0 00000000004f4610 f0 1 (3f800000) a0-in? vtime 40.1403
+progress: real 79.6 s, vtime 40.180 s, frame 2009, backedges 16009876, syscalls 92371, hooks 5794, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160de8 30% 00160f80 14% 00164850 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #3840 enter a0 00000000004f4520 a1 0000000000004e21 vtime 40.3807
+TRACE file_queue_add #3840 returns v0 00000000004f48d0 f0 119.224 (42ee7288) a0-in? vtime 40.3807
+progress: real 82.6 s, vtime 40.621 s, frame 2031, backedges 16311316, syscalls 97600, hooks 6252, guest thread 1, hot loops: 0011ef98 41% 00160de8 31% 00160f80 13% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #4096 enter a0 00000000004f0510 a1 000000000000ea60 vtime 40.6604
+TRACE file_queue_add #4096 returns v0 00000000004f06a0 f0 0 (00000000) a0-in? vtime 40.6604
+TRACE file_queue_add #4352 enter a0 00000000004f0510 a1 0000000000011171 vtime 40.9007
+TRACE file_queue_add #4352 returns v0 00000000004f0960 f0 111.805 (42df9be8) a0-in? vtime 40.9007
+progress: real 85.7 s, vtime 41.100 s, frame 2055, backedges 16608350, syscalls 102764, hooks 6714, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 28% 00160f80 14% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #4608 enter a0 00000000004f4520 a1 0000000000009c40 vtime 41.1804
+TRACE file_queue_add #4608 returns v0 00000000004f4750 f0 1 (3f800000) a0-in? vtime 41.1804
+TRACE file_queue_add #4864 enter a0 00000000004dd188 a1 000000000001869f vtime 41.4602
+TRACE file_queue_add #4864 returns v0 00000000004dd268 f0 0.5 (3f000000) a0-in? vtime 41.4602
+progress: real 88.7 s, vtime 41.541 s, frame 2077, backedges 16904944, syscalls 107709, hooks 7172, guest thread 1, hot loops: 0011ef98 40% 00160de8 32% 00160f80 13% 00164850 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #5120 enter a0 00000000004f0510 a1 0000000000004e21 vtime 41.7007
+TRACE file_queue_add #5120 returns v0 00000000004f07e0 f0 97.8649 (42c3bad0) a0-in? vtime 41.7007
+TRACE file_queue_add #5376 enter a0 00000000004f4520 a1 0000000000002724 vtime 41.9803
+TRACE file_queue_add #5376 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 41.9803
+EVTDIAG: VBlank 2100, commands in the last window: 559 x56 (-> 2) 416 x47 (-> 2) 685 x44 (-> 2) 503 x12 (-> 2) 684 x10 (-> 2) 379 x8 (-> 2)
+SYSDIAG: VBlank 2100: step 2.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 1, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 2, loaded 0, skip 1, ctx 00000000 flags 00000000, status fn 00f278d0, mode 0 0, phase 2, boot state 3, [2c1ea8] 0004000e [358be0] 1
+SYSDIAG: actors: present 00 00 00 00, state 0 0 0 0, [375bc0] 00000002
+progress: real 91.7 s, vtime 42.000 s, frame 2100, backedges 17200229, syscalls 112565, hooks 7633, guest thread 3, hot loops: 0011ef98 39% 00160de8 29% 00160f80 12% 00164850 5%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+SYSDIAG: GS FINISH writes 1, CSR 00000008
+GS: frame 2100 saved as umd0:/gs_frame_2100.bmp
+GSDIAG: copy to bp 0 at frame 2101: rgba 00000000 (RGBAQ from guest 002a2ba0)
+TRACE file_queue_add #5632 enter a0 00000000004f4520 a1 0000000000004e21 vtime 42.2207
+TRACE file_queue_add #5632 returns v0 00000000004f4890 f0 88.5851 (42b12b90) a0-in? vtime 42.2207
+VIF1: 69791 MSCAL, 170260 UNPACK (0 masked, 0 fill mode), 1745912 DIRECT qwords, 3789 MPG; entries: 0000 x3098 ffffffff x66693
+progress: real 94.7 s, vtime 42.460 s, frame 2123, backedges 17486965, syscalls 117451, hooks 8074, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 29% 00160f80 12% 00164850 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #5888 enter a0 00000000004f0510 a1 000000000000ec53 vtime 42.5003
+TRACE file_queue_add #5888 returns v0 00000000004f0660 f0 0 (00000000) a0-in? vtime 42.5003
+TRACE file_queue_add #6144 enter a0 00000000004f0510 a1 0000000000004e21 vtime 42.7407
+TRACE file_queue_add #6144 returns v0 00000000004f0920 f0 80.0245 (42a00c88) a0-in? vtime 42.7407
+progress: real 97.7 s, vtime 42.900 s, frame 2145, backedges 17776810, syscalls 122580, hooks 8514, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 30% 00160f80 13% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #6400 enter a0 00000000004f4520 a1 000000000000ea6d vtime 43.0204
+TRACE file_queue_add #6400 returns v0 00000000004f4710 f0 8.96831e-44 (00000040) a0-in? vtime 43.0204
+TRACE file_queue_add #6656 enter a0 00000000004f4520 a1 0000000000011363 vtime 43.2607
+TRACE file_queue_add #6656 returns v0 00000000004f49d0 f0 71.811 (428f9f38) a0-in? vtime 43.2607
+progress: real 100.8 s, vtime 43.380 s, frame 2169, backedges 18085077, syscalls 127571, hooks 8994, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 29% 00160f80 13% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #6912 enter a0 00000000004f0510 a1 0000000000004e21 vtime 43.5407
+TRACE file_queue_add #6912 returns v0 00000000004f0880 f0 182.604 (43369ab4) a0-in? vtime 43.5407
+EVTDIAG: first command 0 (handler 001cd738, context 00396b10) -> 2, vtime 43.780
+EVTDIAG: first command 1 (handler 001cd4d0, context 00396b10) -> 2, vtime 43.780
+TRACE file_queue_add #7168 enter a0 00000000004f4520 a1 0000000000004e21 vtime 43.8207
+TRACE file_queue_add #7168 returns v0 00000000004f4810 f0 184.388 (4338636a) a0-in? vtime 43.8207
+progress: real 103.8 s, vtime 43.981 s, frame 2199, backedges 18491547, syscalls 134418, hooks 9582, guest thread 1, hot loops: 00160de8 40% 0011ef98 24% 00160f80 16% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #7424 enter a0 00000000004f0510 a1 0000000000004e21 vtime 44.1007
+TRACE file_queue_add #7424 returns v0 00000000004f07a0 f0 186.106 (433a1b14) a0-in? vtime 44.1007
+TRACE file_queue_add #7680 enter a0 00000000004f4520 a1 0000000000004e21 vtime 44.3807
+TRACE file_queue_add #7680 returns v0 00000000004f4750 f0 187.753 (433bc0a6) a0-in? vtime 44.3807
+progress: real 106.8 s, vtime 44.620 s, frame 2231, backedges 18893628, syscalls 141254, hooks 10174, guest thread 1 (interrupt), hot loops: 00160de8 38% 0011ef98 23% 00160f80 16% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #7936 enter a0 00000000004f0510 a1 000000000000ea6c vtime 44.6604
+TRACE file_queue_add #7936 returns v0 00000000004f06e0 f0 8.96831e-44 (00000040) a0-in? vtime 44.6604
+TRACE file_queue_add #8192 enter a0 00000000004f4520 a1 000000000000b1bb vtime 44.9403
+TRACE file_queue_add #8192 returns v0 00000000004f4690 f0 0 (00000000) a0-in? vtime 44.9403
+frame 2250 (vtime 45.00 s, host 108.6 s, switches 4503, syscalls 145269, main-loop iterations 0)
+VIF1: 98703 MSCAL, 229856 UNPACK (0 masked, 0 fill mode), 2415316 DIRECT qwords, 5599 MPG; entries: 0000 x4614 ffffffff x94089
+GS: frame 2250 saved as umd0:/gs_scene_2250.bmp
+TRACE file_queue_add #8448 enter a0 00000000004f0510 a1 000000000000c350 vtime 45.2203
+TRACE file_queue_add #8448 returns v0 00000000004f0620 f0 1 (3f800000) a0-in? vtime 45.2203
+progress: real 109.8 s, vtime 45.260 s, frame 2263, backedges 19305758, syscalls 147919, hooks 10782, guest thread 1 (interrupt), hot loops: 00160de8 37% 0011ef98 22% 00160f80 15% 00164850 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #8704 enter a0 00000000004f4520 a1 0000000000002724 vtime 45.5003
+TRACE file_queue_add #8704 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 45.5003
+TRACE file_queue_add #8960 enter a0 00000000004f0510 a1 000000000000271a vtime 45.7803
+TRACE file_queue_add #8960 returns v0 00000000004f0560 f0 -3.14159 (c0490fdb) a0-in? vtime 45.7803
+progress: real 112.8 s, vtime 45.900 s, frame 2295, backedges 19723425, syscalls 154992, hooks 11390, guest thread 1 (interrupt), hot loops: 00160de8 39% 0011ef98 24% 00160f80 16% 00164850 9%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #9216 enter a0 00000000004f8540 a1 000000007fffffff vtime 46.0207
+TRACE file_queue_add #9216 returns v0 00000000004f8570 f0 195.789 (4343ca1c) a0-in? vtime 46.0207
+TRACE file_queue_add #9472 enter a0 00000000004f4520 a1 0000000000011171 vtime 46.3007
+TRACE file_queue_add #9472 returns v0 00000000004f4930 f0 196.86 (4344dc40) a0-in? vtime 46.3007
+progress: real 115.9 s, vtime 46.540 s, frame 2327, backedges 20140685, syscalls 162100, hooks 11999, guest thread 1 (interrupt), hot loops: 00160de8 39% 0011ef98 23% 00160f80 16% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #9728 enter a0 00000000004f0510 a1 0000000000004e21 vtime 46.5807
+TRACE file_queue_add #9728 returns v0 00000000004f08c0 f0 197.823 (4345d2b6) a0-in? vtime 46.5807
+TRACE file_queue_add #9984 enter a0 00000000004f4520 a1 0000000000004e21 vtime 46.8607
+TRACE file_queue_add #9984 returns v0 00000000004f4870 f0 198.678 (4346ad92) a0-in? vtime 46.8607
+TRACE file_queue_add #10240 enter a0 00000000004f0510 a1 0000000000004e21 vtime 47.1407
+TRACE file_queue_add #10240 returns v0 00000000004f0800 f0 199.433 (43476eca) a0-in? vtime 47.1407
+progress: real 118.9 s, vtime 47.180 s, frame 2359, backedges 20556920, syscalls 169112, hooks 12607, guest thread 1 (interrupt), hot loops: 00160de8 40% 0011ef98 24% 00160f80 15% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE boot_frame_check #2048 enter a0 0000000000000003 a1 0000000000000000 vtime 47.4200
+TRACE boot_frame_check #2048 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 47.4200
+TRACE file_queue_add #10496 enter a0 00000000004f4520 a1 0000000000004e21 vtime 47.4207
+TRACE file_queue_add #10496 returns v0 00000000004f47b0 f0 200.094 (434817f4) a0-in? vtime 47.4207
+TRACE file_queue_add #10752 enter a0 00000000004f0510 a1 0000000000004e21 vtime 47.7007
+TRACE file_queue_add #10752 returns v0 00000000004f0740 f0 200.669 (4348ab48) a0-in? vtime 47.7007
+progress: real 121.9 s, vtime 47.820 s, frame 2391, backedges 20973218, syscalls 176120, hooks 13215, guest thread 1 (interrupt), hot loops: 00160de8 40% 0011ef98 22% 00160f80 16% 00164850 9%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+VIF1: 123867 MSCAL, 274303 UNPACK (0 masked, 0 fill mode), 2999599 DIRECT qwords, 7377 MPG; entries: 0000 x6117 ffffffff x117750
+TRACE file_queue_add #11008 enter a0 00000000004f4520 a1 000000000000ea6c vtime 47.9804
+TRACE file_queue_add #11008 returns v0 00000000004f46f0 f0 8.96831e-44 (00000040) a0-in? vtime 47.9804
+EVTDIAG: VBlank 2400, commands in the last window: 8 x3 (-> 6) 0 x2 (-> 2) 1 x2 (-> 2) 3 x2 (-> 2) 34 x1 (-> 2) 353 x1 (-> 2)
+SYSDIAG: VBlank 2400: step 2.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 1, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 2, loaded 0, skip 1, ctx 00000000 flags 00000000, status fn 00f278d0, mode 0 0, phase 2, boot state 3, [2c1ea8] 0004000e [358be0] 1
+SYSDIAG: actors: present 02 02 00 00, state 0 1 0 0, [375bc0] 00000002
+SYSDIAG: GS FINISH writes 1, CSR 00000008
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #2400 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 38230083 pixels drawn
+GS: activity frames 2400: GIF feeds +149347, GIFtags +279666, uploads +11844, primitives +828725, GE draws +531707
+GSDIAG: draws per FRAME bp: 0:9272 6656:598154 14848:519288 13824:281 4480:70 other 0; GE lists closed when nearly full: 327; depth-tested 601189, ZTST NEVER 0
+GSDIAG: scene texture tbp 13824 tbw 2 psm 13 128x256 cbp 14848: 25149 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 4 psm 13 256x128 cbp 14848: 24965 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 10496 tbw 4 psm 13 256x256 cbp 15888: 4303 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 10752 tbw 4 psm 13 256x256 cbp 15892: 10220 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 11008 tbw 4 psm 13 256x256 cbp 15896: 4295 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 9984 tbw 4 psm 13 256x256 cbp 15880: 450438 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 6656 tbw 8 psm 01 512x512 cbp 0: 34966 prims; upload at tbp: NO psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 4 psm 00 256x256 cbp 0: 21147 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 14848 tbw 4 psm 00 256x256 cbp 0: 1061 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 11264 tbw 4 psm 13 256x256 cbp 15900: 3950 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 4 psm 13 256x256 cbp 14848: 4581 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 10240 tbw 4 psm 13 256x256 cbp 15884: 13 prims; upload at tbp: yes psm 13; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 8 psm 14 512x512 cbp 16349: 888 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 8 psm 14 512x512 cbp 16348: 1480 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 0 tbw 0 psm 00 1x1 cbp 0: 66 prims; upload at tbp: yes psm 1b; at cbp: yes
+GSDIAG: drawn into bp 14848 (FRAME psm 00 fbw 4): pt 0 ln 0 ls 0 tri 0 strip 296455 fan 0 spr 281, textured 0, box (0,0)-(256,256)
+GSDIAG: drawn into bp 13824 (FRAME psm 00 fbw 4): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 281, textured 281, box (0,0)-(256,256)
+GS: frame 2400 saved as umd0:/gs_frame_2400.bmp
+GSDIAG: copy to bp 0 at frame 2401: rgba 00000000 (RGBAQ from guest 002a2ba0)
+GSDIAG: prim 6 into bp 0: PRIM 116 TEX0 2008000664121a00 (tbp 6656) pixels (0.0,0.0)-(512.0,384.0) uv (8,0)-(3464,2312) rgba 00000000 ALPHA 44 TEST 30000
+GSDIAG: prim 6 into bp 0: PRIM 116 TEX0 2008000664121a00 (tbp 6656) pixels (0.0,0.0)-(32.0,448.0) uv (8,0)-(520,6144) rgba 80808080 ALPHA 44 TEST 30000
+GEDIAG: sprite into bp 0: GE (0.0,0.0)-(30.0,272.0) uv (0.5,0.0)-(30.5,233.1) colour ffffffff, tex 1 (tbp 6656 slot 2), TFX 0 TCC 1, scissor 0-511 x 0-447, FRAME 1080000, draw slot 1
+GSDIAG: prim 6 into bp 0: PRIM 116 TEX0 2008000664121a00 (tbp 6656) pixels (32.0,0.0)-(32.0,448.0) uv (520,0)-(520,6144) rgba 80808080 ALPHA 44 TEST 30000
+GSDIAG: prim 6 into bp 0: PRIM 116 TEX0 2008000664121a00 (tbp 6656) pixels (32.0,0.0)-(64.0,448.0) uv (520,0)-(1032,6144) rgba 80808080 ALPHA 44 TEST 30000
+GEDIAG: sprite into bp 0: GE (30.0,0.0)-(60.0,272.0) uv (30.5,0.0)-(60.5,233.1) colour ffffffff, tex 1 (tbp 6656 slot 2), TFX 0 TCC 1, scissor 0-511 x 0-447, FRAME 1080000, draw slot 1
+GSDIAG: prim 6 into bp 0: PRIM 116 TEX0 2008000664121a00 (tbp 6656) pixels (64.0,0.0)-(64.0,448.0) uv (1032,0)-(1032,6144) rgba 80808080 ALPHA 44 TEST 30000
+GSDIAG: prim 6 into bp 0: PRIM 116 TEX0 2008000664121a00 (tbp 6656) pixels (64.0,0.0)-(96.0,448.0) uv (1032,0)-(1544,6144) rgba 80808080 ALPHA 44 TEST 30000
+GEDIAG: sprite into bp 0: GE (60.0,0.0)-(90.0,272.0) uv (60.5,0.0)-(90.5,233.1) colour ffffffff, tex 1 (tbp 6656 slot 2), TFX 0 TCC 1, scissor 0-511 x 0-447, FRAME 1080000, draw slot 1
+GEDIAG: sprite into bp 0: GE (90.0,0.0)-(120.0,272.0) uv (90.5,0.0)-(120.5,233.1) colour ffffffff, tex 1 (tbp 6656 slot 2), TFX 0 TCC 1, scissor 0-511 x 0-447, FRAME 1080000, draw slot 1
+GEDIAG: sprite into bp 0: GE (120.0,0.0)-(150.0,272.0) uv (120.5,0.0)-(150.5,233.1) colour ffffffff, tex 1 (tbp 6656 slot 2), TFX 0 TCC 1, scissor 0-511 x 0-447, FRAME 1080000, draw slot 1
+GEDIAG: sprite into bp 0: GE (150.0,0.0)-(180.0,272.0) uv (150.5,0.0)-(180.5,233.1) colour ffffffff, tex 1 (tbp 6656 slot 2), TFX 0 TCC 1, scissor 0-511 x 0-447, FRAME 1080000, draw slot 1
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (157.8,491.9) (190.4,-107.9) (194.8,-107.9), z 000003f0, rgba 803e3131, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (157.8,491.9) (194.8,-107.9) (277.8,491.9), z 000005ec, rgba 80221b1b, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (194.8,-107.9) (277.8,491.9) (416.0,491.9), z 000005f2, rgba 80221b1b, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (194.8,-107.9) (416.0,491.9) (362.8,-107.9), z 000003f8, rgba 803e3131, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (416.0,491.9) (362.8,-107.9) (368.2,-107.9), z 000003fb, rgba 803d3131, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (416.0,491.9) (368.2,-107.9) (544.0,491.9), z 0000062c, rgba 80211a1a, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (368.2,-107.9) (544.0,491.9) (697.9,491.9), z 00000670, rgba 80211a1a, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (368.2,-107.9) (697.9,491.9) (550.9,-107.9), z 0000044c, rgba 803b2f2f, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (-448.8,491.9) (-214.2,-107.9) (-182.1,-107.9), z 000004bc, rgba 80372c2c, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (-448.8,491.9) (-182.1,-107.9) (-274.2,491.9), z 000006bb, rgba 80201a1a, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (-182.1,-107.9) (-274.2,491.9) (-114.8,491.9), z 00000646, rgba 80211a1a, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: tri (prim 5, ctx 1) into bp 6656: XYOFFSET 1792,1856 SCISSOR 17f000001ff0000 -> pixels (-182.1,-107.9) (-114.8,491.9) (8.6,-107.9), z 00000430, rgba 803c2f2f, FRAME 800d0 ZBUF 31000070 TEST 31001
+GSDIAG: into bp 14848: prim 6 (0,0) (256,256) TEX0 00000005dc113600 rgba 00000000 TEST 30000 ALPHA 800000002a
+GSDIAG: into bp 14848: prim 4 (124,123) (131,127) TEX0 00000005dc113600 rgba 40000000 TEST 5000d ALPHA 800000002a
+GSDIAG: into bp 14848: prim 4 (127,123) (129,128) TEX0 00000005dc113600 rgba 40000000 TEST 5000d ALPHA 800000002a
+GSDIAG: into bp 14848: prim 4 (131,127) (129,133) TEX0 00000005dc113600 rgba 40000000 TEST 5000d ALPHA 800000002a
+GSDIAG: into bp 13824: prim 6 (0,0) (256,256) TEX0 2000000620013a00 rgba 80808080 TEST 30000 ALPHA 8000000044
+GSDIAG: into bp 13824: prim 6 (0,0) (256,256) TEX0 2000000620013a00 rgba 80808080 TEST 30000 ALPHA 8000000044
+GSDIAG: into bp 13824: prim 6 (0,0) (256,256) TEX0 2000000620013a00 rgba 80808080 TEST 30000 ALPHA 8000000044
+TRACE file_queue_add #11264 enter a0 00000000004f0510 a1 000000000000b1bb vtime 48.2603
+TRACE file_queue_add #11264 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 48.2603
+GSDIAG: into bp 13824: prim 6 (0,0) (256,256) TEX0 2000000620013a00 rgba 80808080 TEST 30000 ALPHA 8000000044
+progress: real 124.9 s, vtime 48.300 s, frame 2415, backedges 21285423, syscalls 181376, hooks 13671, guest thread 1 (interrupt), hot loops: 00160de8 30% 0011ef98 21% 0010bea0 19% 00160f80 13%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #11520 enter a0 00000000004f4520 a1 000000000000c350 vtime 48.5403
+TRACE file_queue_add #11520 returns v0 00000000004f4630 f0 1 (3f800000) a0-in? vtime 48.5403
+TRACE file_queue_add #11776 enter a0 00000000004f0510 a1 0000000000002724 vtime 48.8203
+TRACE file_queue_add #11776 returns v0 00000000004f05c0 f0 1.5708 (3fc90fdb) a0-in? vtime 48.8203
+progress: real 128.0 s, vtime 48.941 s, frame 2447, backedges 21712895, syscalls 188434, hooks 14295, guest thread 1, hot loops: 00160de8 41% 0011ef98 22% 00160f80 15% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #12032 enter a0 00000000004f4520 a1 000000000000271a vtime 49.1003
+TRACE file_queue_add #12032 returns v0 00000000004f4570 f0 -3.14159 (c0490fdb) a0-in? vtime 49.1003
+TRACE file_queue_add #12288 enter a0 00000000004f9550 a1 000000007fffffff vtime 49.3407
+TRACE file_queue_add #12288 returns v0 00000000004f9580 f0 202.559 (434a8f00) a0-in? vtime 49.3407
+progress: real 131.0 s, vtime 49.620 s, frame 2481, backedges 22141444, syscalls 195740, hooks 14926, guest thread 1 (interrupt), hot loops: 00160de8 38% 0011ef98 24% 00160f80 17% 00164850 9%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #12544 enter a0 00000000004f0510 a1 0000000000011171 vtime 49.6207
+TRACE file_queue_add #12544 returns v0 00000000004f0920 f0 202.605 (434a9afc) a0-in? vtime 49.6207
+TRACE file_queue_add #12800 enter a0 00000000004f4520 a1 0000000000004e21 vtime 49.9007
+TRACE file_queue_add #12800 returns v0 00000000004f48d0 f0 202.564 (434a904e) a0-in? vtime 49.9007
+frame 2500 (vtime 50.00 s, host 132.8 s, switches 5003, syscalls 199795, main-loop iterations 0)
+TRACE file_queue_add #13056 enter a0 00000000004f0510 a1 0000000000004e21 vtime 50.1807
+TRACE file_queue_add #13056 returns v0 00000000004f0860 f0 202.429 (434a6de6) a0-in? vtime 50.1807
+progress: real 134.0 s, vtime 50.260 s, frame 2513, backedges 22557565, syscalls 202748, hooks 15534, guest thread 1 (interrupt), hot loops: 00160de8 39% 0011ef98 24% 00160f80 16% 00164850 10%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #13312 enter a0 00000000004f4520 a1 0000000000004e21 vtime 50.4607
+TRACE file_queue_add #13312 returns v0 00000000004f4810 f0 202.195 (434a31d4) a0-in? vtime 50.4607
+VIF1: 148498 MSCAL, 316559 UNPACK (0 masked, 0 fill mode), 3575069 DIRECT qwords, 9150 MPG; entries: 0000 x7618 ffffffff x140880
+TRACE file_queue_add #13568 enter a0 00000000004f0510 a1 0000000000004e21 vtime 50.7407
+TRACE file_queue_add #13568 returns v0 00000000004f07a0 f0 201.862 (4349dcb4) a0-in? vtime 50.7407
+progress: real 137.0 s, vtime 50.900 s, frame 2545, backedges 22973779, syscalls 209732, hooks 16142, guest thread 1 (interrupt), hot loops: 00160de8 38% 0011ef98 22% 00160f80 18% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #13824 enter a0 00000000004f4520 a1 0000000000004e21 vtime 51.0207
+TRACE file_queue_add #13824 returns v0 00000000004f4750 f0 201.434 (43496f2a) a0-in? vtime 51.0207
+GS: frame 2550 saved as umd0:/gs_scene_2550.bmp
+EVTDIAG: first command 33 (handler 001cdfc8, context 00396b10) -> 4, vtime 51.180
+TRACE file_queue_add #14080 enter a0 00000000004f0510 a1 000000000000ea6b vtime 51.3004
+TRACE file_queue_add #14080 returns v0 00000000004f06c0 f0 8.96831e-44 (00000040) a0-in? vtime 51.3004
+progress: real 140.0 s, vtime 51.540 s, frame 2577, backedges 23388989, syscalls 216694, hooks 16751, guest thread 1 (interrupt), hot loops: 00160de8 37% 0011ef98 22% 00160f80 16% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #14336 enter a0 00000000004f4520 a1 000000000000ec53 vtime 51.5803
+TRACE file_queue_add #14336 returns v0 00000000004f4670 f0 0 (00000000) a0-in? vtime 51.5803
+TRACE file_queue_add #14592 enter a0 00000000004f0510 a1 0000000000002724 vtime 51.8603
+TRACE file_queue_add #14592 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 51.8603
+TRACE file_queue_add #14848 enter a0 00000000004f4520 a1 000000000000271a vtime 52.1403
+TRACE file_queue_add #14848 returns v0 00000000004f45b0 f0 1.5708 (3fc90fdb) a0-in? vtime 52.1403
+progress: real 143.1 s, vtime 52.180 s, frame 2609, backedges 23805645, syscalls 223702, hooks 17359, guest thread 1 (interrupt), hot loops: 00160de8 39% 0011ef98 24% 00160f80 16% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #15104 enter a0 00000000004f0510 a1 000000000000271a vtime 52.4203
+TRACE file_queue_add #15104 returns v0 00000000004f0540 f0 -318 (c39f0000) a0-in? vtime 52.4203
+TRACE file_queue_add #15360 enter a0 00000000004f0510 a1 0000000000011363 vtime 52.6607
+TRACE file_queue_add #15360 returns v0 00000000004f0980 f0 197.156 (434527ee) a0-in? vtime 52.6607
+progress: real 146.1 s, vtime 52.820 s, frame 2641, backedges 24227501, syscalls 230763, hooks 17968, guest thread 1, hot loops: 00160de8 38% 0011ef98 23% 00160f80 17% 00164850 9%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #15616 enter a0 00000000004f4520 a1 0000000000011171 vtime 52.9407
+TRACE file_queue_add #15616 returns v0 00000000004f4930 f0 196.144 (434424cc) a0-in? vtime 52.9407
+TRACE file_queue_add #15872 enter a0 00000000004f0510 a1 0000000000004e21 vtime 53.2207
+TRACE file_queue_add #15872 returns v0 00000000004f08c0 f0 195.052 (43430d52) a0-in? vtime 53.2207
+VIF1: 173886 MSCAL, 361802 UNPACK (0 masked, 0 fill mode), 4151097 DIRECT qwords, 10924 MPG; entries: 0000 x9120 ffffffff x164766
+progress: real 149.1 s, vtime 53.460 s, frame 2673, backedges 24645121, syscalls 237769, hooks 18576, guest thread 1, hot loops: 00160de8 39% 0011ef98 24% 00160f80 16% 00164850 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #16128 enter a0 00000000004f4520 a1 0000000000004e21 vtime 53.5007
+TRACE file_queue_add #16128 returns v0 00000000004f4870 f0 193.881 (4341e196) a0-in? vtime 53.5007
+TRACE file_queue_add #16384 enter a0 00000000004f0510 a1 0000000000004e21 vtime 53.7807
+TRACE file_queue_add #16384 returns v0 00000000004f0800 f0 192.632 (4340a1c6) a0-in? vtime 53.7807
+EVTDIAG: VBlank 2700, commands in the last window: 33 x71 (-> 4) 0 x2 (-> 2) 1 x2 (-> 2) 3 x2 (-> 2) 8 x1 (-> 6)
+SYSDIAG: VBlank 2700: step 2.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 1, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 2, loaded 0, skip 1, ctx 00000000 flags 00000000, status fn 00f278d0, mode 0 0, phase 2, boot state 3, [2c1ea8] 0004000e [358be0] 1
+SYSDIAG: actors: present 00 02 00 00, state 2 3 0 0, [375bc0] 00000002
+SYSDIAG: GS FINISH writes 1, CSR 00000008
+TRACE file_queue_add #16640 enter a0 00000000004f4520 a1 0000000000004e21 vtime 54.0607
+TRACE file_queue_add #16640 returns v0 00000000004f47b0 f0 191.305 (433f4e1c) a0-in? vtime 54.0607
+progress: real 152.1 s, vtime 54.100 s, frame 2705, backedges 25056283, syscalls 244670, hooks 19183, guest thread 1 (interrupt), hot loops: 00160de8 37% 0011ef98 21% 00160f80 16% 00164850 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 2700 saved as umd0:/gs_frame_2700.bmp
+GSDIAG: copy to bp 0 at frame 2701: rgba 00000000 (RGBAQ from guest 002a2ba0)
+TRACE file_queue_add #16896 enter a0 00000000004f0510 a1 0000000000004e21 vtime 54.3407
+TRACE file_queue_add #16896 returns v0 00000000004f0740 f0 189.902 (433de6ec) a0-in? vtime 54.3407
+TRACE file_queue_add #17152 enter a0 00000000004f4520 a1 000000000000ea6c vtime 54.6204
+TRACE file_queue_add #17152 returns v0 00000000004f46f0 f0 8.96831e-44 (00000040) a0-in? vtime 54.6204
+progress: real 155.1 s, vtime 54.740 s, frame 2737, backedges 25474432, syscalls 251671, hooks 19792, guest thread 1, hot loops: 00160de8 40% 0011ef98 20% 00160f80 15% 00164850 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #17408 enter a0 00000000004f0510 a1 000000000000b1bb vtime 54.9003
+TRACE file_queue_add #17408 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 54.9003
+frame 2750 (vtime 55.00 s, host 156.3 s, switches 5503, syscalls 254319, main-loop iterations 0)
+EVTDIAG: first command 100 (handler 001d14f0, context 00396120) -> 2, vtime 55.180
+EVTDIAG: first command 101 (handler 001d1510, context 00396120) -> 2, vtime 55.180
+TRACE file_queue_add #17664 enter a0 00000000004f4520 a1 0000000000002724 vtime 55.1803
+TRACE file_queue_add #17664 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 55.1803
+VIF1: first MSCAL at VU1 7fe28 (micro memory 1464 bytes, top 8 itop 0)
+VIF1: first MSCAL at VU1 7fda0 (micro memory 1464 bytes, top 8 itop 0)
+VIF1: UNPACK 7c in fill mode (cl 37 < wl 64) not modelled
+VIF1: UNPACK 7f in fill mode (cl 37 < wl 64) not modelled
+VIF1: UNPACK 7f in fill mode (cl 37 < wl 64) not modelled
+VIF1: UNPACK 7f in fill mode (cl 37 < wl 64) not modelled
+VIF1: first MSCAL at VU1 0010 (micro memory 1464 bytes, top 8 itop 0)
+VIF1: first MSCAL at VU1 7ffd0 (micro memory 1464 bytes, top 53 itop 0)
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GE: ALPHA A1 B3 C2 D3 not mapped - drawn unblended
+GSDIAG: local->local 553x16 bp 4 bw 1 (552,1092) -> bp 2081 bw 34 (3,1724) psm 3c, frame 2751
+GSDIAG: local->local 70x593 bp 69 bw 31 (70,224) -> bp 4671 bw 47 (578,1260) psm 2e, frame 2751
+GSDIAG: local->local 550x270 bp 72 bw 31 (70,224) -> bp 8430 bw 32 (578,1260) psm 10, frame 2751
+GSDIAG: local->local 582x34 bp 72 bw 31 (581,805) -> bp 8430 bw 32 (1216,542) psm 10, frame 2751
+GSDIAG: local->local 582x34 bp 72 bw 31 (582,1489) -> bp 8430 bw 32 (1533,251) psm 10, frame 2751
+GSDIAG: local->local 547x3329 bp 72 bw 31 (548,1809) -> bp 8430 bw 32 (480,1741) psm 10, frame 2751
+GSDIAG: local->local 581x256 bp 552 bw 32 (548,1809) -> bp 4624 bw 32 (480,1741) psm 3e, frame 2751
+GSDIAG: local->local 581x256 bp 552 bw 32 (582,1334) -> bp 4624 bw 32 (1469,972) psm 3e, frame 2751
+GE: frame buffer bp 2112 -> VRAM surface 0
+GSDIAG: local->local 2788x382 bp 6992 bw 13 (787,0) -> bp 6989 bw 16 (1535,0) psm 1b, frame 2753
+GSDIAG: local->local 2788x382 bp 6992 bw 13 (787,0) -> bp 6989 bw 16 (1535,0) psm 1b, frame 2753
+GSDIAG: local->local 2788x382 bp 6992 bw 13 (828,0) -> bp 6989 bw 16 (721,0) psm 1b, frame 2753
+progress: real 158.2 s, vtime 55.220 s, frame 2761, backedges 25778943, syscalls 256526, hooks 20230, guest thread 1 (interrupt), hot loops: 0011ef98 46% 00160de8 26% 00160f80 11% 00164850 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GSDIAG: local->local 2131x1000 bp 11307 bw 8 (1243,0) -> bp 11205 bw 44 (43,0) psm 39, frame 2753
+GSDIAG: local->local 1358x2129 bp 0 bw 0 (1575,1312) -> bp 14176 bw 2 (843,340) psm 00, frame 2753
+GSDIAG: local->local 2721x2545 bp 4432 bw 0 (416,21) -> bp 4432 bw 0 (464,261) psm 10, frame 2753
+GE: frame buffer bp 128 -> VRAM surface 0
+GSDIAG: local->local 553x16 bp 64 bw 48 (1365,1357) -> bp 72 bw 49 (1365,1374) psm 3f, frame 2753
+GSDIAG: local->local 69x2992 bp 69 bw 63 (1365,1357) -> bp 210 bw 27 (1365,1374) psm 14, frame 2753
+GE: frame buffer bp 1760 -> VRAM surface 0
+progress: real 161.2 s, vtime 55.500 s, frame 2775, backedges 25907744, syscalls 257610, hooks 20373, guest thread 1, hot loops: 0011ef98 80% 00182388 12% 00164850 4% 00182410 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #17920 enter a0 00000000004f0510 a1 0000000000002724 vtime 55.7802
+TRACE file_queue_add #17920 returns v0 00000000004f05e0 f0 1 (3f800000) a0-in? vtime 55.7802
+TRACE file_queue_add #18176 enter a0 00000000004f4520 a1 0000000000002724 vtime 56.3802
+TRACE file_queue_add #18176 returns v0 00000000004f4610 f0 1 (3f800000) a0-in? vtime 56.3802
+VU1_HLE: 196608 runs, 153532 XGKICK, 0 without a program, next TPC 0270
+progress: real 164.2 s, vtime 56.460 s, frame 2823, backedges 26294511, syscalls 260903, hooks 20789, guest thread 1, hot loops: 0011ef98 76% 00164850 13% 00263b54 1% 00116248 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+EVTDIAG: first command 163 (handler 001e03d8, context 00396120) -> 2, vtime 56.780
+EVTDIAG: first command 167 (handler 001e0510, context 00396120) -> 2, vtime 56.820
+EVTDIAG: first command 374 (handler 001e06a0, context 00396120) -> 2, vtime 56.820
+EVTDIAG: first command 25 (handler 001cf5a8, context 00396470) -> 2, vtime 56.820
+EVTDIAG: first command 95 (handler 001d12d0, context 00396470) -> 2, vtime 56.820
+EVTDIAG: first command 13 (handler 001cf128, context 00396470) -> 2, vtime 56.820
+EVTDIAG: first command 56 (handler 001cf6c8, context 00396470) -> 2, vtime 56.820
+DMA: GIF 131072 kicks (64230598 qw)
+TRACE file_queue_add #18432 enter a0 00000000004f0510 a1 0000000000002724 vtime 56.9802
+TRACE file_queue_add #18432 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 56.9802
+GS: frame 2850 saved as umd0:/gs_scene_2850.bmp
+progress: real 167.2 s, vtime 57.420 s, frame 2871, backedges 26707702, syscalls 264406, hooks 21236, guest thread 1, hot loops: 0011ef98 71% 00164850 8% 00263b54 2% 0010bea0 2%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #18688 enter a0 00000000004f4520 a1 0000000000002724 vtime 57.5802
+TRACE file_queue_add #18688 returns v0 00000000004f4610 f0 1 (3f800000) a0-in? vtime 57.5802
+TRACE boot_frame_check #2304 enter a0 0000000000000003 a1 0000000000000000 vtime 57.6600
+TRACE boot_frame_check #2304 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 57.6600
+TRACE file_queue_add #18944 enter a0 00000000004f0510 a1 000000000000c350 vtime 58.1802
+TRACE file_queue_add #18944 returns v0 00000000004f0620 f0 1 (3f800000) a0-in? vtime 58.1802
+progress: real 170.2 s, vtime 58.380 s, frame 2919, backedges 27141190, syscalls 267983, hooks 21668, guest thread 1, hot loops: 0011ef98 69% 00164850 7% 001822e0 3% 0010c9b8 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #19200 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 58.7802
+TRACE file_queue_add #19200 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 58.7802
+TRACE file_queue_add #19456 enter a0 00000000004f0510 a1 000000000000ec53 vtime 59.3802
+progress: real 173.3 s, vtime 59.380 s, frame 2969, backedges 27595503, syscalls 271694, hooks 22115, guest thread 1, hot loops: 0011ef98 75% 00164850 7% 001822e0 3% 00182388 2%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #19456 returns v0 00000000004f0660 f0 0 (00000000) a0-in? vtime 59.3802
+TRACE file_queue_add #19712 enter a0 00000000004f4520 a1 000000000000b1bb vtime 59.9802
+TRACE file_queue_add #19712 returns v0 00000000004f4690 f0 0 (00000000) a0-in? vtime 59.9802
+EVTDIAG: VBlank 3000, commands in the last window: 33 x99 (-> 4) 8 x3 (-> 6) 13 x2 (-> 2) 95 x2 (-> 2) 0 x1 (-> 2) 1 x1 (-> 2)
+SYSDIAG: VBlank 3000: step 2.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 1, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 2, loaded 0, skip 1, ctx 00000000 flags 00000000, status fn 00f278d0, mode 0 0, phase 2, boot state 3, [2c1ea8] 0004000e [358be0] 1
+SYSDIAG: actors: present 02 00 00 00, state 4 3 0 0, [375bc0] 00000002
+SYSDIAG: GS FINISH writes 23, CSR 0000000b
+frame 3000 (vtime 60.00 s, host 175.3 s, switches 6003, syscalls 274007, main-loop iterations 0)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #3000 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 62611277 pixels drawn
+GS: activity frames 3000: GIF feeds +130327, GIFtags +209917, uploads +12439, primitives +487340, GE draws +298221
+GSDIAG: draws per FRAME bp: 6656:345270 0:9568 14848:325248 13824:176 128:649 2560:1484 2336:1162 10976:199 other 6967; GE lists closed when nearly full: 459; depth-tested 899284, ZTST NEVER 121
+GSDIAG: scene texture tbp 13824 tbw 2 psm 13 128x256 cbp 14848: 25797 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 4 psm 13 256x128 cbp 14848: 24126 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 8 psm 14 512x512 cbp 16349: 832 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 8 psm 14 512x512 cbp 16348: 3706 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 0 tbw 0 psm 00 1x1 cbp 0: 26 prims; upload at tbp: yes psm 1b; at cbp: yes
+GSDIAG: scene texture tbp 2 tbw 2 psm 13 128x128 cbp 0: 2 prims; upload at tbp: NO psm 00; at cbp: yes
+GSDIAG: scene texture tbp 13824 tbw 4 psm 00 256x256 cbp 0: 1 prims; upload at tbp: yes psm 00; at cbp: yes
+GSDIAG: scene texture tbp 48 tbw 12 psm 3a 8x64 cbp 6144: 13 prims; upload at tbp: NO psm 00; at cbp: yes
+GSDIAG: scene texture tbp 7504 tbw 11 psm 04 8x1024 cbp 14465: 1 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 06 8x4 cbp 8192: 165 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 2d 8x4 cbp 151: 69 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 11 8x4 cbp 12184: 1 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 1f 8x4 cbp 8689: 1 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 33 8x4 cbp 12303: 1 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 02 8x4 cbp 8102: 51 prims; upload at tbp: NO psm 00; at cbp: NO
+GSDIAG: scene texture tbp 7444 tbw 15 psm 0a 8x4 cbp 14336: 20 prims; upload at tbp: NO psm 00; at cbp: yes
+GSDIAG: drawn into bp 14848 (FRAME psm 00 fbw 4): pt 0 ln 0 ls 0 tri 0 strip 185680 fan 0 spr 176, textured 0, box (0,0)-(256,256)
+GSDIAG: drawn into bp 13824 (FRAME psm 00 fbw 4): pt 0 ln 0 ls 0 tri 0 strip 0 fan 0 spr 176, textured 176, box (0,0)-(256,256)
+GS: frame 3000 saved as umd0:/gs_frame_3000.bmp
+GSDIAG: copy to bp 0 at frame 3001: rgba 00000000 (RGBAQ from guest 002a2ba0)
+progress: real 176.3 s, vtime 60.180 s, frame 3009, backedges 27961436, syscalls 274988, hooks 22486, guest thread 1 (interrupt), hot loops: 0011ef98 61% 0010bea0 17% 00164850 6% 001822e0 2%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #19968 enter a0 00000000004f4520 a1 0000000000004e20 vtime 60.3807
+TRACE file_queue_add #19968 returns v0 00000000004f47b0 f0 44 (42300000) a0-in? vtime 60.3807
+TRACE file_queue_add #20224 enter a0 00000000004f0510 a1 0000000000011170 vtime 60.7406
+TRACE file_queue_add #20224 returns v0 00000000004f0820 f0 44 (42300000) a0-in? vtime 60.7406
+VIF1: 219863 MSCAL, 498677 UNPACK (15 masked, 6 fill mode), 6403617 DIRECT qwords, 13463 MPG; entries: 0000 x10907 ffffffff x208952 7fe28 x1 7fda0 x1 0010 x1 7ffd0 x1
+progress: real 179.3 s, vtime 60.980 s, frame 3049, backedges 28371907, syscalls 281398, hooks 23066, guest thread 1 (interrupt), hot loops: 0011ef98 57% 00160f80 21% 00164850 5% 00263b54 2%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #20480 enter a0 00000000004dd188 a1 000000000001869f vtime 61.1401
+TRACE file_queue_add #20480 returns v0 00000000004dd268 f0 0.5 (3f000000) a0-in? vtime 61.1401
+TRACE file_queue_add #20736 enter a0 00000000004f4520 a1 000000000000271a vtime 61.5002
+TRACE file_queue_add #20736 returns v0 00000000004f45b0 f0 1.5708 (3fc90fdb) a0-in? vtime 61.5002
+progress: real 182.3 s, vtime 61.700 s, frame 3085, backedges 28748679, syscalls 287314, hooks 23593, guest thread 1 (interrupt), hot loops: 0011ef98 59% 00160f80 18% 00164850 5% 001822e0 2%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #20992 enter a0 00000000004f4520 a1 0000000000009c40 vtime 61.8203
+TRACE file_queue_add #20992 returns v0 00000000004f4730 f0 1 (3f800000) a0-in? vtime 61.8203
+TRACE file_queue_add #21248 enter a0 00000000004f4520 a1 000000000000c350 vtime 62.1402
+TRACE file_queue_add #21248 returns v0 00000000004f4630 f0 1 (3f800000) a0-in? vtime 62.1402
+progress: real 185.3 s, vtime 62.180 s, frame 3109, backedges 29037114, syscalls 291586, hooks 24001, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 21% 00160f80 19% 00164850 2%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #21504 enter a0 00000000004dd188 a1 000000000001869f vtime 62.4601
+TRACE file_queue_add #21504 returns v0 00000000004dd268 f0 0.5 (3f000000) a0-in? vtime 62.4601
+progress: real 188.4 s, vtime 62.660 s, frame 3133, backedges 29329654, syscalls 295705, hooks 24410, guest thread 1 (interrupt), hot loops: 0011ef98 43% 00160de8 22% 00160f80 19% 00164850 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #21760 enter a0 00000000004f0510 a1 0000000000004e21 vtime 62.7406
+TRACE file_queue_add #21760 returns v0 00000000004f0820 f0 216.896 (4358e564) a0-in? vtime 62.7406
+TRACE file_queue_add #22016 enter a0 00000000004f0510 a1 0000000000009c40 vtime 63.0603
+TRACE file_queue_add #22016 returns v0 00000000004f0720 f0 1 (3f800000) a0-in? vtime 63.0603
+progress: real 191.4 s, vtime 63.100 s, frame 3155, backedges 29597171, syscalls 299793, hooks 24784, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160de8 20% 00160f80 19% 00164850 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 3150 saved as umd0:/gs_scene_3150.bmp
+TRACE file_queue_add #22272 enter a0 00000000004f4520 a1 0000000000004e21 vtime 63.3407
+TRACE file_queue_add #22272 returns v0 00000000004f4850 f0 279.779 (438be3c4) a0-in? vtime 63.3407
+progress: real 194.4 s, vtime 63.540 s, frame 3177, backedges 29861703, syscalls 303665, hooks 25194, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 19% 00160f80 17% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #22528 enter a0 00000000004f0510 a1 0000000000004e21 vtime 63.6207
+TRACE file_queue_add #22528 returns v0 00000000004f07e0 f0 296.406 (43943404) a0-in? vtime 63.6207
+TRACE file_queue_add #22784 enter a0 00000000004f4520 a1 0000000000009c40 vtime 63.9003
+TRACE file_queue_add #22784 returns v0 00000000004f4790 f0 1 (3f800000) a0-in? vtime 63.9003
+progress: real 197.4 s, vtime 63.980 s, frame 3199, backedges 30128559, syscalls 307790, hooks 25612, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160f80 19% 00160de8 18% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #23040 enter a0 00000000004f0510 a1 0000000000004e21 vtime 64.1808
+TRACE file_queue_add #23040 returns v0 00000000004f07e0 f0 302.649 (43975316) a0-in? vtime 64.1808
+progress: real 200.4 s, vtime 64.420 s, frame 3221, backedges 30398759, syscalls 311915, hooks 26019, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160de8 19% 00160f80 18% 0010c9b8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #23296 enter a0 00000000004f4520 a1 0000000000004e21 vtime 64.4607
+TRACE file_queue_add #23296 returns v0 00000000004f4870 f0 302.535 (43974478) a0-in? vtime 64.4607
+VIF1: 256390 MSCAL, 605635 UNPACK (15 masked, 6 fill mode), 7932714 DIRECT qwords, 15660 MPG; entries: 0000 x12571 ffffffff x243815 7fe28 x1 7fda0 x1 0010 x1 7ffd0 x1
+TRACE file_queue_add #23552 enter a0 00000000004f0510 a1 0000000000004e21 vtime 64.7407
+TRACE file_queue_add #23552 returns v0 00000000004f08e0 f0 302.223 (43971c8a) a0-in? vtime 64.7407
+progress: real 203.5 s, vtime 64.820 s, frame 3241, backedges 30641101, syscalls 315714, hooks 26389, guest thread 1 (interrupt), hot loops: 0011ef98 40% 00160f80 20% 00160de8 17% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+frame 3250 (vtime 65.00 s, host 204.8 s, switches 6503, syscalls 317494, main-loop iterations 0)
+TRACE file_queue_add #23808 enter a0 00000000004f4520 a1 0000000000005013 vtime 65.0207
+TRACE file_queue_add #23808 returns v0 00000000004f4970 f0 301.923 (4396f61e) a0-in? vtime 65.0207
+progress: real 206.5 s, vtime 65.260 s, frame 3263, backedges 30907266, syscalls 319790, hooks 26796, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160de8 20% 00160f80 19% 0010c9b8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+VU1_HLE: 262144 runs, 265493 XGKICK, 0 without a program, next TPC 0270
+TRACE file_queue_add #24064 enter a0 00000000004f4520 a1 000000000000271a vtime 65.3402
+TRACE file_queue_add #24064 returns v0 00000000004f4570 f0 -3.14159 (c0490fdb) a0-in? vtime 65.3402
+TRACE file_queue_add #24320 enter a0 00000000004f0510 a1 0000000000002724 vtime 65.6202
+TRACE file_queue_add #24320 returns v0 00000000004f05e0 f0 1 (3f800000) a0-in? vtime 65.6202
+progress: real 209.5 s, vtime 65.660 s, frame 3283, backedges 31152275, syscalls 323762, hooks 27166, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160f80 20% 00160de8 18% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #24576 enter a0 00000000004f4520 a1 000000000000ec53 vtime 65.9002
+TRACE file_queue_add #24576 returns v0 00000000004f4670 f0 0 (00000000) a0-in? vtime 65.9002
+EVTDIAG: VBlank 3300, commands in the last window: 33 x150 (-> 4) 0 x1 (-> 2) 1 x1 (-> 2) 3 x1 (-> 2) 8 x1 (-> 6)
+SYSDIAG: VBlank 3300: step 2.000 = vblanks 0 x base 1.0000 x scale 1.000 (min 1, x2 0); brightness 128 128 128 128
+SYSDIAG: movie: overlay 2, loaded 0, skip 1, ctx 00000000 flags 00000000, status fn 00f278d0, mode 0 0, phase 2, boot state 3, [2c1ea8] 0004000e [358be0] 1
+SYSDIAG: actors: present 02 00 00 00, state 4 3 0 0, [375bc0] 00000002
+SYSDIAG: GS FINISH writes 23, CSR 0000000b
+progress: real 212.5 s, vtime 66.100 s, frame 3305, backedges 31416616, syscalls 327665, hooks 27573, guest thread 1 (interrupt), hot loops: 0011ef98 40% 00160de8 18% 00160f80 17% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 3300 saved as umd0:/gs_frame_3300.bmp
+GSDIAG: copy to bp 0 at frame 3301: rgba 00000000 (RGBAQ from guest 002a2ba0)
+TRACE file_queue_add #24832 enter a0 00000000004f0510 a1 000000000000ea6c vtime 66.1803
+TRACE file_queue_add #24832 returns v0 00000000004f06e0 f0 8.96831e-44 (00000040) a0-in? vtime 66.1803
+TRACE file_queue_add #25088 enter a0 00000000004f4520 a1 0000000000009c40 vtime 66.4603
+TRACE file_queue_add #25088 returns v0 00000000004f4770 f0 1 (3f800000) a0-in? vtime 66.4603
+progress: real 215.5 s, vtime 66.500 s, frame 3325, backedges 31661236, syscalls 331628, hooks 27943, guest thread 1 (interrupt), hot loops: 0011ef98 39% 00160de8 19% 00160f80 18% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+EVTDIAG: first command 154 (handler 001cbc20, context 00396120) -> 2, vtime 66.500
+TRACE file_queue_add #25344 enter a0 00000000004f0510 a1 0000000000004e21 vtime 66.7407
+TRACE file_queue_add #25344 returns v0 00000000004f07e0 f0 302.613 (43974e7c) a0-in? vtime 66.7407
+progress: real 218.6 s, vtime 66.940 s, frame 3347, backedges 31927668, syscalls 335653, hooks 28350, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160f80 19% 00160de8 18% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #25600 enter a0 00000000004f4520 a1 0000000000004e21 vtime 67.0207
+TRACE file_queue_add #25600 returns v0 00000000004f4870 f0 302.36 (43972e14) a0-in? vtime 67.0207
+TRACE file_queue_add #25856 enter a0 00000000004f0510 a1 0000000000004e21 vtime 67.3007
+TRACE file_queue_add #25856 returns v0 00000000004f08e0 f0 302.042 (4397056a) a0-in? vtime 67.3007
+progress: real 221.6 s, vtime 67.341 s, frame 3367, backedges 32184156, syscalls 339614, hooks 28741, guest thread 1, hot loops: 0011ef98 37% 00160de8 20% 00160f80 17% 0010c9b8 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #26112 enter a0 00000000004f4520 a1 0000000000005013 vtime 67.5808
+TRACE file_queue_add #26112 returns v0 00000000004f4970 f0 301.792 (4396e558) a0-in? vtime 67.5808
+progress: real 224.6 s, vtime 67.780 s, frame 3389, backedges 32436738, syscalls 343464, hooks 29127, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160f80 18% 00160de8 17% 0010c9b8 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE boot_frame_check #2560 enter a0 0000000000000003 a1 0000000000000000 vtime 67.9000
+TRACE boot_frame_check #2560 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 67.9000
+TRACE file_queue_add #26368 enter a0 00000000004f4520 a1 000000000000271a vtime 67.9002
+TRACE file_queue_add #26368 returns v0 00000000004f4570 f0 -3.14159 (c0490fdb) a0-in? vtime 67.9002
+TRACE file_queue_add #26624 enter a0 00000000004f0510 a1 0000000000002724 vtime 68.1802
+TRACE file_queue_add #26624 returns v0 00000000004f05e0 f0 1 (3f800000) a0-in? vtime 68.1802
+progress: real 227.6 s, vtime 68.220 s, frame 3411, backedges 32708058, syscalls 347525, hooks 29534, guest thread 1 (interrupt), hot loops: 0011ef98 39% 00160de8 19% 00160f80 19% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+VIF1: 292790 MSCAL, 712197 UNPACK (15 masked, 6 fill mode), 9849629 DIRECT qwords, 18026 MPG; entries: 0000 x14300 ffffffff x278486 7fe28 x1 7fda0 x1 0010 x1 7ffd0 x1
+TRACE file_queue_add #26880 enter a0 00000000004f4520 a1 000000000000ec53 vtime 68.4602
+TRACE file_queue_add #26880 returns v0 00000000004f4670 f0 0 (00000000) a0-in? vtime 68.4602
+progress: real 230.6 s, vtime 68.620 s, frame 3431, backedges 32952103, syscalls 351403, hooks 29904, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160f80 21% 00160de8 18% 0010c9b8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #27136 enter a0 00000000004f0510 a1 000000000000ea6c vtime 68.7403
+TRACE file_queue_add #27136 returns v0 00000000004f06e0 f0 8.96831e-44 (00000040) a0-in? vtime 68.7403
+TRACE file_queue_add #27392 enter a0 00000000004f4520 a1 0000000000009c40 vtime 69.0203
+TRACE file_queue_add #27392 returns v0 00000000004f4770 f0 1 (3f800000) a0-in? vtime 69.0203
+progress: real 233.7 s, vtime 69.060 s, frame 3453, backedges 33217201, syscalls 355415, hooks 30311, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160de8 19% 00160f80 17% 0010c9b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 3450 saved as umd0:/gs_scene_3450.bmp
+TRACE file_queue_add #27648 enter a0 00000000004f0510 a1 0000000000004e21 vtime 69.3006
+TRACE file_queue_add #27648 returns v0 00000000004f07e0 f0 302.494 (43973f3e) a0-in? vtime 69.3006
+progress: real 236.7 s, vtime 69.500 s, frame 3475, backedges 33484314, syscalls 359733, hooks 30718, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160f80 20% 00160de8 20% 00164850 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+EVTDIAG: first command 85 (handler 001d0a08, context 00396120) -> 2, vtime 69.540
+TRACE file_queue_add #27904 enter a0 00000000004f4520 a1 0000000000004e21 vtime 69.5808
+TRACE file_queue_add #27904 returns v0 00000000004f4850 f0 302.176 (4397167c) a0-in? vtime 69.5808
+EVTDIAG: first command 409 (handler 001ea270, context 00396120) -> 6, vtime 69.740
+EVTDIAG: first command 54 (handler 001eb840, context 00396470) -> 2, vtime 69.860
+TRACE file_queue_add #28160 enter a0 00000000004f0510 a1 0000000000004e21 vtime 69.8607
+TRACE file_queue_add #28160 returns v0 00000000004f0880 f0 301.885 (4396f14e) a0-in? vtime 69.8607
+EVTDIAG: first command 512 (handler 001cf258, context 00396120) -> 2, vtime 69.900
+EVTDIAG: first command 514 (handler 001cf2a0, context 00396120) -> 2, vtime 69.900
+SYSDIAG: [0x375bc0] 00000002 -> 00000000 (vtime 69.920, overlay 2, boot state 3, task 2 run 1, movie ctx 00000000)
+progress: real 239.7 s, vtime 69.940 s, frame 3497, backedges 33751697, syscalls 363840, hooks 31128, guest thread 1 (interrupt), hot loops: 0011ef98 42% 00160f80 19% 00160de8 19% 00164850 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+frame 3500 (vtime 70.00 s, host 240.1 s, switches 7003, syscalls 364333, main-loop iterations 0)
+EVTDIAG: first command 382 (handler 001d7a68, context 003889c0) -> 2, vtime 70.020
+TRACE file_queue_add #28416 enter a0 00000000004f4520 a1 0000000000011171 vtime 70.1407
+TRACE file_queue_add #28416 returns v0 00000000004f4910 f0 301.708 (4396daa6) a0-in? vtime 70.1407
+progress: real 242.7 s, vtime 70.341 s, frame 3517, backedges 34012307, syscalls 367716, hooks 31519, guest thread 1, hot loops: 0011ef98 38% 00160f80 19% 00160de8 17% 0010c9b8 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #28672 enter a0 00000000004f0510 a1 0000000000011363 vtime 70.4207
+TRACE file_queue_add #28672 returns v0 00000000004f0980 f0 301.704 (4396da1c) a0-in? vtime 70.4207
+TRACE file_queue_add #28928 enter a0 00000000004f0510 a1 000000000000271a vtime 70.7402
+TRACE file_queue_add #28928 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 70.7402
+progress: real 245.7 s, vtime 70.780 s, frame 3539, backedges 34271818, syscalls 371768, hooks 31905, guest thread 1 (interrupt), hot loops: 0011ef98 41% 00160f80 20% 00160de8 20% 00164850 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #29184 enter a0 00000000004f4520 a1 0000000000002724 vtime 71.0202
+TRACE file_queue_add #29184 returns v0 00000000004f4610 f0 1 (3f800000) a0-in? vtime 71.0202

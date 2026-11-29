@@ -1,0 +1,129 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=45079 max_free_block_kb=44839 window_kb=28672
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d8
+config: vcallms=strict max_seconds=600 mainloop_iterations=0 verbose=0 pace=1 stuck_seconds=120 log_sync=1
+config: prof=0 prof_hw=0 prof_summary=10 prof_capture=0
+config: log_sync=1 log_commit_ms=500 disc_async=0 hitch_window=30
+config: results=-1 (off) results_keep=20
+run: sequence 12 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-26 19:51:46, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (module 0000013f start 0000013f status 1 register 8002013a via none: both imports unlinked; stubs 03e00008 03e00008)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.40 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=45079 max_free_block_kb=44839 (real 0.43 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 45079 KB, largest block 44839 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+TRACE: BUILD_ID=Nov 26 2026 19:50:54
+splash: community QR splash (build switch SPLASH=1): QR 29x29 = https://discord.gg/wV8x46ZTDu; "Join the Sandstone_PSP community", "Scan the QR code to join", "Recompiler author: SandstoneDev", "Press any button to continue"; any button after 1500 ms (HOME still exits)
+splash: shown (VRAM 088000, 480x272 8888, drawn in 9619 us) - waiting for a button
+splash: dismissed by a button press (buttons 2000) after 5970 ms, 357 frames; visual test pattern kept on screen
+mem after splash: free_kb=45071 max_free_block_kb=44839 (real 6.49 s)
+step 1: allocate the guest RAM window (28416 KiB + 2 x 64 KiB guard, partition 2)
+window_alloc=ok host_base=0x91e5300 free_kb_after_window=16527 max_free_block_kb=16295
+step 2: load the game's data from SLPS_251.05
+elf_data_bytes=2198296 of 2198296 read_ms=32.5 clear_ms=23.8 data_fnv=a156ece82c3c5763 data_ok=1 entry=00100008
+hole_kb=1492 (guest 0x100000-0x275000 as host memory)
+mem after data loaded: free_kb=16527 max_free_block_kb=16295 (real 6.78 s)
+step 3: disc map, ISO metadata
+disc: ISO9660 metadata sectors 0-281 from umd0:/iso_meta.bin
+disc: 16 files mapped from umd0:/discmap.txt, files in umd0:/disc
+mem after disc map read: free_kb=16527 max_free_block_kb=16295 (real 6.85 s)
+step 4: HLE kernel (COP0, MMIO model, syscalls, IOP, render hooks, overlays, scheduler)
+boot init: COP0, MMIO register model
+boot init: syscalls, IOP
+boot init: render hooks, overlays
+boot init: scheduler (guest thread 1 at 00100008)
+host stack of 512 KB at 0xbda0000 (game thread stack pool, 1280 KB left)
+mem after HLE kernel ready: free_kb=16527 max_free_block_kb=16295 (real 6.93 s)
+step 5: watchdog thread
+mem after watchdog started: free_kb=16511 max_free_block_kb=16295 (real 6.95 s)
+boot: hole_used_kb=136 free_kb=16511 - running the game (real 6.96 s)
+ctx: switch #1 to host sp=0be1ffc0 (inside the game thread's stack)
+SetupThread(gp 0048db00, stack 01fe0000, size 20000, args 0048db00, root 001000c0) -> sp 01fffd60
+MILESTONE crt0: SetupThread (vtime 0.003 s, frame 0, host 7.0 s, thread 1)
+SetupHeap(0066f018, 0000a000) -> heap end 00679018
+SetSyscall(131, 0025bea8)
+SetSyscall(90, 00255840)
+Copy(80076000, 00464b28, 740) outside RAM ignored
+SetSyscall(91, 80076000)
+SetSyscall(252, 00000000)
+SetSyscall(254, 00000000)
+SetSyscall(253, 00000000)
+SetSyscall(255, 00000000)
+SetSyscall(300, 00000000)
+SetSyscall(8, 00000000)
+host stack of 128 KB at 0xbe20000 (game thread stack pool, 1152 KB left)
+CreateThread(entry 0025c230, stack 00667db0+400, gp 0048db00, prio 0) = 2
+StartThread(2, arg 006681b8) = 2
+ctx: switch #2 to host sp=0be3ffc0 (inside the game thread's stack)
+ctx: switch #3 to host sp=0be1fd30 (inside the game thread's stack)
+SetSyscall(90, 0025cfb0)
+Copy(80075000, 00465b60, 328) outside RAM ignored
+SetSyscall(91, 80075000)
+SetSyscall(84, 0025d500)
+SetSyscall(85, 00000000)
+SetSyscall(86, 00000000)
+SetSyscall(87, 00000000)
+SetSyscall(88, 00000000)
+SetSyscall(89, 00000000)
+SetGsCrt(interlace 1, mode 2, field 0)
+AddIntcHandler(cause 2, 00110038, next -1, arg 00000045) = 1
+host stack of 128 KB at 0xbe40000 (game thread stack pool, 1024 KB left)
+CreateThread(entry 0010be60, stack 002b3b10+4000, gp 0048db00, prio 40) = 3
+StartThread(3, arg 00000000) = 3
+sceSifRebootIop(cdrom0:\IOPRP243.IMG)
+MILESTONE IOP reboot (HLE) (vtime 0.004 s, frame 0, host 7.4 s, thread 1)
+sceSifBindRpc(cd 00667d00, rpc 80000006) -> server 000f8000
+SIF RPC to unknown server 80000006 fno 255 send 00000000/0 recv 00667b00/4
+FATAL: unhandled SIF RPC: server 80000006 fno 255 (send 00000000/0 recv 00667b00/4)
+(no host backtrace on the PSP; see the call-trace ring)
+guest regs: ra 0025ae70 sp 01fffc30 gp 0048db00 v0 000f8000 v1 00000058 a0 00667d00 a1 000000ff a2 00000000 a3 00000000 t0 00000000 s0 00667d00 s1 00660000 s2 00460000
+==== end of run: exit code 3 ====
+milestones reached (2):
+  crt0: SetupThread                                            vtime    0.003 s  frame      0  host     7.0 s  thread 1
+  IOP reboot (HLE)                                             vtime    0.004 s  frame      0  host     7.4 s  thread 1
+last 7 hooked/traced calls (oldest first):
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 004869e0, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceCdInit                    @002669f8 (00000000, 00000000, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 00000000, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceCdInit                    @002669f8 (00000000, 00000000, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceCdInitEeCB                @00265ec8 (00000000, 004eccf0, 00001000, 0048db00) vtime 0.0036
+  [thr 1] sceSifBindRpc                @00256e68 (00667d00, 80000006, 00000000, 01fffd00) vtime 0.0036
+  [thr 1] sceSifCallRpc                @00257038 (00667d00, 000000ff, 00000000, 00000000) vtime 0.0036
+threads (current 1, in_intr 0):
+  thread  1 run     -    (0) prio  30 entry 00100008 stack 01fe0000+20000 runs 1 pc-ra 0025ae70 sp 01fffc30
+  thread  2 wait    sema (3) prio   0 entry 0025c230 stack 00667db0+400 runs 1 pc-ra 0025c278 sp 00668110
+  thread  3 ready   -    (0) prio  40 entry 0010be60 stack 002b3b10+4000 runs 0 pc-ra 00000000 sp 002b7af0
+  sema 3 count 0 max 255 waiters: 2
+  INTC stat 00000000 mask 00000004  D_STAT 00000000  handlers intc 1 dmac 0
+    intc cause 2 -> 00110038 (arg 00000045)
+  vtime 1066224 cycles (0.004 s), frames 0, idle jumps 0
+host stacks (guest threads): t1 5/512 KB t2 4/128 KB t3 0/128 KB
+slow memory path by class: RAM-above-end 0, uncached mirror 0, KSEG 0, scratchpad 0, VU mem 0, register/other 0 (128-bit 0)
+slow memory path: 0 accesses served before the profiler scope (RAM above the end / mirrors / scratchpad, build 25)
+DMA kicks:
+disc: 0 bytes read, 0 sector-read requests, 0 files touched (0 bytes of files)
+main-loop iterations (0xFFFFFFFF calls): 0
+wait-loop fast-forward (idle_skip=1): 0 jumps, 0.000 s of virtual time skipped
+native libc copies: memcpy 0, memset 0
+indirect-call cache misses: 2
+stats: syscalls 64, hooked/traced calls 7, MMIO accesses 0, interrupt handler calls 0, thread switches 2, loop back-edges ~129024, host 7.8 s
+memory: free_kb_start=45079 free_kb_after_window=16527 free_kb_end=16511 max_free_block_kb_end=16295 hole_kb=1492 hole_used_kb=136
+io: opens 2, reads 1, 503 bytes, 0.0 s in sceIo; real time 7.8 s, virtual 0.004 s, frames 0
+fcr31_end=01800001 main_loop_iterations=0
+log: log_sync=1, 120 commits on the game thread (1280 ms in all), 0 by the watchdog
+files: log open failures 0 (recovered 0, last error 00000000), disc open retries 0 (last error 00000000), disc files open at the end 2
+result=boot_incomplete end=blocked code=3 reason=fatal: unhandled SIF RPC: server 80000006 fno 255 (send 00000000/0 recv 00667b00/4)
+exit 1/6 (X pressed): stopping the audio feeder thread + sceAudio channel, then any Media Engine loop
+exit 2/6: audio stopped; Media Engine not running (never started, or already stopped + held in reset); GE (open frame list, queue, GE callbacks)
+exit 3/6: GE was off; hardware-counter thread
+exit 4/6: counter thread not running; crash-handler module: stop + unload
+exit 5/6: module stop 00000000 unload 0000013f (7fffffff = not done; success = the uid); module query before 00000000, after 8002012e (gone: unknown module); waiting for X to be released
+clock at exit t=8.15 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator)
+exit 6/6: sceKernelExitGame

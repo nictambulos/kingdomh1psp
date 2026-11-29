@@ -1,0 +1,96 @@
+/* Kingdom Hearts (Japan) SLPS-25105 v1.01 - hook list.
+ * Identified by hand in the generated C (no signature scan in PS2RC v0.2.1):
+ *   002567f8  registers cmd handlers 0x80000008/9/a/c, SendCmd 0x80000002, waits on sreg[0] (loop 0x256950)
+ *   0025cad0  (cmd, handler, arg) -> SIF command handler table
+ *   0025cc60  (cmd, packet, size, ...) -> SIF1 DMA to the IOP
+ * The HLE replaces SIF at the API level (hle_sce.c): there is no IOP to answer these. */
+HOOK(002567f8, sceSifInitRpc)
+HOOK(0025cad0, sceSifAddCmdHandler)
+HOOK(0025cc60, sceSifSendCmd)
+/*   00256e68  (cd, rpc_id, mode); caller retries while cd->server (+0x24) == 0 (loop 0x266b00, rpc 0x80000592)
+ *   00257038  (cd, fno, mode, send, ssize, recv, rsize, endfunc, efarg on stack) - 95 call sites */
+HOOK(00256e68, sceSifBindRpc)
+HOOK(00257038, sceSifCallRpc)
+/*   002669f8  (mode): called as sceSifInitRpc(0); sceCdInit(0); binds rpc 0x80000592 (cdvdfsv init) */
+HOOK(002669f8, sceCdInit)
+/* Boot I/O init fn_00120958: InitRpc; ?; CdInit(0); CdMmode(2); while(!RebootIop(img)); while(!SyncIop()); InitRpc; CdInit; CdMmode
+ *   00266ed0  (2 = SCECdDVD): rpc 0x80000593 fno 0x22 (MMODE)
+ *   0025bcf0  (path) retried until != 0;  0025bcb8 () retried until != 0 */
+HOOK(00266ed0, sceCdMmode)
+HOOK(0025bcf0, sceSifRebootIop)
+HOOK(0025bcb8, sceSifSyncIop)
+/*   00265ec8  (prio 0, stack 0x4eccf0, 4096): creates thread 0x265e08 looping on WaitSema (syscall 68) */
+HOOK(00265ec8, sceCdInitEeCB)
+/*   0025b5c8  (path, argc, argv, modres*, mode in t0): sceSifLoadModule = 0025b7f0 (modres = &local, mode 0),
+ *             called by the game's loader fn_00120820 for cdrom0:\*.IRX; calls 0025adf0 = LoadFile init (rpc 0x80000006 fno 255).
+ *             (0025afb8 has only 4 args - not this one; left unbound) */
+HOOK(0025b5c8, _sceSifLoadModule)
+/*   00266cd8  (1): rpc 0x8000059a (cdvdfsv disk ready), 5 call sites */
+HOOK(00266cd8, sceCdDiskReady)
+/*   00266270  sceCdSearchFile(fp, name): rpc 0x80000597; called by fn_00120280 after DiskReady(1) == 2.
+ *             Bound to the core's sceCdLayerSearchFile HLE, which uses only fp and name (same result). */
+HOOK(00266270, sceCdLayerSearchFile)
+/*   00266f98  sceCdRead(lsn, n, buf, mode*): {lsn, n, buf, mode} -> rpc 0x80000595 fno 1 (HLE in the pack's pack_main.c)
+ *   00266778  sceCdSync(mode): loops while 00257228 (sceSifCheckStatRpc) is busy */
+HOOK(00266f98, sceCdRead)
+HOOK(00266778, sceCdSync)
+HOOK(00257228, sceSifCheckStatRpc)
+/*   0026d448  scePcStop: mfps/mtps (performance counter control), not translated - empty HLE in pack_main.c */
+HOOK(0026d448, scePcStop)
+/* fileio (rpc 0x80000001), identified by the fio command each one sends with sceSifCallRpc:
+ *   0 open, 1 close, 2 read, 3 write, 4 lseek, 5 ioctl, 12 getstat; 00258018 memsets the fio state = sceFsReset.
+ *   Bound together so every file descriptor the game sees comes from the same (HLE) fileio. */
+HOOK(00258050, sceOpen)
+HOOK(002582d8, sceClose)
+HOOK(00258690, sceRead)
+HOOK(00258900, sceWrite)
+HOOK(00258458, sceLseek)
+HOOK(00258bc0, sceIoctl)
+HOOK(00259bc0, sceGetstat)
+HOOK(00258018, sceFsReset)
+/*   00259838 dopen (fio 9), 00259900 dclose (10), 00259a68 dread (11): used by the game's directory scan fn_0024a780 */
+HOOK(00259838, sceDopen)
+HOOK(00259900, sceDclose)
+HOOK(00259a68, sceDread)
+/* fileio calls that probe the PS2 HDD (hdd0:, pfs0:) and wait for the IOP's end-of-RPC interrupt: HLE "no HDD" */
+HOOK(0025a810, sceDevctl)
+HOOK(0025a348, fioCmd20)
+HOOK(00258f10, fioCmd26)
+HOOK(002590f0, fioPathCmd)
+/*   0026d3e0  scePcStart: di / mtc0 sr / mtps / mtpc / eret (performance counters) - empty HLE in pack_main.c */
+HOOK(0026d3e0, scePcStart)
+/* libmc (rpc 0x80000400), by the mcserv command each function sends: 254 init, 1 getinfo, 2 open, 3 close, 4 seek,
+ * 5 read, 6 write, 10 flush, 13 getdir (6 args); 0026dea8 = sceMcSync(mode, *cmd, *result) (20 call sites, no RPC).
+ * Not bound yet (signature not certain): fno 12, 14 (x2), 15, 16, 17, 18, 20, 21, 53. */
+HOOK(0026d468, sceMcInit)
+HOOK(0026dfe0, sceMcGetInfo)
+HOOK(0026d808, sceMcOpen)
+HOOK(0026d978, sceMcClose)
+HOOK(0026da30, sceMcSeek)
+HOOK(0026db98, sceMcRead)
+HOOK(0026dcb8, sceMcWrite)
+HOOK(0026e6f8, sceMcFlush)
+HOOK(0026e1d8, sceMcGetDir)
+HOOK(0026dea8, sceMcSync)
+/* debug traces (flag 8: args / return of the first calls): the boot state machine waits in state 1 after state 0
+ * queued "dktitle.x" with 00120590 */
+TRACE(00109468, boot_frame_check, 9)
+TRACE(00120590, file_load_request, 9)
+TRACE(0011eeb8, file_queue_add, 9)
+TRACE(001204c0, file_loaded_callback, 9)
+TRACE(0010a0e0, boot_state_step, 9)
+/* the game's cooperative task scheduler: stack switches by loading sp, which the translated C cannot follow ->
+ * one host coroutine per task (pack_main.c task_sched_run / task_yield) */
+HOOK(0024abe0, task_sched_run)
+/* DIAG: the event script command dispatch (a0 context, a1 command -> handler table 0x3d4a20), pack_main.c */
+HOOK(001ddcb8, evt_dispatch)
+/* the game's movie API: load(id) / play(), to emulate the player's ready / finished status (pack_main.c) */
+/* 0x185ac0: colour fade step with MMI + VU0 macro code PS2RC does not translate (pack_main.c) */
+HOOK(00185ac0, fn_185ac0)
+HOOK(00110e38, movie_load)
+HOOK(00110e78, movie_play)
+/* DIAG: the player's per-frame update (dkmovie.x) and the movie end fn_110fc8 */
+TRACE_OV(2, 00f20140, mv_update, 9)
+TRACE_OV(2, 00f200f8, mv_ended, 9)
+TRACE(00110fc8, mv_finish, 9)
+/* 0x24ae78 (yield) is no translated function (only overlays call it): served by hle_pack_dispatch_miss */

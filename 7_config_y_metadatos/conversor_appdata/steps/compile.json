@@ -1,0 +1,20 @@
+{
+ "fingerprint": "42de4f086a93ac11b633b2b9d89c28f7d9fdae3dc87cb952029e0c320df15585",
+ "outputs": {
+  "C:\\Users\\lenovo 100\\AppData\\Local\\PS2RC\\work\\build\\obj": [
+   "dir",
+   84,
+   10301319
+  ]
+ },
+ "seconds": 0.5,
+ "time": "2026-11-26 00:57:03",
+ "compile": {
+  "units": 0,
+  "seconds": 0.5,
+  "jobs": 3,
+  "prebuilt": 0,
+  "toolchain": "C:\\PS2_Workspace\\PS2RC\\toolchain (bundled)",
+  "psp_gcc": "15.2.0"
+ }
+}

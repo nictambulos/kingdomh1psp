@@ -1,0 +1,61 @@
+--- Convert 16:23:30
+    Preparing the menu look...
+      icon0: cached
+[1/14] Identify the disc
+    disc: Kingdom Hearts (Japan).iso (iso), SLPS-25105 version 1.01, NTSC; boot program SLPS_251.05, 3778176 bytes, SHA-256 c896293b800622f552be148d7e41526ab88a7dd5fcf73a5e74b6d7c6f8f9f45c
+    game pack: SLPS-25105_v1.01 (recipe sections: convert from default for [translate], stage from pack.toml)
+    0 s
+    toolchain: C:\PS2_Workspace\PS2RC\toolchain (bundled), psp-gcc 15.2.0
+      toolchain search: bundled toolchain folder: C:\PS2_Workspace\PS2RC\toolchain
+    estimate: output folder 0.02 GB (disc files 0.00 GB, audio all, movies no), work folder about 0.5 GB; time about 19 min on a 12-thread PC (compile with 2 jobs about 9 min; slower PCs: up to 3x, Unknown)
+[2/14] Read the boot program, overlays, disc map
+      extract: SLPS_251.05 + 0 overlays; disc map 16 files; ISO9660 metadata synthetic, sectors 0-281
+    0 s
+[3/14] Analyse the program (functions)
+    0 s
+[4/14] Translate the program to C
+      translate: 1 processes
+        translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+        translating main code ...
+        main: 0 translated, 0 stubbed (0 guest insns), 0 units
+        total 0 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+    3 s
+[5/14] Overlay constructors, trap set
+    0 s
+[6/14] Game modules from generators
+    modules: the pack declares no generators; the checkout's hand-written game modules are compiled (a LOCAL build: such a build must never be shared)
+    0 s
+[7/14] Prepare the C units
+        prepare_gen: 0 hooks applied, 0 stubs replaced by re-translated bodies, 0 loop back-edges counted, 0 extra functions mapped, 0 text patches, trap set 0 functions (0 accesses trap, 0 gp/sp-based stay plain), 0 MFC0 reloads, 0 call flushes, 0 profiler zones, 0 native fast paths, 0 call sites; 2 units + 2 generated files, 4 written or removed
+        layout_apply: 4 units -> 4 files (114 written or removed); 0 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+      translation: C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans (v0,v1,exempt=0,alias=call,layout=none)
+        bind: 0 hook names bound by the pack, 119 names of the HLE sources unbound (2 guest originals)
+        pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+        patch_rt_header (psp, alias call): C:\PS2_Workspace\PS2RC\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h
+    2 s
+[8/14] Compile (psp-gcc)
+    ! the toolchain has no psp-g++: the build has no in-game settings menu (L + R + Cross + Down)
+      compile: 37 of 37 units to build (3 generated), 2 jobs, C:\PS2_Workspace\PS2RC\toolchain (bundled)
+    compile: 37 units in 23 s (-j2, native)
+    23 s
+[9/14] Link
+      link: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\ps2rc.elf (1340560 bytes), stripped 444680 bytes
+    2 s
+[10/14] Kernel helper module
+    1 s
+[11/14] EBOOT.PBP with your menu assets
+      eboot: ICON0.PNG: C:\Users\lenovo 100\AppData\Local\PS2RC\xmb\xmb_cache\icon0-d1b05b0d75a86f33054d.png used as is (144x80 RGB)
+      eboot: C:\Users\lenovo 100\AppData\Local\PS2RC\work\EBOOT.PBP, title 'PS2RC SLPS-25105', DISC_ID PSRC25105, 445479 bytes
+    0 s
+[12/14] Copy the game data into the PSP folder
+      stage: 0 disc files, 0.0 MB, cfg ps2rc.cfg
+    0 s
+[13/14] Movies
+    movies: skipped (the pack lists no movies); the game starts without its intro movies
+    0 s
+[14/14] Verify the folder
+      verify: ps2rc_manifest.json + MANIFEST.md5 of 8 files, 0.00 GB
+    verify: EBOOT.PBP valid; 0 disc files present with the right sizes; folder 0.00 GB
+    102 s
+    DONE in 248 s. Copy the folder C:\Users\lenovo 100\Downloads\PS2RC_SLPS25105 to PSP/GAME/ on the memory stick.
+      work folder: 0 MB of temporary files removed; kept for a fast re-run: C:\Users\lenovo 100\AppData\Local\PS2RC\work

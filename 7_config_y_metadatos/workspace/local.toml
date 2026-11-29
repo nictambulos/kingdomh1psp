@@ -1,0 +1,10 @@
+# PS2RC per-machine settings of this workspace (PS2RC reads [paths], [games."<pack>"], [tools]).
+# Edit this file, then run setup_ps2rc.py link (it copies it into PS2RC/local.toml).
+# Everything below work/ is made from your disc: it never leaves this PC.
+
+[paths]
+work = "C:/PS2_Workspace/work"
+analysis = "C:/PS2_Workspace/work/analysis"
+
+# [games."SLUS-12345_v1.00"]
+# disc = "<the extracted disc folder of your own copy>"

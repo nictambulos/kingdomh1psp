@@ -1,0 +1,612 @@
+--- a/ps2rc/vu/micro_gen.py
++++ b/ps2rc/vu/micro_gen.py
+@@ -55,6 +55,7 @@
+     q_run: int = -1
+     links: tuple = ()              # ((vi, value), ...) VI registers holding BAL links
+     last_ialu: int = 0             # VI written by an integer op in the previous instruction
++    last_old: tuple = None         # its value set before that write (a branch right after reads the old value)
+ 
+ 
+ @dataclass
+@@ -70,12 +71,68 @@
+     exit_st: St = None             # pipeline drained at an exit
+     tpc: int = 0
+     cond: str = ""                 # branch condition (C) for "taken"
++    jr_reg: int = -1               # a JR / JALR with several possible targets: the VI register switched on
++    vi_old_reg: int = 0            # a branch reading the VI the previous integer op wrote: it reads the old value
+ 
+ 
+ def _age(fmac, d):
+     return tuple((e[0] + d,) + e[1:] for e in fmac)
+ 
+ 
++# VI value sets (for JR / JALR through computed registers): St.links = ((vi, (value, ...)), ...) = the values a VI
++# register can hold on this path (a register absent = unknown). Small sets only; FMAND / data make the rest unknown.
++VI_SET_MAX = 16
++
++
++def _vi_get(links, reg):
++    if reg == 0:
++        return frozenset([0])
++    for r, v in links:
++        if r == reg:
++            return frozenset(v)
++    return None
++
++
++def _submasks(x):
++    out, s = [], x
++    while True:
++        out.append(s)
++        if s == 0:
++            return out
++        s = (s - 1) & x
++
++
++def _vi_eval(lname, lo, links, index):
++    """value set written by an integer / flag lower op (reads the registers before this instruction), or None"""
++    def get(r):
++        return _vi_get(links, r)
++
++    def cap(s):
++        return frozenset(x & 0xFFFF for x in s) if s is not None and len(s) <= VI_SET_MAX else None
++
++    if lname in ("IADDIU", "ISUBIU", "IADDI"):
++        a = get(lo.is_)
++        if a is None:
++            return None
++        d = lo.imm if lname != "ISUBIU" else -lo.imm
++        return cap({x + d for x in a})
++    if lname in ("IADD", "ISUB", "IAND", "IOR"):
++        a, b = get(lo.is_), get(lo.it)
++        if a is None or b is None or len(a) * len(b) > 64:
++            return None
++        f = {"IADD": lambda x, y: x + y, "ISUB": lambda x, y: x - y, "IAND": lambda x, y: x & y,
++             "IOR": lambda x, y: x | y}[lname]
++        return cap({f(x, y) for x in a for y in b})
++    if lname == "FMAND":                              # vi[it] = vi[is] & MAC: every submask of the possible masks
++        a = get(lo.is_)
++        if a is None or any(bin(x).count("1") > 4 for x in a):
++            return None
++        return cap({y for x in a for y in _submasks(x & 0xFF)})
++    if lname in ("BAL", "JALR"):
++        return frozenset([index + 2])
++    return None
++
++
+ class Expander:
+     def __init__(self, prog):
+         self.p = prog
+@@ -127,7 +184,7 @@
+         if u.base in ("MAX", "MINI", "FTOI"):
+             raise Unsupported("0x%03x: %s not supported (semantics not verified)" % (m.index, u.name))
+         lname = lo.name if lo is not None else "LOI"
+-        if lname in ("LQ", "SQ", "ILW", "ISW", "LQI", "SQI", "LQD", "SQD", "ILWR", "ISWR", "XTOP", "XITOP", "XGKICK",
++        if lname in ("LQI", "SQI", "LQD", "SQD", "ILWR", "ISWR", "XTOP", "XITOP", "XGKICK",
+                      "MFP", "WAITP", "RNEXT", "RGET", "RINIT", "RXOR", "FSEQ", "FSSET", "FSAND", "FSOR", "FCSET") \
+                 or lname.startswith("E"):
+             raise Unsupported("0x%03x: %s not supported" % (m.index, lname))
+@@ -139,13 +196,15 @@
+         reads = list(u.vf_reads()) if up_fmac else []
+         lo_pipe = None
+         if lo is not None:
+-            if lname in ("MOVE", "MR32", "MFIR", "FMAND", "FMOR", "FMEQ", "FCAND", "FCOR", "FCEQ", "FCGET"):
++            if lname in ("MOVE", "MR32", "MFIR", "LQ", "FMAND", "FMOR", "FMEQ", "FCAND", "FCOR", "FCEQ", "FCGET"):
+                 lo_pipe = "fmac"
+-                if lname in ("MOVE", "MR32", "MFIR") and lo.ft == 0:
++                if lname in ("MOVE", "MR32", "MFIR", "LQ") and lo.ft == 0:
+                     lo_pipe = None
++            elif lname == "SQ":
++                lo_pipe = "store"                     # reads VF[fs]: stalls on it, writes no register
+             elif lname in FDIV_LAT or lname == "WAITQ":
+                 lo_pipe = "fdiv"
+-            reads += lo.vf_reads() if lo_pipe in ("fmac", "fdiv") or lname == "MTIR" else []
++            reads += lo.vf_reads() if lo_pipe in ("fmac", "fdiv", "store") or lname == "MTIR" else []
+         d = self._stall(fmac, reads)
+         if lo_pipe == "fdiv" and fdiv and fdiv[0] + d < fdiv[1]:
+             d = fdiv[1] - fdiv[0]
+@@ -182,6 +241,7 @@
+             raise Unsupported("0x%03x: Q of 0x%03x read while a newer instance is in flight" % (m.index, q_vis))
+         links = dict(s.links)
+         last_ialu = 0
++        last_old = None
+         vi_written = None
+         if lo is not None:
+             if lname in ("IADD", "ISUB", "IADDI", "IAND", "IOR"):
+@@ -196,15 +256,25 @@
+                 vi_written = lo.it
+             elif lname in ("BAL", "JALR"):
+                 vi_written = lo.it
+-            if lname in ("IADD", "ISUB", "IADDI", "IAND", "IOR", "IADDIU", "ISUBIU", "MTIR") and vi_written:
+-                last_ialu = vi_written
++            elif lname == "ILW":
++                vi_written = lo.it
++            in_ds = bool(s.br) and s.br[0] == 1               # this instruction is a branch delay slot
++            if lname in ("IADD", "ISUB", "IADDI", "IAND", "IOR", "IADDIU", "ISUBIU", "MTIR") and vi_written                     and not in_ds:                        # (an integer op in a delay slot: the target sees its result;
++                last_ialu = vi_written                    #  0x274c50's jump table relies on it: jr vi03 / iaddiu vi15)
++                old = _vi_get(s.links, vi_written)
++                last_old = tuple(sorted(old)) if old is not None else None
+             if vi_written:
+-                links.pop(vi_written, None)
++                nv = _vi_eval(lname, lo, s.links, m.index)
++                if nv is None:
++                    links.pop(vi_written, None)
++                else:
++                    links[vi_written] = nv
+             if lname in ("IBEQ", "IBNE", "IBLTZ", "IBGTZ", "IBLEZ", "IBGEZ", "JR", "JALR"):
+                 srcs = [lo.is_] + ([lo.it] if lname in ("IBEQ", "IBNE") else [])
+                 if s.last_ialu and s.last_ialu in srcs:
+-                    raise Unsupported("0x%03x: branch reads vi%02d written by the integer op right before it (VI "
+-                                      "delay)" % (m.index, s.last_ialu))
++                    # VI delay: a branch right after the integer op that wrote its register reads the old value
++                    # (PCSX2's VI backup); the C code keeps it in vi_old
++                    n.vi_old_reg = s.last_ialu
+         if lo_pipe == "fdiv" and lname != "WAITQ":
+             fdiv = (0, FDIV_LAT[lname], m.index)
+             q_run = m.index
+@@ -226,28 +296,62 @@
+         if m.ebit:
+             eb = 2
+         succ_states = []
++        refine = {}                                   # kind -> {vi: frozenset} known on that path
++        blinks = s.links                              # the VI values the branch sees (VI delay: the old one)
++        if n.vi_old_reg:
++            blinks = tuple((r, v) for r, v in s.links if r != n.vi_old_reg)
++            if s.last_old is not None:
++                blinks += ((n.vi_old_reg, s.last_old),)
+         if lo is not None and lo.is_branch:
+             tgt = None
+             if lname in ("B", "BAL"):
+                 tgt = m.index + 1 + lo.imm
+             elif lname in ("JR", "JALR"):
+-                known = dict(s.links)
+-                if lo.is_ not in known:
++                vals = _vi_get(blinks, lo.is_)
++                if vals is None:
+                     raise Unsupported("0x%03x: %s through vi%02d with no known value" % (m.index, lname, lo.is_))
+-                tgt = known[lo.is_]
++                tgts = sorted(vals)
++                if len(tgts) == 1:
++                    tgt = tgts[0]
++                else:                                 # a computed jump: one successor per possible value
++                    n.jr_reg = lo.is_
++                    for v in tgts:
++                        succ_states.append(("jr%d" % v, (2, v)))
++                        refine["jr%d" % v] = {lo.is_: frozenset([v])}
+             if lname in ("BAL", "JALR") and lo.it:
+-                links[lo.it] = m.index + 2
++                links[lo.it] = frozenset([m.index + 2])
+             if tgt is not None:
+                 succ_states.append(("next", (2, tgt)))
+-            else:
++            elif not succ_states:
+                 t = m.index + 1 + lo.imm
+                 succ_states.append(("taken", (2, t)))
+                 succ_states.append(("fall", ()))
++                if lname in ("IBEQ", "IBNE"):         # a test against a known single value narrows the other side
++                    a, b = _vi_get(blinks, lo.is_), _vi_get(blinks, lo.it)
++                    eq, ne = ("taken", "fall") if lname == "IBEQ" else ("fall", "taken")
++                    for reg, other in ((lo.is_, b), (lo.it, a)):
++                        if reg and reg != n.vi_old_reg and other is not None and len(other) == 1:
++                            mine = _vi_get(blinks, reg)
++                            (k,) = other
++                            if mine is not None:
++                                refine.setdefault(eq, {})[reg] = frozenset(x for x in mine if x == k)
++                                refine.setdefault(ne, {})[reg] = frozenset(x for x in mine if x != k)
++                            else:
++                                refine.setdefault(eq, {})[reg] = frozenset([k])
+         else:
+             succ_states.append(("next", None))
+-        base = dict(fmac=fmac, mac_vis=mac_vis, clip_vis=clip_vis, run_mac=run_mac, run_clip=run_clip, fdiv=fdiv,
+-                    q_vis=q_vis, q_run=q_run, links=tuple(sorted(links.items())), last_ialu=last_ialu)
++        common = dict(fmac=fmac, mac_vis=mac_vis, clip_vis=clip_vis, run_mac=run_mac, run_clip=run_clip, fdiv=fdiv,
++                      q_vis=q_vis, q_run=q_run, last_ialu=last_ialu, last_old=last_old)
+         for kind, newbr in succ_states:
++            lk = dict(links)
++            infeasible = False
++            for reg, vs in refine.get(kind, {}).items():
++                if not vs:
++                    infeasible = True                 # this side of the branch cannot happen
++                lk[reg] = vs
++            if infeasible:
++                continue
++            base = dict(common, links=tuple(sorted((r, tuple(sorted(v))) for r, v in lk.items())))
+             b = br if newbr is None else (newbr if newbr else br)
+             npc = m.index + 1
+             if b:
+@@ -290,7 +394,7 @@
+         vi = None
+         if nm in ("IADD", "ISUB", "IAND", "IOR"):
+             vi = lo.id_
+-        elif nm in ("IADDI", "IADDIU", "ISUBIU", "FMAND", "FMOR", "FCGET", "MTIR", "BAL", "JALR"):
++        elif nm in ("IADDI", "IADDIU", "ISUBIU", "FMAND", "FMOR", "FCGET", "MTIR", "BAL", "JALR", "ILW"):
+             vi = lo.it
+         elif nm in ("FMEQ", "FCAND", "FCOR", "FCEQ"):
+             vi = 1
+@@ -321,7 +425,7 @@
+     if lo is not None and lo.name in ("MOVE", "MR32") and lo.ft:
+         for i in _lanes(lo.dest):
+             raw[("vf", lo.ft, i)] = ("vf", lo.fs, i if lo.name == "MOVE" else (i + 1) & 3)
+-    if lo is not None and lo.name == "MFIR" and lo.ft:
++    if lo is not None and lo.name in ("MFIR", "LQ") and lo.ft:     # integers / memory: not computed here
+         for i in _lanes(lo.dest):
+             raw[("vf", lo.ft, i)] = None
+     new = set(s)
+@@ -426,8 +530,12 @@
+                 for r in (lo.is_, lo.it):
+                     if r and lo.name in ("IADD", "ISUB", "IAND", "IOR", "IADDI", "IADDIU", "ISUBIU", "IBEQ", "IBNE",
+                                          "IBLTZ", "IBGTZ", "IBLEZ", "IBGEZ", "JR", "JALR", "FMAND", "FMOR",
+-                                         "FMEQ", "MFIR"):
++                                         "FMEQ", "MFIR", "ILW", "ISW"):
+                         uses.add(("vi", r, 0))
++                if lo.name == "LQ" and lo.is_:
++                    uses.add(("vi", lo.is_, 0))
++                if lo.name == "SQ" and lo.it:
++                    uses.add(("vi", lo.it, 0))
+         # producers referenced; for MAC also which bits (a lane's Z/S bits: x 0x88, y 0x44, z 0x22, w 0x11)
+         mac_bits, clip_need, q_need = {}, set(), set()
+         for v in order:
+@@ -486,7 +594,8 @@
+             w("#define ireg (c->vu0.vi[21])\n")
+         self.undef = undef
+         w("    int br_ = 0;\n")
+-        helpers = ["ireg", "br_"]
++        w("    u32 vi_old = 0;\n")
++        helpers = ["ireg", "br_", "vi_old"]
+         if -1 in mac_need:
+             w("    const u32 mac_entry = c->vu0.vi[17];\n")
+             helpers.append("mac_entry")
+@@ -520,7 +629,15 @@
+             self.node(n, cin[v], b.write)
+             nxt = order[k + 1] if k + 1 < len(order) else None
+             succ = n.succ
+-            if len(succ) == 1:
++            if n.jr_reg >= 0 and succ and all(k.startswith("jr") for k, _ in succ):
++                if any(t is None for _, t in succ):
++                    raise Unsupported("0x%03x: computed jump at the end of the program" % n.m.index)
++                b.write("    switch (br_) {\n")
++                for kind, t in succ:
++                    b.write("    case %d: goto N%d;\n" % (int(kind[2:]), t))
++                    targets.add(t)
++                b.write("    default: goto N%d;\n    }\n" % succ[0][1])
++            elif len(succ) == 1:
+                 kind, t = succ[0]
+                 if t is None:
+                     self.exit(n, win[v] | _defs(n.m), b.write)
+@@ -606,7 +723,11 @@
+         br = None
+         if lo is not None:
+             nm = lo.name
+-            vi = lambda r: "vi%d" % r if r else "0u"
++            vi = lambda r: ("vi_old" if r == n.vi_old_reg else "vi%d" % r) if r else "0u"
++            wr = {"IADD": lo.id_, "ISUB": lo.id_, "IAND": lo.id_, "IOR": lo.id_, "IADDI": lo.it, "IADDIU": lo.it,
++                  "ISUBIU": lo.it, "MTIR": lo.it}.get(nm, 0)
++            if wr:                                            # VI delay: a branch right after reads the old value
++                w("        vi_old = vi%d;\n" % wr)
+             if nm in ("MOVE", "MR32") and lo.ft:
+                 for i in _lanes(lo.dest):
+                     j = i if nm == "MOVE" else (i + 1) & 3
+@@ -662,6 +783,28 @@
+                       "IBGEZ": "%s >= 0" % a}[nm]
+             elif nm in ("BAL", "JALR") and lo.it:
+                 post.append("vi%d = %du;" % (lo.it, m.index + 2))
++            elif nm == "LQ" and lo.ft:                        # LQ.dest ft, imm(is): VU0 data memory, qword address
++                w("        const u32 qa = (%s + %du) & 0xFFu;\n" % (vi(lo.is_), lo.imm & 0xFFFF))
++                for i in _lanes(lo.dest):
++                    w("        const float l%d = U(vmem_ld(qa, %d));\n" % (i, i))
++                    post.append("%s = l%d;" % (_v(lo.ft, i), i))
++            elif nm == "SQ":                                  # SQ.dest fs, imm(it)
++                w("        const u32 qa = (%s + %du) & 0xFFu;\n" % (vi(lo.it), lo.imm & 0xFFFF))
++                for i in _lanes(lo.dest):
++                    x = ("B(%s)" % _v(lo.fs, i)) if lo.fs else ("0x3F800000u" if i == 3 else "0u")
++                    w("        const u32 s%d = %s;\n" % (i, x))
++                    post.append("vmem_st(qa, %d, s%d);" % (i, i))
++            elif nm == "ILW" and lo.it:                       # ILW.dest it, imm(is): the first dest lane, low 16 bits
++                lane = _lanes(lo.dest)[0] if lo.dest else 0
++                w("        const u32 qa = (%s + %du) & 0xFFu;\n" % (vi(lo.is_), lo.imm & 0xFFFF))
++                post.append("vi%d = vmem_ld(qa, %d) & 0xFFFFu;" % (lo.it, lane))
++            elif nm == "ISW":                                 # ISW.dest it, imm(is): vi[it] (zero-extended) to dest lanes
++                w("        const u32 qa = (%s + %du) & 0xFFu;\n" % (vi(lo.is_), lo.imm & 0xFFFF))
++                w("        const u32 sv = %s & 0xFFFFu;\n" % vi(lo.it))
++                for i in _lanes(lo.dest):
++                    post.append("vmem_st(qa, %d, sv);" % i)
++            if n.jr_reg >= 0:                                 # computed JR: the target register's value now
++                br = vi(n.jr_reg)
+         # ---------------------------------------------------------------- commit
+         for name, e, dst, i in tmp:
+             if dst:
+@@ -768,6 +911,8 @@
+     if ((z & 0x7FFFFFFFu) > a) r |= (z >> 31) ? 32u : 16u;
+     return r;
+ }
++MG_INLINE u32 vmem_ld(u32 qa, int lane) { u32 x; memcpy(&x, rt_vu0_mem + (qa << 4) + 4 * lane, 4); return x; }
++MG_INLINE void vmem_st(u32 qa, int lane, u32 x) { memcpy(rt_vu0_mem + (qa << 4) + 4 * lane, &x, 4); }
+ MG_INLINE u32 macl(u32 r, int lane)
+ {
+     u32 sh = 3u - (u32)lane;
+--- a/ps2rc/vu/micro_gen_isa.py
++++ b/ps2rc/vu/micro_gen_isa.py
+@@ -89,6 +89,8 @@
+             return [(self.ft, 8 >> self.ftf)]
+         if n == "MTIR":
+             return [(self.fs, 8 >> self.fsf)]
++        if n == "SQ":                                                # SQ.dest fs, imm(it): stores VF[fs] lanes
++            return [(self.fs, self.dest)]
+         return []
+ 
+     def vf_write(self):
+@@ -99,7 +101,7 @@
+             return None if self.acc_dst else (self.fd, self.dest)
+         if self.base == "OPMSUB":
+             return (self.fd, 0xE)
+-        if self.name in ("MOVE", "MR32", "MFIR"):
++        if self.name in ("MOVE", "MR32", "MFIR", "LQ"):                # LQ.dest ft, imm(is)
+             return (self.ft, self.dest)
+         return None
+ 
+--- a/runtime/r5900_rt.h
++++ b/runtime/r5900_rt.h
+@@ -291,6 +291,12 @@
+    VU0 micro memory in bytes = imm15 * 8 resp. CMSAR0 * 8). Micro mode is not emulated: an HLE installs
+    rt_vu0_callms_hook (it runs the subroutine to completion on c->vu0, so the .I interlock variants of QMFC2/CFC2 that
+    follow see its results); without a hook it is rt_fatal("vcallms", pc, address). */
++/* VU0 memories (global hardware, not per thread): data memory (4 KB = 256 qwords; LQ/SQ/ILW/ISW of translated
++   micro programs, filled by VIF0 UNPACK in the HLE's DMA model) and an image of the micro memory as uploaded by
++   VIF0 MPG (rt_vu0_micro_len = highest byte written + 1), so a micro-program HLE can check what is loaded */
++extern uint8_t rt_vu0_mem[4096];
++extern uint8_t rt_vu0_micro[4096];
++extern uint32_t rt_vu0_micro_len;
+ typedef void (*rt_vu0_callms_fn)(R5900Ctx *c, uint32_t pc, uint32_t addr);
+ extern rt_vu0_callms_fn rt_vu0_callms_hook;
+ void rt_vu0_callms(R5900Ctx *c, uint32_t pc, uint32_t addr);
+@@ -698,6 +704,79 @@
+ /* R register (CCR[2,20]): 23-bit LFSR, held as 1.0 + mantissa; PCSX2 VUops.cpp AdvanceLFSR / microVU mVU_RNEXT */
+ VU0_INLINE void vu0_rinit(R5900Ctx *c, uint32_t v) { c->vu0.vi[20] = 0x3F800000u | (v & 0x7FFFFFu); }
+ VU0_INLINE void vu0_rxor(R5900Ctx *c, uint32_t v) { c->vu0.vi[20] = 0x3F800000u | ((c->vu0.vi[20] ^ v) & 0x7FFFFFu); }
++/* ---- added for the KH port (2026-11-26): DIV/SQRT/RSQRT (Q), FTOI/ITOF, MAX/MINI, OPMULA/OPMSUB, CLIPW.
++   Semantics after PCSX2's VUops.cpp: operands clamped like the FMACs; division by zero gives +-MAX (sign of
++   numerator xor denominator); SQRT/RSQRT take |x|; FTOI truncates toward zero and saturates; status/MAC/D/I flags
++   are not modelled (like the FMACs here). */
++VU0_INLINE uint32_t vu0_qdiv(uint32_t num, uint32_t den)
++{
++    float n = u2f(vu0_clamp(num)), d = u2f(vu0_clamp(den));
++    if (d == 0.0f) return ((num ^ den) & 0x80000000u) | 0x7F7FFFFFu;
++    return vu0_clamp(f2u(n / d));
++}
++VU0_INLINE void vu0_div(R5900Ctx *c, uint32_t num, uint32_t den) { c->vu0.vi[22] = vu0_qdiv(num, den); }
++VU0_INLINE void vu0_sqrt(R5900Ctx *c, uint32_t t)
++{
++    c->vu0.vi[22] = vu0_clamp(f2u(__builtin_sqrtf(__builtin_fabsf(u2f(vu0_clamp(t))))));
++}
++VU0_INLINE void vu0_rsqrt(R5900Ctx *c, uint32_t num, uint32_t den)
++{
++    c->vu0.vi[22] = vu0_qdiv(num, f2u(__builtin_sqrtf(__builtin_fabsf(u2f(vu0_clamp(den))))));
++}
++VU0_INLINE uint32_t vu0_ftoi1(uint32_t x, int shift)
++{
++    float f = u2f(vu0_clamp(x)) * (float)(1 << shift);
++    if (f >= 2147483647.0f) return 0x7FFFFFFFu;
++    if (f <= -2147483648.0f) return 0x80000000u;
++    return (uint32_t)(int32_t)f;
++}
++VU0_INLINE void vu0_ftoi(R5900Ctx *c, unsigned dest, int t, int s, int shift)
++{
++    uint32_t r[4];
++    for (int i = 0; i < 4; i++) r[i] = vu0_ftoi1(vu0_lane(c, s, i), shift);
++    for (int i = 0; i < 4; i++) if (dest & (8 >> i)) c->vu0.vf[t].w[i] = r[i];
++}
++VU0_INLINE void vu0_itof(R5900Ctx *c, unsigned dest, int t, int s, int shift)
++{
++    uint32_t r[4];
++    for (int i = 0; i < 4; i++) r[i] = f2u((float)(int32_t)vu0_lane(c, s, i) / (float)(1 << shift));
++    for (int i = 0; i < 4; i++) if (dest & (8 >> i)) c->vu0.vf[t].w[i] = r[i];
++}
++VU0_INLINE void vu0_minmax(R5900Ctx *c, unsigned dest, int d, int s, int t, int bc, int ismax)
++{
++    uint32_t r[4];
++    for (int i = 0; i < 4; i++) {
++        float a = u2f(vu0_clamp(vu0_lane(c, s, i))), b = u2f(vu0_clamp(vu0_lane(c, t, bc < 0 ? i : bc)));
++        r[i] = f2u(ismax ? (a > b ? a : b) : (a < b ? a : b));
++    }
++    for (int i = 0; i < 4; i++) if (dest & (8 >> i)) c->vu0.vf[d].w[i] = r[i];
++}
++/* OPMULA: ACC.xyz = (s.y*t.z, s.z*t.x, s.x*t.y); OPMSUB: d.xyz = ACC.xyz - that product */
++VU0_INLINE void vu0_opm(R5900Ctx *c, int d, int s, int t, int sub)
++{
++    static const int a1[3] = {1, 2, 0}, a2[3] = {2, 0, 1};
++    uint32_t r[3];
++    for (int i = 0; i < 3; i++) {
++        float p = u2f(vu0_clamp(vu0_lane(c, s, a1[i]))) * u2f(vu0_clamp(vu0_lane(c, t, a2[i])));
++        r[i] = vu0_clamp(f2u(sub ? u2f(vu0_clamp(c->vu0.acc.w[i])) - p : p));
++    }
++    for (int i = 0; i < 3; i++) {
++        if (d == VU0_ACC) c->vu0.acc.w[i] = r[i];
++        else if (d) c->vu0.vf[d].w[i] = r[i];
++    }
++}
++/* CLIPW.xyz s, t.w: clip flags (VI18) shifted by 6, new bits +x -x +y -y +z -z against |t.w| */
++VU0_INLINE void vu0_clipw(R5900Ctx *c, int s, int t)
++{
++    float w = __builtin_fabsf(u2f(vu0_clamp(vu0_lane(c, t, 3))));
++    uint32_t f = 0;
++    for (int i = 0; i < 3; i++) {
++        float v = u2f(vu0_clamp(vu0_lane(c, s, i)));
++        if (v > w) f |= 1u << (2 * i);
++        if (v < -w) f |= 2u << (2 * i);
++    }
++    c->vu0.vi[18] = ((c->vu0.vi[18] << 6) | f) & 0xFFFFFFu;
++}
+ VU0_INLINE uint32_t vu0_rnext(R5900Ctx *c)
+ {
+     uint32_t r = c->vu0.vi[20];
+--- a/runtime/r5900_rt.c
++++ b/runtime/r5900_rt.c
+@@ -21,6 +21,9 @@
+ /* VU0 micro subroutine call (VCALLMS/VCALLMSR): HLE hook, else fatal. Weak: a VU0 micro-program HLE
+    (a game pack module) may define its own rt_vu0_callms, which then replaces this default at link time. */
+ rt_vu0_callms_fn rt_vu0_callms_hook;
++uint8_t rt_vu0_mem[4096] __attribute__((aligned(16)));
++uint8_t rt_vu0_micro[4096] __attribute__((aligned(16)));
++uint32_t rt_vu0_micro_len;
+ 
+ __attribute__((weak)) void rt_vu0_callms(R5900Ctx *c, uint32_t pc, uint32_t addr)
+ {
+--- a/hle/core/hle_mmio.c
++++ b/hle/core/hle_mmio.c
+@@ -172,6 +172,121 @@
+     return v;
+ }
+ 
++/* ------------------------------------------------------------------ VIF0 (VU0 uploads)
++   A VIF0 source chain is followed and its VIF codes applied to the VU0 memories of the runtime: MPG -> rt_vu0_micro
++   (what translated micro programs check), UNPACK -> rt_vu0_mem (what their LQ / ILW read). Everything else of VIF0
++   (MSCAL & co.: VU0 micro mode runs only through VCALLMS) is skipped by its length. */
++static uint8_t vif0_stream[65536];
++static uint32_t vif0_cl = 1, vif0_wl = 1, vif0_logged;
++
++static void vif0_unpack(uint32_t cmd, uint32_t num, uint32_t imm, const uint8_t *d, uint32_t avail, uint32_t *used)
++{
++    uint32_t vn = (cmd >> 2) & 3, vl = cmd & 3, usn = (imm >> 14) & 1, n = num ? num : 256;
++    uint32_t ebits = 32u >> vl, comps = vn + 1;
++    *used = 0;
++    if ((cmd & 0x10) || (vn == 3 && vl == 3) || vif0_cl < vif0_wl) {
++        if (vif0_logged++ < 8) LOG("VIF0: UNPACK %02x (mask / V4-5 / fill mode cl %u wl %u) not modelled\n", cmd,
++                                   vif0_cl, vif0_wl);
++        uint32_t m = vif0_cl < vif0_wl ? vif0_cl * (n / vif0_wl) + (n % vif0_wl < vif0_cl ? n % vif0_wl : vif0_cl) : n;
++        *used = ((ebits * comps * m + 31) / 32) * 4;
++        return;
++    }
++    uint32_t addr = imm & 0x3FF, bytes = ((ebits * comps * n + 31) / 32) * 4;
++    if (bytes > avail) bytes = avail;
++    uint32_t k = 0;
++    for (uint32_t v = 0; v < n; v++) {
++        uint32_t q = addr + (v / vif0_wl) * vif0_cl + v % vif0_wl;           /* CL >= WL: skipping write */
++        uint32_t out[4];
++        memcpy(out, rt_vu0_mem + ((q & 0xFF) << 4), 16);                   /* lanes not unpacked keep their value */
++        for (uint32_t c = 0; c < comps; c++) {
++            uint32_t x = 0;
++            uint32_t eb = ebits / 8;
++            if (k + eb > bytes) break;
++            if (eb == 4) memcpy(&x, d + k, 4);
++            else if (eb == 2) { uint16_t h; memcpy(&h, d + k, 2); x = usn ? h : (uint32_t)(int32_t)(int16_t)h; }
++            else x = usn ? d[k] : (uint32_t)(int32_t)(int8_t)d[k];
++            k += eb;
++            out[c] = x;
++        }
++        if (comps == 1) out[1] = out[2] = out[3] = out[0];                     /* S-xx: x to every lane */
++        memcpy(rt_vu0_mem + ((q & 0xFF) << 4), out, 16);
++    }
++    *used = ((ebits * comps * n + 31) / 32) * 4;
++}
++
++static void vif0_codes(const uint8_t *s, uint32_t len)
++{
++    uint32_t k = 0;
++    if (vif0_logged < 8) LOG("VIF0: %u bytes of VIF codes\n", len);
++    while (k + 4 <= len) {
++        uint32_t code;
++        memcpy(&code, s + k, 4);
++        uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
++        k += 4;
++        if (cmd == 0x4A) {                           /* MPG: num (256 if 0) instructions at imm * 8 */
++            uint32_t n = (num ? num : 256) * 8, at = (imm * 8) & 0xFFF;
++            if (k + n > len) n = len - k;
++            if (at + n > sizeof rt_vu0_micro) n = sizeof rt_vu0_micro - at;
++            memcpy(rt_vu0_micro + at, s + k, n);
++            if (at + n > rt_vu0_micro_len) rt_vu0_micro_len = at + n;
++            if (vif0_logged++ < 8) LOG("VIF0: MPG %u instructions at %u -> micro memory %u bytes\n", num ? num : 256,
++                                       at, rt_vu0_micro_len);
++            k += (num ? num : 256) * 8;
++        } else if (cmd == 0x01) {                    /* STCYCL */
++            vif0_cl = imm & 0xFF;
++            vif0_wl = (imm >> 8) & 0xFF;
++            if (!vif0_wl) vif0_wl = 256;
++            if (!vif0_cl) vif0_cl = 256;
++        } else if (cmd == 0x30 || cmd == 0x31) {     /* STROW / STCOL */
++            k += 16;
++        } else if (cmd == 0x20) {                    /* STMASK */
++            k += 4;
++        } else if (cmd == 0x50 || cmd == 0x51) {     /* DIRECT / DIRECTHL (VIF1 only, length anyway) */
++            k = (k + 15) & ~15u;
++            k += 16 * (imm ? imm : 65536);
++        } else if (cmd >= 0x60) {                    /* UNPACK */
++            uint32_t used;
++            vif0_unpack(cmd, num, imm, s + k, k < len ? len - k : 0, &used);
++            k += used;
++        }                                            /* NOP, OFFSET, BASE, ITOP, STMOD, MARK, FLUSH*, MSCAL*: no data */
++    }
++}
++
++static void vif0_chain(uint32_t chcr, uint32_t tadr)
++{
++    uint32_t len = 0, cur = tadr;
++    int end = 0, guard = 0;
++    while (!end && guard++ < 4096) {
++        uint64_t tag = tagword(cur);
++        uint32_t n = (uint32_t)(tag & 0xFFFF), id = (uint32_t)(tag >> 28) & 7, addr = (uint32_t)(tag >> 32);
++        uint32_t data;
++        if (vif0_logged < 8) LOG("VIF0: tag at %08x = %016llx (qwc %u id %u addr %08x)\n", cur,
++                                 (unsigned long long)tag, n, id, addr);
++        {                                            /* the tag's upper 64 bits go to the VIF as codes (TTE): Kingdom
++                                                        Hearts' 0x274c50 starts STCYCL / UNPACK there, its CHCR as seen
++                                                        here does not show TTE (as ps2rc.vu.micro_gen extract_mpg) */
++            (void)chcr;
++            uint8_t *t = dma_qw(cur);
++            if (t && len + 8 <= sizeof vif0_stream) { memcpy(vif0_stream + len, t + 8, 8); len += 8; }
++        }
++        switch (id) {
++        case 0: data = addr; end = 1; break;                         /* REFE */
++        case 1: data = cur + 16; cur = data + 16 * n; break;         /* CNT */
++        case 2: data = cur + 16; cur = addr; break;                  /* NEXT */
++        case 3: case 4: data = addr; cur += 16; break;               /* REF / REFS */
++        default: data = cur + 16; end = 1; break;                    /* END (CALL / RET: as END) */
++        }
++        for (uint32_t i = 0; i < n && len + 16 <= sizeof vif0_stream; i++) {
++            uint8_t *q = dma_qw(data + 16 * i);
++            if (q) memcpy(vif0_stream + len, q, 16);
++            else memset(vif0_stream + len, 0, 16);
++            len += 16;
++        }
++        if ((tag >> 31) & 1 && (chcr & 0x80)) end = 1;              /* IRQ + TIE */
++    }
++    vif0_codes(vif0_stream, len);
++}
++
+ void hle_dma_kick(R5900Ctx *c, int ch)
+ {
+     PZ_SCOPE(dma);
+@@ -181,6 +296,12 @@
+     int mode = (chcr >> 2) & 3;
+     dma_kicks[ch]++;
+     VVLOG("DMA kick %s chcr %08x madr %08x qwc %x tadr %08x sadr %08x\n", chan_name[ch], chcr, madr, qwc, tadr, sadr);
++    if (ch == 1 && dma_kicks[1] <= 16)               /* VIF1 (VU1 geometry): where the first transfers come from */
++        LOG("DMA VIF1: kick %llu chcr %08x mode %d madr %08x qwc %u tadr %08x\n", (unsigned long long)dma_kicks[1],
++            chcr, mode, madr, qwc, tadr);
++    if (ch <= 2 && (dma_kicks[ch] & 65535) == 0)     /* periodic: no end report when a run does not exit cleanly */
++        LOG("DMA: %s %llu kicks (%llu qw)\n", chan_name[ch], (unsigned long long)dma_kicks[ch],
++            (unsigned long long)dma_qwords[ch]);
+     if (ch == 9) {                                   /* toSPR */
+         if (mode == 0) {
+             spr_copy_to(sadr, madr, qwc);
+@@ -265,6 +386,21 @@
+     } else {
+         /* VIF0/VIF1/GIF/IPU/SIF: graphics/MPEG/IOP data is otherwise dropped; the transfer completes immediately.
+            GIF (ch 2) is handed to the pack's GS back-end so real game drawing data is not lost. */
++        if (ch == 0) {                               /* VIF0: VU0 microcode (MPG) and data (UNPACK) uploads */
++            static int kicks_logged;
++            if (kicks_logged++ < 16)
++                LOG("DMA VIF0: mode %u madr %08x qwc %u tadr %08x\n", mode, madr, qwc, tadr);
++            if (mode == 1) vif0_chain(chcr, tadr);
++            else if (mode == 0 && qwc) {             /* normal mode: qwc qwords of VIF codes at MADR */
++                uint32_t len = 0;
++                for (uint32_t i = 0; i < qwc && len + 16 <= sizeof vif0_stream; i++) {
++                    uint8_t *q = dma_qw(madr + 16 * i);
++                    if (q) memcpy(vif0_stream + len, q, 16); else memset(vif0_stream + len, 0, 16);
++                    len += 16;
++                }
++                vif0_codes(vif0_stream, len);
++            }
++        }
+         if (ch == 2 && hle_gs_gif_feed) {
+             if (mode == 0) {                         /* normal: qwc qwords at MADR (bit 31: scratchpad) */
+                 if (madr & 0x80000000u) {

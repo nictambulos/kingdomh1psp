@@ -1,0 +1,54 @@
+format = 1
+
+[id]
+serial = "SLPS-25105"
+version = "1.01"
+region = "NTSC-J"
+boot_elf = "SLPS_251.05"
+psp_title = "Kingdom Hearts (Japan)"
+
+[verify]
+system_cnf_boot2 = 'cdrom0:\SLPS_251.05;1'
+elf_size = 3778176
+elf_sha256 = "c896293b800622f552be148d7e41526ab88a7dd5fcf73a5e74b6d7c6f8f9f45c"
+
+[memory]
+code = [0x00100000, 0x0026F2F0]   # the code ends at 0x26f2e0; 0x26f2f0-0x275150 = VIF0 chains with VU0 microcode (data: must be in guest RAM)
+data_end = 0x0048DB18
+bss_end = 0x0066F018
+ram_end_psp = 0x02000000   # 32 MB: the game's crt0 puts the main stack at 0x1FE0000-0x2000000
+
+[runtime]
+cfg = "ps2rc.cfg"
+psp_module = "PS2RC"
+
+[overlays]
+# Kingdom Hearts' *.x: raw code overlays (no header) inside KINGDOM.IMG, loaded at 0xF20000 by the game's file
+# loader. lsn = physical ISO sector (KINGDOM.IDX lsn + 282), size in bytes - 3_scripts/analisis/kh_idx.py.
+# The id of each is its 1-based position in files (the pack activates it when sceCdRead loads that lsn).
+# gb.x / wm.x (flag 1 in KINGDOM.IDX, apparently compressed) are not here yet.
+scheme = "raw"
+load = 0x00F20000
+window = [0x00F20000, 0x00F80000]
+files = ["dktitle.x", "dkmovie.x", "xl_limit.x", "xs_dh_break.x"]
+lsn = [96804, 96787, 551801, 552993]
+size = [26365, 33520, 13509, 70148]
+
+[translate]
+overlays = true
+variant = "v0"
+unit = "main"
+
+[build]
+translation = "{work}/trans"
+hooks = "hooks.def"
+trapset = "trapset.txt"     # functions that touch hardware registers (make_trapset.py); without it no MMIO is ever seen
+sources = ["src"]
+pkg_out = "{work}/psp"
+
+[run]
+discmap = "{work}/discmap.txt"
+out = "{work}/runs"
+
+[stage]
+files = []

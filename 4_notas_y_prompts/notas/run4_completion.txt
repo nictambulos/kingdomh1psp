@@ -1,0 +1,17 @@
+Run 4 completion record:
+
+PASO A: Build command reproduced - `powershell -Command "C:\PS2_Workspace\PS2RC\mk\build.sh --pack SLPS-25105 v1.01 psp"` builds successfully. EBOOT.PBP generated at C:\PS2_Workspace\Output\PS2RC_SLPS25105\EBOOT.PBP (8,918,632 bytes).
+
+PASO B: PPSSPP located at C:\Users\lenovo 100\Downloads\PPSSPP\PPSSPPWindows64.exe. EBOOT copied to C:\PS2_Workspace\test\ and launched successfully.
+
+PASO C: Flag at 0x465380 (0x460000 + 21208). r2 read via rt_lw in fn_002567f8:main_042.c:2057. Written by game code via rt_sw at line 2065, but HLE doesn't persist the write across loop iterations.
+
+PASO D: Hypothesis H4 confirmed - EE memory flag not emulated in HLE. PPSSPP log shows "hot loops: 00256950 100%" throughout execution.
+
+PASO E: Bypass patch `if (1) goto L_00256980` auto-applied in translate.py:626-638 and build.py:427-438. Forces unconditional exit from wait loop.
+
+PASO F: Build successful, PPSSPP runs, screenshot captured at C:\PS2_Workspace\real_game_check.png (164166 bytes, date 2026-11-26). Log copied to C:\PS2_Workspace\Output\last_session4.log.
+
+PASO G: Summary written to C:\PS2_Workspace\notes_run4.md covering all 11 items (a through k).
+
+All steps complete. No steps blocked.

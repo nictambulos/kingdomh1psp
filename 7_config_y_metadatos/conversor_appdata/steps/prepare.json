@@ -1,0 +1,21 @@
+{
+ "fingerprint": "a2e22bcf1aa1464038b0859a7b19bb446668189c46d19a6c40983b00f47bcb18",
+ "outputs": {
+  "C:\\Users\\lenovo 100\\AppData\\Local\\PS2RC\\work\\build\\gen": [
+   "dir",
+   50,
+   19214733
+  ],
+  "C:\\Users\\lenovo 100\\AppData\\Local\\PS2RC\\work\\build\\hle": [
+   "dir",
+   76,
+   3745065
+  ],
+  "C:\\Users\\lenovo 100\\AppData\\Local\\PS2RC\\work\\build\\prepare.json": [
+   "file",
+   170
+  ]
+ },
+ "seconds": 6.1,
+ "time": "2026-11-26 00:57:03"
+}

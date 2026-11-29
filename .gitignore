@@ -1,0 +1,50 @@
+# Nada derivado del juego entra en este repo (se regenera con 3_scripts/REGENERAR_C_Y_EBOOT.bat)
+*.iso
+*.ISO
+*.cso
+*.IMG
+*.IDX
+*.IRX
+SLPS_*
+*.PBP
+*.pbp
+*.elf
+*.prx
+*.o
+*.a
+*.map
+iso_meta.bin
+main_[0-9][0-9][0-9].c
+main_tab.c
+main.h
+*.patched.c
+excerpt_patched.txt
+stage_entries.toml
+stage_files.txt
+/trans/
+/work/
+/build/
+/Output/
+/toolchain/
+# Secretos / credenciales
+.env
+.env.*
+auth.json
+*.key
+*.pem
+credentials*
+opencode.db*
+# Varios
+__pycache__/
+*.pyc
+*.pid
+
+# C generado desde el juego (micro_gen, VU0): solo en la copia de compilacion del pack
+1_pack/**/src/gen_*.c
+# Volcados y capturas del juego (memoria del GS, PCSX2 .gs, frames, microcódigo VU)
+*.bin
+*.gs
+*.zst
+*.p2s
+*.bmp
+*.png

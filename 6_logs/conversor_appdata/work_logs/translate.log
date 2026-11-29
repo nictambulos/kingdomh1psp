@@ -1,0 +1,472 @@
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 150/6865 (2 s)
+  emit 300/6865 (2 s)
+  emit 450/6865 (2 s)
+  emit 600/6865 (2 s)
+  emit 750/6865 (2 s)
+  emit 900/6865 (3 s)
+  emit 1050/6865 (3 s)
+  emit 1200/6865 (3 s)
+  emit 1350/6865 (3 s)
+  emit 1500/6865 (3 s)
+  emit 1650/6865 (4 s)
+  emit 1800/6865 (4 s)
+  emit 1950/6865 (4 s)
+  emit 2100/6865 (4 s)
+  emit 2250/6865 (5 s)
+  emit 2400/6865 (5 s)
+  emit 2550/6865 (5 s)
+  emit 2700/6865 (5 s)
+  emit 2850/6865 (5 s)
+  emit 3000/6865 (6 s)
+  emit 3150/6865 (6 s)
+  emit 3300/6865 (6 s)
+  emit 3450/6865 (6 s)
+  emit 3600/6865 (7 s)
+  emit 3750/6865 (7 s)
+  emit 3900/6865 (7 s)
+  emit 4050/6865 (7 s)
+  emit 4200/6865 (7 s)
+  emit 4350/6865 (7 s)
+  emit 4500/6865 (7 s)
+  emit 4650/6865 (7 s)
+  emit 4800/6865 (8 s)
+  emit 4950/6865 (8 s)
+  emit 5100/6865 (8 s)
+  emit 5250/6865 (9 s)
+  emit 5400/6865 (9 s)
+  emit 5550/6865 (9 s)
+  emit 5700/6865 (9 s)
+  emit 5850/6865 (10 s)
+  emit 6000/6865 (10 s)
+  emit 6150/6865 (10 s)
+  emit 6300/6865 (10 s)
+  emit 6450/6865 (10 s)
+  emit 6600/6865 (10 s)
+  emit 6750/6865 (10 s)
+  emit 6865/6865 (11 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 11 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (2 s)
+  emit 1000/6865 (3 s)
+  emit 1500/6865 (4 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (7 s)
+  emit 3000/6865 (9 s)
+  emit 3500/6865 (11 s)
+  emit 4000/6865 (12 s)
+  emit 4500/6865 (14 s)
+  emit 5000/6865 (15 s)
+  emit 5500/6865 (18 s)
+  emit 6000/6865 (21 s)
+  emit 6500/6865 (23 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 24 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (4 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (7 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (13 s)
+  emit 5500/6865 (15 s)
+  emit 6000/6865 (16 s)
+  emit 6500/6865 (17 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 19 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (2 s)
+  emit 1000/6865 (3 s)
+  emit 1500/6865 (6 s)
+  emit 2000/6865 (7 s)
+  emit 2500/6865 (11 s)
+  emit 3000/6865 (13 s)
+  emit 3500/6865 (18 s)
+  emit 4000/6865 (21 s)
+  emit 4500/6865 (24 s)
+  emit 5000/6865 (26 s)
+  emit 5500/6865 (29 s)
+  emit 6000/6865 (32 s)
+  emit 6500/6865 (33 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 35 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (10 s)
+  emit 4500/6865 (11 s)
+  emit 5000/6865 (12 s)
+  emit 5500/6865 (19 s)
+  emit 6000/6865 (24 s)
+  emit 6500/6865 (28 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 30 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (10 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (10 s)
+  emit 4500/6865 (11 s)
+  emit 5000/6865 (12 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (15 s)
+  emit 6500/6865 (16 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 17 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (10 s)
+  emit 4500/6865 (11 s)
+  emit 5000/6865 (12 s)
+  emit 5500/6865 (14 s)
+  emit 6000/6865 (15 s)
+  emit 6500/6865 (16 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 17 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (7 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (14 s)
+  emit 5500/6865 (18 s)
+  emit 6000/6865 (19 s)
+  emit 6500/6865 (21 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 22 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (14 s)
+  emit 5500/6865 (16 s)
+  emit 6000/6865 (18 s)
+  emit 6500/6865 (19 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 20 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (4 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (7 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (13 s)
+  emit 5500/6865 (16 s)
+  emit 6000/6865 (19 s)
+  emit 6500/6865 (20 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 21 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (13 s)
+  emit 5500/6865 (15 s)
+  emit 6000/6865 (16 s)
+  emit 6500/6865 (17 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 18 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (5 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (13 s)
+  emit 5500/6865 (15 s)
+  emit 6000/6865 (16 s)
+  emit 6500/6865 (17 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 18 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 17 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (7 s)
+  emit 3500/6865 (9 s)
+  emit 4000/6865 (9 s)
+  emit 4500/6865 (10 s)
+  emit 5000/6865 (11 s)
+  emit 5500/6865 (13 s)
+  emit 6000/6865 (14 s)
+  emit 6500/6865 (15 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 16 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+
+$ C:\Users\lenovo 100\AppData\Local\Programs\Python\Python313\python.exe C:\PS2_Workspace\PS2RC\ps2rc\convert\runscript.py C:\PS2_Workspace\PS2RC\ps2rc\pipeline\translate.py --pack C:\PS2_Workspace\PS2RC\games\SLPS-25105_v1.01 --out C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translate: pack SLPS-25105_v1.01, variant v0, functions discover -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans
+translating main code ...
+  emit 0/6865 (0 s)
+  emit 500/6865 (1 s)
+  emit 1000/6865 (2 s)
+  emit 1500/6865 (3 s)
+  emit 2000/6865 (4 s)
+  emit 2500/6865 (6 s)
+  emit 3000/6865 (8 s)
+  emit 3500/6865 (10 s)
+  emit 4000/6865 (11 s)
+  emit 4500/6865 (12 s)
+  emit 5000/6865 (13 s)
+  emit 5500/6865 (15 s)
+  emit 6000/6865 (16 s)
+  emit 6500/6865 (17 s)
+main: 6772 translated, 93 stubbed (17720 guest insns), 46 units
+total 18 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\trans

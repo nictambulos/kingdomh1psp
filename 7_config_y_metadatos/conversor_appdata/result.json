@@ -1,0 +1,30 @@
+{
+ "estimate": {
+  "out_bytes": 18355712,
+  "stage_bytes": 0,
+  "work_bytes": 450000000,
+  "seconds": 1158,
+  "steps": {
+   "analysis": 200,
+   "translate": 330,
+   "extras": 30,
+   "prepare": 30,
+   "compile": 568,
+   "stage": 0,
+   "movies": 0,
+   "verify": 0
+  },
+  "text": "estimate: output folder 0.02 GB (disc files 0.00 GB, audio all, movies no), work folder about 0.5 GB; time about 19 min on a 12-thread PC (compile with 8 jobs about 9 min; slower PCs: up to 3x, Unknown)"
+ },
+ "compile": {
+  "units": 0,
+  "seconds": 0.5,
+  "jobs": 3,
+  "prebuilt": 0,
+  "toolchain": "C:\\PS2_Workspace\\PS2RC\\toolchain (bundled)",
+  "psp_gcc": "15.2.0"
+ },
+ "folder_bytes": 13365387,
+ "folder": "C:\\PS2_Workspace\\Output\\PS2RC_SLPS25105",
+ "seconds": 53.55805158615112
+}

@@ -1,0 +1,30 @@
+{
+ "variant": "v0",
+ "functions": 6865,
+ "guest_insns": 363946,
+ "main": {
+  "units": 46,
+  "translated": 6772,
+  "stubbed": 93,
+  "stubbed_guest_insns": 17720,
+  "unsupported_mnemonics": {
+   "vitof0.x": 45,
+   "vitof0.xyzw": 9,
+   "vdiv": 9,
+   "vftoi0.xyzw": 8,
+   "vopmula.xyz": 7,
+   "vitof4.xyzw": 3,
+   "vclipw.xyz": 2,
+   "vftoi4.xy": 2,
+   "vsqrt": 2,
+   "bc2f": 1,
+   "vmaxy.x": 1,
+   "vftoi4.xyzw": 1,
+   "vmaxx.xyzw": 1,
+   "mtps": 1,
+   "mfps": 1
+  },
+  "c_bytes": 19106639,
+  "seconds": 18
+ }
+}

@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "created_utc": "2026-11-25T20:50:46Z",
+  "kit": {
+    "name": "universal-ps2-recompiler"
+  },
+  "paths": {
+    "checkout": "PS2RC",
+    "packs": "packs",
+    "work": "work",
+    "refdocs": "refdocs",
+    "downloads": "downloads"
+  },
+  "ps2rc": {
+    "tag": "v0.2.1",
+    "commit": "8cd56bb6feee32f963d6e430ff0eda85565d1005",
+    "pinned": true,
+    "method": "zip",
+    "source": "https://github.com/SandstoneDev/PS2RC/archive/refs/tags/v0.2.1.zip",
+    "tree_sha256": "c3c2642447742a032da7668f06e783b54605bc4d6612a3961a3c7baf8ccda785",
+    "files": 466,
+    "zip_sha256": "9f18fab9688fc8892828b57647b6e862c53aa83c08141eed30a1662563fde8ef",
+    "installed_utc": "2026-11-25T20:50:49Z"
+  },
+  "converter": null,
+  "packs": [
+    {
+      "name": "SLPM-65001_v1.00",
+      "dir": "packs/SLPM-65001_v1.00",
+      "serial": "SLPM-65001",
+      "version": "1.00",
+      "link": "junction",
+      "created_utc": "2026-11-25T20:50:55Z",
+      "from_tag": "v0.2.1"
+    },
+    {
+      "name": "SLPS-25105_v1.01",
+      "dir": "packs/SLPS-25105_v1.01",
+      "serial": "SLPS-25105",
+      "version": "1.01",
+      "link": "junction",
+      "created_utc": "2026-11-25T20:55:01Z",
+      "from_tag": "v0.2.1"
+    }
+  ],
+  "history": [
+    {
+      "utc": "2026-11-25T20:50:49Z",
+      "action": "setup",
+      "tag": "v0.2.1",
+      "commit": "8cd56bb6feee32f963d6e430ff0eda85565d1005"
+    },
+    {
+      "utc": "2026-11-25T20:50:55Z",
+      "action": "new-pack",
+      "pack": "SLPM-65001_v1.00"
+    },
+    {
+      "utc": "2026-11-25T20:55:01Z",
+      "action": "new-pack",
+      "pack": "SLPS-25105_v1.01"
+    }
+  ]
+}

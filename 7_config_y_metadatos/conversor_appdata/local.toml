@@ -1,0 +1,10 @@
+# written by the PS2RC converter: this conversion's folders
+[paths]
+work = "C:/Users/lenovo 100/AppData/Local/PS2RC/work"
+analysis = "C:/Users/lenovo 100/AppData/Local/PS2RC/work/analysis"
+
+[defaults]
+pack = "SLPS-25105_v1.01"
+
+[games."SLPS-25105_v1.01"]
+disc = "C:/Users/lenovo 100/AppData/Local/PS2RC/work/disc"

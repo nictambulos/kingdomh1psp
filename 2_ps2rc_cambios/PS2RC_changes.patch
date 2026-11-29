@@ -1,0 +1,291 @@
+diff --git a/hle/core/hle_disc.c b/hle/core/hle_disc.c
+index 7e4097d..72c319b 100644
+--- a/hle/core/hle_disc.c
++++ b/hle/core/hle_disc.c
+@@ -183,6 +183,15 @@ int64_t hle_disc_read_fd(int idx, uint64_t off, void *dst, uint32_t n)
+ 
+ void hle_disc_close(int idx) { (void)idx; }
+ 
++/* A raw whole-image entry (iso name "KINGDOM.IMG", lsn 0): the game's own custom index stores LSNs of data that
++   is not in the ISO9660 tree, so sectors past the mapped files are served straight from this raw image. */
++static DiscFile *raw_entry(void)
++{
++    for (int i = 0; i < nfiles; i++)
++        if (files[i].lsn == 0 && strcmp(files[i].iso, "KINGDOM.IMG") == 0) return &files[i];
++    return NULL;
++}
++
+ static DiscFile *file_of_lsn(uint32_t lsn)
+ {
+     int lo = 0, hi = nfiles - 1, best = -1;
+@@ -190,11 +199,14 @@ static DiscFile *file_of_lsn(uint32_t lsn)
+         int mid = (lo + hi) / 2;
+         if (files[mid].lsn <= lsn) { best = mid; lo = mid + 1; } else hi = mid - 1;
+     }
+-    if (best < 0) return NULL;
+-    DiscFile *f = &files[best];
+-    uint32_t nsect = (f->size + 2047) / 2048;
+-    if (lsn >= f->lsn + (nsect ? nsect : 1)) return NULL;
+-    return f;
++    if (best >= 0) {
++        DiscFile *f = &files[best];
++        uint32_t nsect = (f->size + 2047) / 2048;
++        if (lsn < f->lsn + (nsect ? nsect : 1)) return f;
++    }
++    DiscFile *raw = raw_entry();
++    if (raw && (uint64_t)lsn * 2048 < raw->size) return raw;
++    return NULL;
+ }
+ 
+ const char *hle_disc_name_of_lsn(uint32_t lsn)
+diff --git a/hle/core/hle_mmio.c b/hle/core/hle_mmio.c
+index f94d848..3dacb51 100644
+--- a/hle/core/hle_mmio.c
++++ b/hle/core/hle_mmio.c
+@@ -18,6 +18,11 @@
+ #include "hle_prof.h"                          /* build 22: zones hle.dma, hle.memtrap */
+ #include "hle_fast.h"                          /* x_dma */
+ 
++/* the game pack's GS back-end (pack src): it consumes the GIF packets the EE sends (direct GIF DMA and its chain),
++   so the game's own drawing data reaches the PSP display instead of being dropped. Weak: absent for packs without a
++   renderer. */
++void hle_gs_gif_feed(const void *data, uint32_t bytes) __attribute__((weak));
++
+ uint32_t hle_gs_csr;
+ static uint32_t *eereg;                              /* 0x10000000-0x1000FFFF register file (32-bit view), 64 KB */
+ static uint8_t *vumem;                               /* 0x11000000-0x1100FFFF, 64 KB */
+@@ -257,7 +262,37 @@ void hle_dma_kick(R5900Ctx *c, int ch)
+             sadr = spr;
+         }
+     } else {
+-        /* VIF0/VIF1/GIF/IPU/SIF: graphics/MPEG/IOP data is dropped; the transfer completes immediately */
++        /* VIF0/VIF1/GIF/IPU/SIF: graphics/MPEG/IOP data is otherwise dropped; the transfer completes immediately.
++           GIF (ch 2) is handed to the pack's GS back-end so real game drawing data is not lost. */
++        if (ch == 2 && hle_gs_gif_feed) {
++            if (mode == 0) {
++                uint32_t pa = sadr & 0x1FFFFFF0u;
++                if (pa < hle_ram_end && (uint64_t)pa + 16ull * qwc <= hle_ram_end)
++                    hle_gs_gif_feed(hle_ram + pa, 16u * qwc);
++            } else if (mode == 1) {                  /* source chain: each tag's data block is a GIF packet */
++                int guard = 0, end = 0;
++                uint32_t cur = tadr;
++                while (!end && guard++ < 100000) {
++                    uint64_t tag = tagword(cur);
++                    uint32_t n = (uint32_t)(tag & 0xFFFF), id = (uint32_t)(tag >> 28) & 7, addr = (uint32_t)(tag >> 32);
++                    uint32_t data;
++                    switch (id) {
++                    case 0: data = addr; end = 1; break;
++                    case 1: data = cur + 16; cur = data + 16 * n; break;
++                    case 2: data = cur + 16; cur = addr; break;
++                    case 3: case 4: data = addr; cur += 16; break;
++                    default: data = cur + 16; end = 1; break;
++                    }
++                    if (n) {
++                        uint32_t pa = data & 0x1FFFFFF0u;
++                        if (pa < hle_ram_end && (uint64_t)pa + 16ull * n <= hle_ram_end)
++                            hle_gs_gif_feed(hle_ram + pa, 16u * n);
++                    }
++                    if ((tag >> 31) & 1 && (chcr & 0x80)) end = 1;
++                }
++                R(b + 0x30) = cur;
++            }
++        }
+         dma_qwords[ch] += qwc;
+         madr += 16 * qwc;
+         if (ch == 2 && path3_masked) gif_fifo_parked = 1;
+@@ -287,7 +322,11 @@ static uint32_t eereg_read(uint32_t off)
+     case 0xF000: return hle_intc_stat;               /* INTC_STAT */
+     case 0xF010: return hle_intc_mask;               /* INTC_MASK */
+     case 0xF520: return R(0xF590);                   /* D_ENABLER mirrors D_ENABLEW */
+-    case 0xF230: return R(0xF230) | 0x70000;         /* SIF SMFLG: IOP side initialised */
++    case 0xF200: return R(0xF200) | 0x10000;              /* SIF_MSCOM: IOP side memory cycle completed */
++    case 0xF210: return R(0xF210) | 0x20000;              /* SIF_SMCOM: SM side memory cycle completed */
++    case 0xF220: return R(0xF220) | 0x30000;              /* SIF_MSFLG: MSCOM flag */
++    case 0xF230: return R(0xF230) | 0x70000;              /* SIF_SMFLG: SMCOM flag */
++    case 0xF240: return R(0xF240) | 0x100000;              /* SIF_CTRL: control register */
+     default: return R(off);
+     }
+ }
+diff --git a/hle/core/hle_syscall.c b/hle/core/hle_syscall.c
+index 5c44325..e19319f 100644
+--- a/hle/core/hle_syscall.c
++++ b/hle/core/hle_syscall.c
+@@ -367,9 +367,14 @@ static void sys_entry(R5900Ctx *c)
+         sif_reg[a0 & 31] = a1;
+         r = 0;
+         break;
+-    case 122:
+-        r = (int32_t)sif_reg[a0 & 31];
+-        if ((a0 & 31) == 4) r |= 0x70000;                    /* SMFLG: IOP-side SIF/RPC initialised */
++case 122:
++        if ((a0 & 31) == 0) {
++            VLOG("SIF_HLE: sreg0 set\n");
++            r = 1;
++        } else {
++            r = (int32_t)sif_reg[a0 & 31];
++            if ((a0 & 31) == 4) r |= 0x70000;                    /* SMFLG: IOP-side SIF/RPC initialised */;
++        }
+         break;
+     case 124:
+         r = -1;
+diff --git a/hle/psp/hle_psp.c b/hle/psp/hle_psp.c
+index 8bd1216..410bf21 100644
+--- a/hle/psp/hle_psp.c
++++ b/hle/psp/hle_psp.c
+@@ -1230,18 +1230,29 @@ static uint32_t load_elf_data(uint8_t *base)
+     SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
+     if (fd < 0) { say("elf_open=FAIL err=%08x path=%s\n", (unsigned)fd, path); fail("cannot open " HLE_PACK_BOOT_ELF); }
+     uint8_t hdr[0x34], ph[32];
+-    uint32_t entry, phoff, p_off, p_vaddr, p_filesz, p_memsz;
++    uint32_t entry, phoff, p_off, p_vaddr, p_filesz, p_memsz, p_type;
++    uint16_t phentsize, phnum;
+     sceIoRead(fd, hdr, sizeof hdr);
+     memcpy(&entry, hdr + 0x18, 4);
+     memcpy(&phoff, hdr + 0x1C, 4);
+-    sceIoLseek(fd, phoff, PSP_SEEK_SET);
+-    sceIoRead(fd, ph, sizeof ph);
+-    memcpy(&p_off, ph + 4, 4);
+-    memcpy(&p_vaddr, ph + 8, 4);
+-    memcpy(&p_filesz, ph + 16, 4);
+-    memcpy(&p_memsz, ph + 20, 4);
+-    if (memcmp(hdr, "\x7f" "ELF", 4) || p_vaddr != HLE_CODE_LO || p_vaddr + p_filesz != HLE_DATA_END) {
+-        say("elf_check=FAIL vaddr=%08x filesz=%08x\n", p_vaddr, p_filesz);
++    memcpy(&phentsize, hdr + 0x2A, 2);
++    memcpy(&phnum, hdr + 0x2C, 2);
++    /* the loadable segment is not always program header 0 (PT_PS2/PT_NOTE may come first): find PT_LOAD */
++    p_off = p_vaddr = p_filesz = p_memsz = 0;
++    p_type = 0;
++    for (uint16_t i = 0; i < phnum && phentsize >= 32; i++) {
++        sceIoLseek(fd, phoff + (uint32_t)i * phentsize, PSP_SEEK_SET);
++        if (sceIoRead(fd, ph, sizeof ph) != (int)sizeof ph) break;
++        memcpy(&p_type, ph + 0, 4);
++        if (p_type != 1) continue;                       /* PT_LOAD only */
++        memcpy(&p_off, ph + 4, 4);
++        memcpy(&p_vaddr, ph + 8, 4);
++        memcpy(&p_filesz, ph + 16, 4);
++        memcpy(&p_memsz, ph + 20, 4);
++        break;
++    }
++    if (memcmp(hdr, "\x7f" "ELF", 4) || p_type != 1 || p_vaddr != HLE_CODE_LO || p_vaddr + p_filesz != HLE_DATA_END) {
++        say("elf_check=FAIL vaddr=%08x filesz=%08x type=%08x\n", p_vaddr, p_filesz, p_type);
+         fail("unexpected ELF layout (not the program of game pack " HLE_PACK_NAME ")");
+     }
+     uint32_t len = HLE_DATA_END - HLE_CODE_HI;
+diff --git a/hle/psp/hle_splash.c b/hle/psp/hle_splash.c
+index aa9d7e6..b7619fd 100644
+--- a/hle/psp/hle_splash.c
++++ b/hle/psp/hle_splash.c
+@@ -30,6 +30,7 @@
+ #include <pspctrl.h>
+ #include <pspge.h>
+ #include <pspiofilemgr.h>
++#include <pspthreadman.h>
+ #include <stdint.h>
+ #include <string.h>
+ #include "hle.h"
+@@ -487,6 +488,51 @@ static int spl_level(unsigned ms)
+     return 110 + (int)(tri * 146u / half);
+ }
+ 
++/* the visual test left on screen after the splash: colour bars, a grey ramp, a checkerboard and a moving
++   highlight band (so the picture keeps changing while the guest's main loop runs) */
++static void spl_test_pattern(volatile uint32_t *vr, int phase)
++{
++    static const unsigned char bars[8][3] = {
++        {255, 255, 255}, {255, 255, 0}, {0, 255, 255}, {0, 255, 0},
++        {255, 0, 255}, {255, 0, 0}, {0, 0, 255}, {24, 24, 24}
++    };
++    int band = (phase * 14) % (SPL_W + 96) - 48;
++    for (int y = 0; y < SPL_H; y++) {
++        volatile uint32_t *dst = vr + y * SPL_STRIDE;
++        for (int x = 0; x < SPL_W; x++) {
++            unsigned r, g, b;
++            if (y < 192) {
++                int i = x * 8 / SPL_W;
++                r = bars[i][0]; g = bars[i][1]; b = bars[i][2];
++            } else if (y < 224) {
++                r = g = b = (unsigned)(x * 255 / (SPL_W - 1));
++            } else {
++                r = g = b = (((x >> 4) + (y >> 4)) & 1) ? 235u : 16u;
++            }
++            if (x >= band && x < band + 48) {
++                r = 128u + r / 2u; g = 128u + g / 2u; b = 128u + b / 2u;
++            }
++            if (x < 12 || x >= SPL_W - 12 || y < 12 || y >= SPL_H - 12) { r = g = b = 255u; }
++            dst[x] = spl_pix(r, g, b);
++        }
++    }
++}
++
++static volatile uint32_t *spl_test_vr;
++static void *spl_test_fb;
++
++static int spl_test_thread(SceSize args, void *argp)
++{
++    (void)args; (void)argp;
++    for (int ph = 1;; ph++) {
++        spl_test_pattern(spl_test_vr, ph);
++        sceDisplaySetFrameBuf(spl_test_fb, SPL_STRIDE, PSP_DISPLAY_PIXEL_FORMAT_8888, PSP_DISPLAY_SETBUF_NEXTFRAME);
++        sceDisplayWaitVblankStart();
++        sceKernelDelayThread(140000);
++    }
++    return 0;
++}
++
+ #ifdef HLE_SPLASH_AUTOPRESS
+ /* test builds only: the frame as a 24-bit BMP next to the EBOOT (tests/phase6psp/ad_splash_gen.py compare) */
+ static void spl_dump(const char *dir, volatile const uint32_t *vr)
+@@ -521,6 +567,7 @@ static void spl_dump(const char *dir, volatile const uint32_t *vr)
+ int hle_splash_show(const char *dir)
+ {
+     (void)dir;
++    LOG("TRACE: BUILD_ID=%s %s\n", __DATE__, __TIME__);
+     uintptr_t edram = (uintptr_t)sceGeEdramGetAddr();
+     void *fb = (void *)((edram + SPL_VRAM_OFF) | 0x40000000u);       /* uncached, like the debug console's */
+     volatile uint32_t *vr = (volatile uint32_t *)fb;
+@@ -575,15 +622,25 @@ int hle_splash_show(const char *dir)
+         if (!armed) { armed = b == 0; continue; }                  /* every button released once first */
+         if (b) { pressed = b; break; }
+     }
+-    void *con = (void *)(edram | 0x40000000u);                     /* the debug console again (VRAM 0, 8888) */
+-    sceDisplaySetFrameBuf(con, SPL_STRIDE, PSP_DISPLAY_PIXEL_FORMAT_8888, PSP_DISPLAY_SETBUF_NEXTFRAME);
+-    sceDisplayWaitVblankStart();
+-    if (home)
++    if (home) {
++        void *con = (void *)(edram | 0x40000000u);
++        sceDisplaySetFrameBuf(con, SPL_STRIDE, PSP_DISPLAY_PIXEL_FORMAT_8888, PSP_DISPLAY_SETBUF_NEXTFRAME);
++        sceDisplayWaitVblankStart();
+         LOG("splash: HOME -> Exit chosen while the splash was shown (%u ms, %d frames)\n", ms, frames);
+-    else
+-        LOG("splash: dismissed by %s (buttons %04x) after %u ms, %d frames%s\n",
++    } else {
++        LOG("splash: dismissed by %s (buttons %04x) after %u ms, %d frames%s; visual test pattern kept on screen\n",
+             autopress ? "the TEST auto-press (HLE_SPLASH_AUTOPRESS)" : "a button press", (unsigned)pressed, ms, frames,
+             held_at_start ? " (a button was held when it appeared: waited for its release)" : "");
++        spl_test_vr = vr;
++        spl_test_fb = fb;
++        SceUID vth = sceKernelCreateThread("hle_visual", spl_test_thread, 0x12, 0x2000, PSP_THREAD_ATTR_USER, NULL);
++        if (vth >= 0) sceKernelStartThread(vth, 0, NULL);
++        else {
++            spl_test_pattern(vr, 0);
++            sceDisplaySetFrameBuf(fb, SPL_STRIDE, PSP_DISPLAY_PIXEL_FORMAT_8888, PSP_DISPLAY_SETBUF_NEXTFRAME);
++            sceDisplayWaitVblankStart();
++        }
++    }
+     return home;
+ }
+ #endif
+diff --git a/hle/core/hle_sce.c b/hle/core/hle_sce.c
+index bc0ea92..3a5022b 100644
+--- a/hle/core/hle_sce.c
++++ b/hle/core/hle_sce.c
+@@ -342,6 +342,9 @@ HLE_SCE(sceCdReadClock)                                                 /* sceCd
+ }
+ HLE_SCE(sceCdPowerOff) { RET(1); }                                     /* sceCdPowerOff */
+ HLE_SCE(sceCdCallback) { uint32_t old = cd_callback; cd_callback = ARG(0); RET(old); }
++/* sceCdInitEeCB(prio, stack, size): the EE callback thread of libcdvd waits on a semaphore the guest sceCdInit made;
++   with sceCdInit as HLE that semaphore never exists and the thread spins. Callbacks go through cd_callback instead. */
++HLE_SCE(sceCdInitEeCB) { hle_trace_call("sceCdInitEeCB", HLE_ADDR(sceCdInitEeCB), c); RET(1); }
+ HLE_SCE(sceCdPOffCallback) { cd_poff_cb = ARG(0); cd_poff_arg = ARG(1); RET(0); }
+ HLE_SCE(_sceCdSetTimeout) { RET(0); }                                     /* _sceCdSetTimeout */
+ 

@@ -1,0 +1,206 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=44975 max_free_block_kb=44735 window_kb=32768
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d0
+config: vcallms=strict max_seconds=40 mainloop_iterations=0 verbose=0 pace=1 stuck_seconds=120 log_sync=1
+config: prof=0 prof_hw=0 prof_summary=10 prof_capture=0
+config: log_sync=1 log_commit_ms=500 disc_async=0 hitch_window=30
+config: results=-1 (off) results_keep=20
+run: sequence 33 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-26 21:48:07, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (module 0000013f start 0000013f status 1 register 8002013a via none: both imports unlinked; stubs 03e00008 03e00008)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.40 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=44975 max_free_block_kb=44735 (real 0.43 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 44975 KB, largest block 44735 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+step 1: allocate the guest RAM window (32768 KiB + 2 x 64 KiB guard, partition 2)
+window_alloc=ok host_base=0x91ff400 free_kb_after_window=12079 max_free_block_kb=11839
+step 2: load the game's data from SLPS_251.05
+elf_data_bytes=2198296 of 2198296 read_ms=32.5 clear_ms=27.8 data_fnv=a156ece82c3c5763 data_ok=1 entry=00100008
+hole_kb=1492 (guest 0x100000-0x275000 as host memory)
+mem after data loaded: free_kb=12079 max_free_block_kb=11839 (real 0.75 s)
+step 3: disc map, ISO metadata
+disc: ISO9660 metadata sectors 0-281 from umd0:/iso_meta.bin
+disc: raw image umd0:/disc/KINGDOM.IMG (3111092224 bytes) added at lsn 0
+disc: 17 files mapped from umd0:/discmap.txt, files in umd0:/disc
+mem after disc map read: free_kb=12079 max_free_block_kb=11839 (real 0.83 s)
+step 4: HLE kernel (COP0, MMIO model, syscalls, IOP, render hooks, overlays, scheduler)
+boot init: COP0, MMIO register model
+boot init: syscalls, IOP
+boot init: render hooks, overlays
+boot init: scheduler (guest thread 1 at 00100008)
+host stack of 512 KB at 0xbda0000 (game thread stack pool, 1280 KB left)
+mem after HLE kernel ready: free_kb=12079 max_free_block_kb=11839 (real 0.90 s)
+step 5: watchdog thread
+mem after watchdog started: free_kb=12063 max_free_block_kb=11839 (real 0.92 s)
+boot: hole_used_kb=136 free_kb=12063 - running the game (real 0.93 s)
+ctx: switch #1 to host sp=0be1ffc0 (inside the game thread's stack)
+SetupThread(gp 0048db00, stack 01fe0000, size 20000, args 0048db00, root 001000c0) -> sp 01fffd60
+MILESTONE crt0: SetupThread (vtime 0.003 s, frame 0, host 1.0 s, thread 1)
+SetupHeap(0066f018, 0000a000) -> heap end 00679018
+SetSyscall(131, 0025bea8)
+SetSyscall(90, 00255840)
+Copy(80076000, 00464b28, 740) outside RAM ignored
+SetSyscall(91, 80076000)
+SetSyscall(252, 00000000)
+SetSyscall(254, 00000000)
+SetSyscall(253, 00000000)
+SetSyscall(255, 00000000)
+SetSyscall(300, 00000000)
+SetSyscall(8, 00000000)
+host stack of 128 KB at 0xbe20000 (game thread stack pool, 1152 KB left)
+CreateThread(entry 0025c230, stack 00667db0+400, gp 0048db00, prio 0) = 2
+StartThread(2, arg 006681b8) = 2
+ctx: switch #2 to host sp=0be3ffc0 (inside the game thread's stack)
+ctx: switch #3 to host sp=0be1fd30 (inside the game thread's stack)
+SetSyscall(90, 0025cfb0)
+Copy(80075000, 00465b60, 328) outside RAM ignored
+SetSyscall(91, 80075000)
+SetSyscall(84, 0025d500)
+SetSyscall(85, 00000000)
+SetSyscall(86, 00000000)
+SetSyscall(87, 00000000)
+SetSyscall(88, 00000000)
+SetSyscall(89, 00000000)
+GS CSR reset
+SetGsCrt(interlace 1, mode 2, field 0)
+AddIntcHandler(cause 2, 00110038, next -1, arg 00000045) = 1
+host stack of 128 KB at 0xbe40000 (game thread stack pool, 1024 KB left)
+CreateThread(entry 0010be60, stack 002b3b10+4000, gp 0048db00, prio 40) = 3
+StartThread(3, arg 00000000) = 3
+sceSifRebootIop(cdrom0:\IOPRP243.IMG)
+MILESTONE IOP reboot (HLE) (vtime 0.004 s, frame 0, host 1.3 s, thread 1)
+IOP module load: cdrom0:\SIO2MAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\SIO2D.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DBCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+sceSifBindRpc(cd 00669b08, rpc 80000900) -> server 000f8000
+sceSifBindRpc(cd 00669b30, rpc 8000091b) -> server 000f8040
+DBC_HLE: fno 80000963 send 00669b80/1024 [00000000 00000000 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000904 send 00669b80/1024 [00000200 00669f80 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000901 send 00669b80/1024 [00000003 00000001 00000000 00000000] recv 00669b80/1024
+IOP module load: cdrom0:\MCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\MCSERV.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSSL.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DEV9.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\ATAD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\HDD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\PFS.IRX (HLE: services provided by hle_iop.c)
+host stack of 128 KB at 0xbe60000 (game thread stack pool, 896 KB left)
+CreateThread(entry 0024a188, stack 00663a90+1000, gp 0048db00, prio 1) = 4
+StartThread(4, arg 00000006) = 4
+disc: SYSTEM.CNF served from the raw image (lsn 282)
+CD_HLE: sceCdRead lsn 282 n 1 -> 004ec140 (SYSTEM.CNF)
+sceSifBindRpc(cd 00467d88, rpc 80000593) -> server 000f8080
+CD_HLE: scmd fno 4 send 0 [00000000] recv 4 -> 0
+disc: KINGDOM.IDX served from the raw image (lsn 2428)
+CD_HLE: sceCdRead lsn 2428 n 28 -> 004de140 (KINGDOM.IDX)
+CD_HLE: sceCdRead lsn 66058 n 12 -> 0053b350 (KINGDOM.IMG)
+FIO_HLE: sceDevctl("hdd0:", 4807) -> -1 (no HDD)
+sceSifBindRpc(cd 003de5c0, rpc 00000011) -> server 000f80c0
+SND_HLE: fno 0 send 0062d980/8192 [00637980 00000000 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 39 send 0062d980/8192 [0000000a 00000000 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 15 send 0062d980/8192 [00000000 00000000 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 30 send 0062f980/8192 [00000026 00000000 fffffffd 00000000] recv 0062f980/8192
+memcard: slot 1 = umd0:/memcard/slot1/ (formatted, 0 directories, 0 files, 8000 KB free of 8,000)
+CD_HLE: sceCdRead lsn 66070 n 26 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 24800 n 1 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 157681 n 129 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 35080 n 105 -> 009a0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 24798 n 2 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 180727 n 23 -> 01ce0000 (KINGDOM.IMG)
+AddDmacHandler(ch 1, 00121fb8, next 0, arg 00000001) = 2
+AddDmacHandler(ch 2, 00121fb8, next 0, arg 00000001) = 3
+clock watch 1 s t=1.92 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+clock watch 2 s t=2.95 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 4.0 s, vtime 3.962 s, frame 198, backedges 593620, syscalls 2140, hooks 21, guest thread 3, hot loops: 0010bea0 67% 001207d8 9% 00255920 5% 00100018 3%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+clock watch 3 s t=3.98 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+frame 250 (vtime 5.00 s, host 5.0 s, switches 503, syscalls 2548, main-loop iterations 0)
+clock watch 5 s t=5.01 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 7.0 s, vtime 7.042 s, frame 352, backedges 635970, syscalls 3372, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0% 0011dd40 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 500 (vtime 10.00 s, host 10.0 s, switches 1003, syscalls 4548, main-loop iterations 0)
+progress: real 10.1 s, vtime 10.060 s, frame 503, backedges 676746, syscalls 4580, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+clock watch 10 s t=10.07 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 13.1 s, vtime 13.102 s, frame 655, backedges 719295, syscalls 5796, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0% 0011e1f8 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 750 (vtime 15.00 s, host 15.0 s, switches 1503, syscalls 6548, main-loop iterations 0)
+progress: real 16.1 s, vtime 16.102 s, frame 805, backedges 760545, syscalls 6996, hooks 21, guest thread 3, hot loops: 0010bea0 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 19.1 s, vtime 19.122 s, frame 956, backedges 802070, syscalls 8204, hooks 21, guest thread 3, hot loops: 0010bea0 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1000 (vtime 20.00 s, host 20.0 s, switches 2003, syscalls 8548, main-loop iterations 0)
+clock watch 20 s t=20.15 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 22.2 s, vtime 22.162 s, frame 1108, backedges 843870, syscalls 9420, hooks 21, guest thread 3, hot loops: 0010bea0 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1250 (vtime 25.00 s, host 25.0 s, switches 2503, syscalls 10548, main-loop iterations 0)
+progress: real 25.2 s, vtime 25.182 s, frame 1259, backedges 885395, syscalls 10628, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0% 0011dd98 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 28.2 s, vtime 28.202 s, frame 1410, backedges 926920, syscalls 11836, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1500 (vtime 30.00 s, host 30.0 s, switches 3003, syscalls 12548, main-loop iterations 0)
+progress: real 31.2 s, vtime 31.222 s, frame 1561, backedges 968445, syscalls 13044, hooks 21, guest thread 3, hot loops: 0010bea0 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 34.2 s, vtime 34.242 s, frame 1712, backedges 1009970, syscalls 14252, hooks 21, guest thread 3, hot loops: 0010bea0 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1750 (vtime 35.00 s, host 35.0 s, switches 3503, syscalls 14548, main-loop iterations 0)
+progress: real 37.3 s, vtime 37.262 s, frame 1863, backedges 1051495, syscalls 15460, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0% 0011e1f8 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 2000 (vtime 40.00 s, host 40.0 s, switches 4003, syscalls 16548, main-loop iterations 0)
+progress: real 40.3 s, vtime 40.282 s, frame 2014, backedges 1093020, syscalls 16668, hooks 21, guest thread 3, hot loops: 0010bea0 99% 00255380 0% 0011e1f8 0%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+host time limit reached (40 s)
+==== end of run: exit code 0 ====
+milestones reached (2):
+  crt0: SetupThread                                            vtime    0.003 s  frame      0  host     1.0 s  thread 1
+  IOP reboot (HLE)                                             vtime    0.004 s  frame      0  host     1.3 s  thread 1
+last 21 hooked/traced calls (oldest first):
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 004869e0, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceCdInit                    @002669f8 (00000000, 004869e0, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 004869e0, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceCdInit                    @002669f8 (00000000, 004869e0, ffffffff, 0048db00) vtime 0.0036
+  [thr 1] sceCdInitEeCB                @00265ec8 (00000000, 004eccf0, 00001000, 0048db00) vtime 0.0036
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 00000000, 00000000, 01fffd00) vtime 0.0036
+  [thr 1] sceSifBindRpc                @00256e68 (00669b08, 80000900, 00000000, 01fffd00) vtime 0.0036
+  [thr 1] sceSifBindRpc                @00256e68 (00669b30, 8000091b, 00000000, 01fffd00) vtime 0.0036
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 0066d358, 004ec140, 002c2188) vtime 0.0037
+  [thr 1] sceSifBindRpc                @00256e68 (00467d88, 80000593, 00000000, 002c2188) vtime 0.0037
+  [thr 1] sceSifInitRpc                @002567f8 (00000000, 0066d358, 004de140, 002c2188) vtime 0.0037
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 0053b350, 002c2188) vtime 0.0039
+  [thr 1] sceSifBindRpc                @00256e68 (003de5c0, 00000011, 00000000, 00000000) vtime 0.0203
+  [thr 1] sceMcInit                    @0026d468 (00640000, 00640000, 00420000, 00374b56) vtime 0.0216
+  [thr 1] sceMcGetInfo                 @0026dfe0 (00000000, 00000000, 0041f910, 0041f914) vtime 0.0216
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 01ce0000, 002c2188) vtime 0.0216
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 01ce0000, 002c2188) vtime 0.0402
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 01ce0000, 002c2188) vtime 0.0600
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 009a0000, 002c2188) vtime 0.0802
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 01ce0000, 002c2188) vtime 0.1002
+  [thr 3] sceSifInitRpc                @002567f8 (00000000, 0066d358, 01ce0000, 002c2188) vtime 0.1200
+threads (current 1, in_intr 0):
+  thread  1 run     -    (4) prio  30 entry 00100008 stack 01fe0000+20000 runs 2023 pc-ra 001102f4 sp 01fffc90
+  thread  2 wait    sema (3) prio   0 entry 0025c230 stack 00667db0+400 runs 1 pc-ra 0025c278 sp 00668110
+  thread  3 ready   -    (5) prio  40 entry 0010be60 stack 002b3b10+4000 runs 2021 pc-ra 0010beac sp 002b7ab0
+  thread  4 wait    sema (6) prio   1 entry 0024a188 stack 00663a90+1000 runs 1 pc-ra 0024a1c8 sp 00664a30
+  sema 3 count 0 max 255 waiters: 2
+  sema 6 count 0 max 1 waiters: 4
+  INTC stat 00000008 mask 00000004  D_STAT 00000004  handlers intc 1 dmac 2
+    intc cause 2 -> 00110038 (arg 00000045)
+    dmac ch 1 -> 00121fb8 (arg 00000001)
+    dmac ch 2 -> 00121fb8 (arg 00000001)
+  vtime 11920347772 cycles (40.420 s), frames 2021, idle jumps 4039
+host stacks (guest threads): t1 4/512 KB t2 4/128 KB t3 4/128 KB t4 1/128 KB
+slow memory path by class: RAM-above-end 0, uncached mirror 0, KSEG 0, scratchpad 0, VU mem 0, register/other 6642 (128-bit 4)
+slow memory path: 686 accesses served before the profiler scope (RAM above the end / mirrors / scratchpad, build 25)
+DMA kicks: GIF 235 (4246 qw)
+disc: 667702 bytes read, 9 sector-read requests, 3 files touched (3111149622 bytes of files)
+DBC_HLE: 3 calls, 3 distinct commands
+CD_HLE: 9 sceCdRead calls, 327 sectors, 0 failed
+SND_HLE: 6 calls
+main-loop iterations (0xFFFFFFFF calls): 0
+wait-loop fast-forward (idle_skip=1): 0 jumps, 0.000 s of virtual time skipped
+native libc copies: memcpy 0, memset 0
+indirect-call cache misses: 24
+stats: syscalls 16723, hooked/traced calls 21, MMIO accesses 3323, interrupt handler calls 2021, thread switches 4046, loop back-edges ~1093922, host 41.1 s
+memory: free_kb_start=44975 free_kb_after_window=12079 free_kb_end=12063 max_free_block_kb_end=11839 hole_kb=1492 hole_used_kb=136
+io: opens 5, reads 10, 668205 bytes, 0.1 s in sceIo; real time 41.1 s, virtual 40.420 s, frames 2021
+fcr31_end=01000001 main_loop_iterations=0
+log: log_sync=1, 189 commits on the game thread (1941 ms in all), 0 by the watchdog
+files: log open failures 0 (recovered 0, last error 00000000), disc open retries 0 (last error 00000000), disc files open at the end 3
+result=boot_incomplete end=limit code=0 reason=host time limit reached

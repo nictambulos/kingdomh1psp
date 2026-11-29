@@ -1,0 +1,175 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=45075 max_free_block_kb=44835 window_kb=32768
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d8
+config: vcallms=strict max_seconds=600 mainloop_iterations=0 verbose=0 pace=1 stuck_seconds=120 log_sync=1
+config: prof=0 prof_hw=0 prof_summary=10 prof_capture=0
+config: log_sync=1 log_commit_ms=500 disc_async=0 hitch_window=30
+config: results=-1 (off) results_keep=20
+run: sequence 27 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-26 20:52:10, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (module 0000013f start 0000013f status 1 register 8002013a via none: both imports unlinked; stubs 03e00008 03e00008)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.40 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=45075 max_free_block_kb=44835 (real 0.43 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 45075 KB, largest block 44835 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+TRACE: BUILD_ID=Nov 26 2026 20:47:36
+splash: community QR splash (build switch SPLASH=1): QR 29x29 = https://discord.gg/wV8x46ZTDu; "Join the Sandstone_PSP community", "Scan the QR code to join", "Recompiler author: SandstoneDev", "Press any button to continue"; any button after 1500 ms (HOME still exits)
+splash: shown (VRAM 088000, 480x272 8888, drawn in 9619 us) - waiting for a button
+splash: dismissed by a button press (buttons 2000) after 6705 ms, 401 frames; visual test pattern kept on screen
+mem after splash: free_kb=45067 max_free_block_kb=44835 (real 7.22 s)
+step 1: allocate the guest RAM window (32768 KiB + 2 x 64 KiB guard, partition 2)
+window_alloc=ok host_base=0x91e6200 free_kb_after_window=12171 max_free_block_kb=11939
+step 2: load the game's data from SLPS_251.05
+elf_data_bytes=2198296 of 2198296 read_ms=32.5 clear_ms=28.0 data_fnv=a156ece82c3c5763 data_ok=1 entry=00100008
+hole_kb=1492 (guest 0x100000-0x275000 as host memory)
+mem after data loaded: free_kb=12171 max_free_block_kb=11939 (real 7.52 s)
+step 3: disc map, ISO metadata
+disc: ISO9660 metadata sectors 0-281 from umd0:/iso_meta.bin
+disc: raw image umd0:/disc/KINGDOM.IMG (3111092224 bytes) added at lsn 0
+disc: 17 files mapped from umd0:/discmap.txt, files in umd0:/disc
+mem after disc map read: free_kb=12171 max_free_block_kb=11939 (real 7.60 s)
+step 4: HLE kernel (COP0, MMIO model, syscalls, IOP, render hooks, overlays, scheduler)
+boot init: COP0, MMIO register model
+boot init: syscalls, IOP
+boot init: render hooks, overlays
+boot init: scheduler (guest thread 1 at 00100008)
+host stack of 512 KB at 0xbda0000 (game thread stack pool, 1280 KB left)
+mem after HLE kernel ready: free_kb=12171 max_free_block_kb=11939 (real 7.68 s)
+step 5: watchdog thread
+mem after watchdog started: free_kb=12155 max_free_block_kb=11939 (real 7.70 s)
+boot: hole_used_kb=136 free_kb=12155 - running the game (real 7.72 s)
+ctx: switch #1 to host sp=0be1ffc0 (inside the game thread's stack)
+SetupThread(gp 0048db00, stack 01fe0000, size 20000, args 0048db00, root 001000c0) -> sp 01fffd60
+MILESTONE crt0: SetupThread (vtime 0.003 s, frame 0, host 7.8 s, thread 1)
+SetupHeap(0066f018, 0000a000) -> heap end 00679018
+SetSyscall(131, 0025bea8)
+SetSyscall(90, 00255840)
+Copy(80076000, 00464b28, 740) outside RAM ignored
+SetSyscall(91, 80076000)
+SetSyscall(252, 00000000)
+SetSyscall(254, 00000000)
+SetSyscall(253, 00000000)
+SetSyscall(255, 00000000)
+SetSyscall(300, 00000000)
+SetSyscall(8, 00000000)
+host stack of 128 KB at 0xbe20000 (game thread stack pool, 1152 KB left)
+CreateThread(entry 0025c230, stack 00667db0+400, gp 0048db00, prio 0) = 2
+StartThread(2, arg 006681b8) = 2
+ctx: switch #2 to host sp=0be3ffc0 (inside the game thread's stack)
+ctx: switch #3 to host sp=0be1fd30 (inside the game thread's stack)
+SetSyscall(90, 0025cfb0)
+Copy(80075000, 00465b60, 328) outside RAM ignored
+SetSyscall(91, 80075000)
+SetSyscall(84, 0025d500)
+SetSyscall(85, 00000000)
+SetSyscall(86, 00000000)
+SetSyscall(87, 00000000)
+SetSyscall(88, 00000000)
+SetSyscall(89, 00000000)
+SetGsCrt(interlace 1, mode 2, field 0)
+AddIntcHandler(cause 2, 00110038, next -1, arg 00000045) = 1
+host stack of 128 KB at 0xbe40000 (game thread stack pool, 1024 KB left)
+CreateThread(entry 0010be60, stack 002b3b10+4000, gp 0048db00, prio 40) = 3
+StartThread(3, arg 00000000) = 3
+sceSifRebootIop(cdrom0:\IOPRP243.IMG)
+MILESTONE IOP reboot (HLE) (vtime 0.004 s, frame 0, host 8.1 s, thread 1)
+IOP module load: cdrom0:\SIO2MAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\SIO2D.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DBCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+sceSifBindRpc(cd 00669b08, rpc 80000900) -> server 000f8000
+sceSifBindRpc(cd 00669b30, rpc 8000091b) -> server 000f8040
+DBC_HLE: fno 80000963 send 00669b80/1024 [00000000 00000000 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000904 send 00669b80/1024 [00000200 00669f80 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000901 send 00669b80/1024 [00000003 00000001 00000000 00000000] recv 00669b80/1024
+IOP module load: cdrom0:\MCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\MCSERV.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSSL.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DEV9.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\ATAD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\HDD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\PFS.IRX (HLE: services provided by hle_iop.c)
+host stack of 128 KB at 0xbe60000 (game thread stack pool, 896 KB left)
+CreateThread(entry 0024a188, stack 00663a90+1000, gp 0048db00, prio 1) = 4
+StartThread(4, arg 00000006) = 4
+disc: SYSTEM.CNF served from the raw image (lsn 282)
+CD_HLE: sceCdRead lsn 282 n 1 -> 004ec140 (SYSTEM.CNF)
+sceSifBindRpc(cd 00467d88, rpc 80000593) -> server 000f8080
+CD_HLE: scmd fno 4 send 0 [00000000] recv 4 -> 0
+disc: KINGDOM.IDX served from the raw image (lsn 2428)
+CD_HLE: sceCdRead lsn 2428 n 28 -> 004de140 (KINGDOM.IDX)
+CD_HLE: sceCdRead lsn 66058 n 12 -> 0053b350 (KINGDOM.IMG)
+sceSifBindRpc(cd 00667a40, rpc 80000001) -> server 000f80c0
+FIO_HLE: fno 255 send 00666740/4 [] recv 4 -> 0
+FIO_HLE: fno 23 send 00666780/2076 [] recv 4 -> -1
+frame 250 (vtime 5.00 s, host 8.5 s, switches 6, syscalls 364, main-loop iterations 0)
+clock watch 5 s t=8.70 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+frame 500 (vtime 10.00 s, host 10.0 s, switches 6, syscalls 614, main-loop iterations 0)
+progress: real 10.7 s, vtime 10.722 s, frame 536, backedges 203839, syscalls 651, hooks 14, guest thread 1, hot loops: 0025ce5c 73% 001207d8 9% 00255920 5% 00100018 3%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+clock watch 10 s t=10.74 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 13.8 s, vtime 13.762 s, frame 688, backedges 203839, syscalls 803, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 750 (vtime 15.00 s, host 15.0 s, switches 6, syscalls 864, main-loop iterations 0)
+progress: real 16.8 s, vtime 16.782 s, frame 839, backedges 203839, syscalls 954, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 19.8 s, vtime 19.802 s, frame 990, backedges 203839, syscalls 1105, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1000 (vtime 20.00 s, host 20.0 s, switches 6, syscalls 1114, main-loop iterations 0)
+clock watch 20 s t=20.82 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+progress: real 22.9 s, vtime 22.842 s, frame 1142, backedges 203839, syscalls 1257, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1250 (vtime 25.00 s, host 25.0 s, switches 6, syscalls 1364, main-loop iterations 0)
+progress: real 25.9 s, vtime 25.862 s, frame 1293, backedges 203839, syscalls 1408, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 28.9 s, vtime 28.882 s, frame 1444, backedges 203839, syscalls 1559, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1500 (vtime 30.00 s, host 30.0 s, switches 6, syscalls 1614, main-loop iterations 0)
+progress: real 31.9 s, vtime 31.882 s, frame 1594, backedges 203839, syscalls 1709, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 34.9 s, vtime 34.922 s, frame 1746, backedges 203839, syscalls 1861, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 1750 (vtime 35.00 s, host 35.0 s, switches 6, syscalls 1864, main-loop iterations 0)
+progress: real 37.9 s, vtime 37.940 s, frame 1897, backedges 203839, syscalls 2012, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 2000 (vtime 40.00 s, host 40.0 s, switches 6, syscalls 2114, main-loop iterations 0)
+progress: real 41.0 s, vtime 40.942 s, frame 2047, backedges 203839, syscalls 2162, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 44.0 s, vtime 43.962 s, frame 2198, backedges 203839, syscalls 2313, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 2250 (vtime 45.00 s, host 45.0 s, switches 6, syscalls 2364, main-loop iterations 0)
+progress: real 47.0 s, vtime 46.982 s, frame 2349, backedges 203839, syscalls 2464, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 2500 (vtime 50.00 s, host 50.0 s, switches 6, syscalls 2614, main-loop iterations 0)
+progress: real 50.0 s, vtime 50.000 s, frame 2500, backedges 203839, syscalls 2614, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; game thread in sceIo: log write for 0.0 s; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 53.0 s, vtime 53.022 s, frame 2651, backedges 203839, syscalls 2766, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 2750 (vtime 55.00 s, host 55.0 s, switches 6, syscalls 2864, main-loop iterations 0)
+progress: real 56.0 s, vtime 56.042 s, frame 2802, backedges 203839, syscalls 2917, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 59.1 s, vtime 59.062 s, frame 2953, backedges 203839, syscalls 3068, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 3000 (vtime 60.00 s, host 60.0 s, switches 6, syscalls 3114, main-loop iterations 0)
+clock watch 60 s t=60.07 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator)
+progress: real 62.1 s, vtime 62.082 s, frame 3104, backedges 203839, syscalls 3219, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 3250 (vtime 65.00 s, host 65.0 s, switches 6, syscalls 3364, main-loop iterations 0)
+progress: real 65.1 s, vtime 65.102 s, frame 3255, backedges 203839, syscalls 3370, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 68.1 s, vtime 68.122 s, frame 3406, backedges 203839, syscalls 3521, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 3500 (vtime 70.00 s, host 70.0 s, switches 6, syscalls 3614, main-loop iterations 0)
+progress: real 71.1 s, vtime 71.142 s, frame 3557, backedges 203839, syscalls 3672, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 74.2 s, vtime 74.162 s, frame 3708, backedges 203839, syscalls 3823, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 3750 (vtime 75.00 s, host 75.0 s, switches 6, syscalls 3864, main-loop iterations 0)
+progress: real 77.2 s, vtime 77.182 s, frame 3859, backedges 203839, syscalls 3974, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 4000 (vtime 80.00 s, host 80.0 s, switches 6, syscalls 4114, main-loop iterations 0)
+progress: real 80.2 s, vtime 80.200 s, frame 4010, backedges 203839, syscalls 4125, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 83.2 s, vtime 83.202 s, frame 4160, backedges 203839, syscalls 4275, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 4250 (vtime 85.00 s, host 85.0 s, switches 6, syscalls 4364, main-loop iterations 0)
+progress: real 86.2 s, vtime 86.222 s, frame 4311, backedges 203839, syscalls 4426, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 89.3 s, vtime 89.242 s, frame 4462, backedges 203839, syscalls 4577, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 4500 (vtime 90.00 s, host 90.0 s, switches 6, syscalls 4614, main-loop iterations 0)
+progress: real 92.3 s, vtime 92.262 s, frame 4613, backedges 203839, syscalls 4728, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 4750 (vtime 95.00 s, host 95.0 s, switches 6, syscalls 4864, main-loop iterations 0)
+progress: real 95.3 s, vtime 95.282 s, frame 4764, backedges 203839, syscalls 4879, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 98.3 s, vtime 98.282 s, frame 4914, backedges 203839, syscalls 5029, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 5000 (vtime 100.00 s, host 100.0 s, switches 6, syscalls 5114, main-loop iterations 0)
+progress: real 101.3 s, vtime 101.322 s, frame 5066, backedges 203839, syscalls 5181, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 104.3 s, vtime 104.340 s, frame 5217, backedges 203839, syscalls 5332, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 5250 (vtime 105.00 s, host 105.0 s, switches 6, syscalls 5364, main-loop iterations 0)
+progress: real 107.4 s, vtime 107.342 s, frame 5367, backedges 203839, syscalls 5482, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 5500 (vtime 110.00 s, host 110.0 s, switches 6, syscalls 5614, main-loop iterations 0)
+progress: real 110.4 s, vtime 110.362 s, frame 5518, backedges 203839, syscalls 5633, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+progress: real 113.4 s, vtime 113.382 s, frame 5669, backedges 203839, syscalls 5784, hooks 14, guest thread 1, hot loops: 0025ce5c 100%; not in sceIo; disc files open 3; log open fails 0 (recovered 0, last 00000000)
+frame 5750 (vtime 115.00 s, host 115.0 s, switches 6, syscalls 5864, main-loop iterations 0)

@@ -1,0 +1,20 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=45080 max_free_block_kb=44840 window_kb=28672
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d8
+config=none (defaults)
+run: sequence 14 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-26 15:28:05, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (load umd0:/ps2rc_exc.prx failed 80010002)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.37 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=45080 max_free_block_kb=44840 (real 0.40 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 45080 KB, largest block 44840 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+splash: community QR splash (build switch SPLASH=1): QR 29x29 = https://discord.gg/wV8x46ZTDu; "Join the Sandstone_PSP community", "Scan the QR code to join", "Recompiler author: SandstoneDev", "Press any button to continue"; any button after 1500 ms (HOME still exits)
+splash: shown (VRAM 088000, 480x272 8888, drawn in 10271 us) - waiting for a button

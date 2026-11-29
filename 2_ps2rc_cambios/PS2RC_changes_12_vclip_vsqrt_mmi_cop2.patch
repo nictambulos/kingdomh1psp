@@ -1,0 +1,115 @@
+--- a/ps2rc/r5900/decode.py
++++ b/ps2rc/r5900/decode.py
+@@ -511,14 +511,17 @@
+         return _bad(w, pc)
+     if form in ("q", "i", "accq", "acci") and ft:
+         return _bad(w, pc)
+-    if (name in ("vopmsub", "vopmula") or form == "clip") and dest_bits != 0xE:
++    if name in ("vopmsub", "vopmula") and dest_bits != 0xE:
++        return _bad(w, pc)
++    # VCLIPw always tests x, y, z of fs against ft.w (VU manual): the dest field is not used. Kingdom Hearts' field
++    # renderer encodes it as .xy (0x4b9c29ff, 0x4b8d29ff: 31 sites) - rejecting it cut 31 functions short.
++    if False:
+         return _bad(w, pc)
+     if form == "callr" and (dest_bits or ft or fs != 27 or fd):
+         return _bad(w, pc)
+     if form == "none" and (dest_bits or ft or fs):
+         return _bad(w, pc)
+-    if form == "sqrt" and (fs or (w >> 21) & 3):
+-        return _bad(w, pc)
++    # VSQRT reads ft.ftf only: fs / fsf are not used (KH has fsf != 0: 0x4a2503bd, ... - 40 sites)
+     if form == "rinit" and (ft or (w >> 23) & 3):
+         return _bad(w, pc)
+     if form == "rnext" and fs:
+@@ -543,7 +546,7 @@
+     if form == "2":
+         return _ok(w, pc, m, ("vf", ft, d), ("vf", fs, d))
+     if form == "clip":
+-        return _ok(w, pc, m, ("vf", fs, d), ("vf", ft, "w"))
++        return _ok(w, pc, name + ".xyz", ("vf", fs, "xyz"), ("vf", ft, "w"))
+     if form == "none":
+         return _ok(w, pc, name)
+     if form == "i3":
+--- a/ps2rc/backend_c.py
++++ b/ps2rc/backend_c.py
+@@ -232,7 +232,7 @@
+          "daddu": "({a} + {b})", "dadd": "({a} + {b})", "dsubu": "({a} - {b})", "dsub": "({a} - {b})"}
+ _MMI3 = {"paddw", "psubw", "psubb", "paddub", "padduw", "psubsw", "pand", "por", "pxor", "pnor", "pcpyld", "pcpyud",
+          "pextlw", "pextuw", "pextlh", "pextlb", "ppacw", "pinteh", "pcgtw", "pceqw", "pmaxw", "pminw",
+-         "paddh", "pcgth", "pmaxh", "pminh", "ppacb", "pextub"}
++         "paddh", "pcgth", "pmaxh", "pminh", "ppacb", "pextub", "ppach"}
+ _MMI_SHIFT = {"psllw", "psrlw", "psllh", "psrlh", "psrah"}
+ _MMI1 = {"ppac5", "pexew", "prot3w", "pcpyh"}
+ _LOADS = {"lb": "SX8", "lbu": "ZX8", "lh": "SX16", "lhu": "ZX16", "lw": "SXW", "lwu": "ZXW", "ld": "D"}
+@@ -307,6 +307,10 @@
+         if len(o) == 3:
+             s += " " + W(o[0][1], "c->lo.d[%d]" % p)
+         return s
++    if m in ("pdivw", "pdivuw") and not hl:             # words 0 and 2 -> LO/HI and LO1/HI1
++        fn = "rt_div" if m == "pdivw" else "rt_divu"
++        return "%s(c, 0, c->r[%d].d[0], c->r[%d].d[0]); %s(c, 1, c->r[%d].d[1], c->r[%d].d[1]);" % (
++            fn, o[0][1], o[1][1], fn, o[0][1], o[1][1])
+     if m in ("div", "divu", "div1", "divu1"):
+         p = 1 if m.endswith("1") else 0
+         fn = "rt_div" if m.startswith("div") and "u" not in m else "rt_divu"
+@@ -347,6 +351,14 @@
+         return "rt_sw(c, %s, %s);" % (_mem_addr(o[1]), F(o[0][1]))
+     if m in ("sync", "sync.p", "pref", "cache"):
+         return ";"
++    if m in ("mtps", "mtpc"):                            # performance counters: not modelled
++        return ";"
++    if m in ("pmflo", "pmfhi") and not hl:              # rd = LO / HI, all 128 bits (LO1/HI1 the upper half)
++        r = "lo" if m == "pmflo" else "hi"
++        return ("{ R5900Reg128 t_; t_.d[0] = c->%s.d[0]; t_.d[1] = c->%s.d[1]; %s }"
++                % (r, r, W128(o[0][1], "t_"))) if o[0][1] else ";"
++    if m == "mfps":
++        return W(o[0][1], "0") if o[0][1] else ";"
+     if m in ("mfc0", "mtc0", "di", "ei"):                # kernel-mode state: HLE later, fatal for now
+         return "{ /*FLUSH@i%08x|fatal*/ rt_fatal(c, \"%s\", 0x%08xu, 0x%08xu);%s }" % (i.pc, m, i.pc, i.word,
+                                                                                      _cop0_reload(i))
+@@ -1074,6 +1086,8 @@
+     "bc1tl": "(c->fcr31 & FCR31_C) != 0", "bc1fl": "(c->fcr31 & FCR31_C) == 0",
+     # COP0 condition (Sony DMA-completion polling): runtime hook, see rt_cpcond0 in r5900_rt.h
+     "bc0t": "rt_cpcond0(c)", "bc0f": "!rt_cpcond0(c)", "bc0tl": "rt_cpcond0(c)", "bc0fl": "!rt_cpcond0(c)",
++    # COP2 condition = VU0 busy (a micro program running): the HLE runs VCALLMS to completion, never busy
++    "bc2t": "0", "bc2f": "1", "bc2tl": "0", "bc2fl": "1",
+ }
+ _TRAP_COND = {"teq": "{a} == {b}", "tne": "{a} != {b}", "tge": "(int64_t){a} >= (int64_t){b}",
+               "tgeu": "{a} >= {b}", "tlt": "(int64_t){a} < (int64_t){b}", "tltu": "{a} < {b}"}
+--- a/ps2rc/vu/macro.py
++++ b/ps2rc/vu/macro.py
+@@ -165,6 +165,13 @@
+         return "vu0_opm(c, VU0_ACC, %d, %d, 0);" % (o[1][1], o[2][1])
+     if base == "vopmsub":                          # vf d, vf s, vf t
+         return "vu0_opm(c, %d, %d, %d, 1);" % (o[0][1], o[1][1], o[2][1]) if o[0][1] else ";"
++    if base == "vmfir":                            # vf t.dest = sign-extended vi s (16 bits)
++        t, s = o[0][1], o[1][1]
++        if t == 0:
++            return ";"
++        d = _dest(o[0][2])
++        lanes = " ".join("c->vu0.vf[%d].w[%d] = v_;" % (t, k) for k in range(4) if d & (8 >> k))
++        return "{ uint32_t v_ = (uint32_t)(int32_t)(int16_t)c->vu0.vi[%d]; %s }" % (s, lanes)
+     if base == "vclipw":                           # vf s.xyz, vf t.w
+         return "vu0_clipw(c, %d, %d);" % (o[0][1], o[1][1])
+     return None
+@@ -203,7 +210,7 @@
+     f = fmac(base) if m.startswith("v") else None
+     if f is not None:
+         return {ACC if o[0][0] == "acc" else o[0][1]} - {0}
+-    if base in ("vmove", "vmr32", "vabs", "vrget", "vrnext"):
++    if base in ("vmove", "vmr32", "vabs", "vrget", "vrnext", "vmfir"):
+         return {o[0][1]} - {0}
+     if base[:5] in ("vftoi", "vitof") or _minmax(base) is not None or base == "vopmsub":
+         return {o[0][1]} - {0}
+--- a/runtime/r5900_rt.h
++++ b/runtime/r5900_rt.h
+@@ -598,6 +598,9 @@
+     for (int i = 0; i < 8; i++) if (b.sh[i] <= a.sh[i]) a.sh[i] = b.sh[i];
+     return a;
+ }
++static inline R5900Reg128 mmi_ppach(R5900Reg128 s, R5900Reg128 t) {
++    R5900Reg128 r; for (int i = 0; i < 4; i++) { r.h[i] = t.h[2 * i]; r.h[4 + i] = s.h[2 * i]; } return r;
++}
+ static inline R5900Reg128 mmi_ppacb(R5900Reg128 s, R5900Reg128 t) {
+     R5900Reg128 r; for (int i = 0; i < 8; i++) { r.b[i] = t.b[2 * i]; r.b[8 + i] = s.b[2 * i]; } return r;
+ }

@@ -1,0 +1,117 @@
+diff --git a/a/ps2rc/convert/pipeline.py b/b/ps2rc/convert/pipeline.py
+index f67dad1..5c65bfb 100644
+--- a/a/ps2rc/convert/pipeline.py
++++ b/b/ps2rc/convert/pipeline.py
+@@ -591,7 +591,8 @@ class Conversion:
+         boot_name = self.pack.get("id.boot_elf") or os.path.basename(self.ident.boot)
+         overlays = list(self.pack.get("overlays.files", []) or [])
+         listing = fingerprint([(f.lsn, f.size, f.iso) for f in d.files])
+-        fp = fingerprint("extract", self.ident.elf_sha256, boot_name, overlays, self.o.iso_meta, listing,
++        fp = fingerprint("extract", self.ident.elf_sha256, boot_name, overlays, self.pack.get("overlays.lsn", []),
++                         self.o.iso_meta, listing,
+                          d.volume, VERSION)
+         outs = [os.path.join(self.disc_dir, boot_name)] + [os.path.join(self.disc_dir, n) for n in overlays] + \
+             [os.path.join(self.work, "discmap.txt"), os.path.join(self.work, "iso_meta.bin")]
+@@ -600,7 +601,18 @@ class Conversion:
+         t0 = time.time()
+         f = d.find(self.ident.boot)
+         d.copy_to(f, os.path.join(self.disc_dir, boot_name))
+-        for n in overlays:
++        raw_lsn = list(self.pack.get("overlays.lsn", []) or [])
++        raw_size = list(self.pack.get("overlays.size", []) or [])
++        for k, n in enumerate(overlays):
++            if self.pack.get("overlays.scheme", "mwo3") == "raw":
++                # a raw overlay inside a game archive, not in the ISO9660 tree: the pack gives its sectors
++                if k >= len(raw_lsn) or k >= len(raw_size) or not hasattr(d, "iso"):
++                    raise ConvertError("extract", "raw overlay %s: overlays.lsn / overlays.size missing "
++                                                  "(or the disc is not an ISO image)" % n)
++                data = d.iso.read_sectors(int(raw_lsn[k]), (int(raw_size[k]) + 2047) // 2048)[:int(raw_size[k])]
++                with open(os.path.join(self.disc_dir, n), "wb") as fh:
++                    fh.write(data)
++                continue
+             e = d.find(n)
+             if e is None:
+                 raise ConvertError("extract", "overlay %s of the pack is not on the disc" % n)
+diff --git a/a/ps2rc/overlay.py b/b/ps2rc/overlay.py
+index eb67bda..94fc1af 100644
+--- a/a/ps2rc/overlay.py
++++ b/b/ps2rc/overlay.py
+@@ -28,20 +28,33 @@ class Overlay:
+     ctor_end: int
+     name: str
+     raw: bytes      # file bytes (header + text + data); mapped at load_addr
++    header_size: int = HEADER_SIZE   # 0 for a raw overlay (scheme "raw": no header, code from load_addr)
+ 
+     @property
+     def memsz(self):
+-        return HEADER_SIZE + self.text_size + self.data_size + self.bss_size
++        return self.header_size + self.text_size + self.data_size + self.bss_size
+ 
+     @property
+     def text_addr(self):
+-        return self.load_addr + HEADER_SIZE
++        return self.load_addr + self.header_size
+ 
+     def memory(self):
+         """Bytes of the overlay window after loading (bss zero-filled)."""
+         return self.raw + bytes(self.bss_size)
+ 
+ 
++def load_raw_overlay(path, ov_id, load_addr):
++    """A raw code overlay (pack [overlays] scheme "raw", e.g. Kingdom Hearts' *.x): position-dependent code and data
++    with no header, loaded by the game at a fixed address. The whole file is the code range function discovery
++    starts from; the pack gives the id (its 1-based position in overlays.files) and the load address."""
++    raw = open(path, "rb").read()
++    name = path.replace("\\", "/").rsplit("/", 1)[-1]
++    text = len(raw) & ~3                      # whole instruction words only (a file may end in a partial word)
++    pad = (-len(raw)) & 15                    # memory zero-filled to a 16-byte boundary, like a bss
++    return Overlay(path, ov_id, load_addr, text, len(raw) - text, pad, load_addr, load_addr, name, raw,
++                   header_size=0)
++
++
+ def load_overlay(path):
+     raw = open(path, "rb").read()
+     if len(raw) < HEADER_SIZE or raw[:4] != MAGIC:
+diff --git a/a/ps2rc/pipeline/translate.py b/b/ps2rc/pipeline/translate.py
+index 23601a0..fcbf148 100644
+--- a/a/ps2rc/pipeline/translate.py
++++ b/b/ps2rc/pipeline/translate.py
+@@ -43,7 +43,7 @@ if __package__ in (None, ""):
+     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ from ps2rc import config, pack as _pack  # noqa: E402
+ from ps2rc.image import Image, Segment, load_elf  # noqa: E402
+-from ps2rc.overlay import load_overlay  # noqa: E402
++from ps2rc.overlay import load_overlay, load_raw_overlay  # noqa: E402
+ from ps2rc.analysis import width  # noqa: E402
+ from ps2rc.analysis.functions import FunctionSet, discover_functions  # noqa: E402
+ from ps2rc.analysis.width import ARGS, analyse_program, narrowable  # noqa: E402
+@@ -120,12 +120,13 @@ def overlay_ctors(ov):
+             for k in range((ov.ctor_end - ov.ctor_start) // 4)]
+ 
+ 
+-def overlay_unit(img, path):
++def overlay_unit(img, path, raw=None):
+     """(ov, oimg, FunctionSet, constructors outside .text) of one overlay: functions discovered in .text plus the
+     static constructors listed in the constructor table that lie outside it (code between the first such constructor
+-    and the table) and whatever they call or tail-call inside that range."""
++    and the table) and whatever they call or tail-call inside that range. raw = (id, load address) for a headerless
++    overlay of the pack's scheme "raw"."""
+     name = os.path.basename(path)
+-    ov = load_overlay(path)
++    ov = load_raw_overlay(path, raw[0], raw[1]) if raw else load_overlay(path)
+     mem = ov.memory()
+     seg = Segment(vaddr=ov.load_addr, filesz=len(ov.raw), memsz=len(mem), flags=7, data=mem)
+     oimg = Image(path=ov.path, entry=ov.text_addr, gp=img.gp, segments=list(img.segments) + [seg],
+@@ -565,8 +566,10 @@ def translate(p, variant, out, functions=None, use_exempt=False, overlays=False,
+     t = time.time()
+     ovs = []                                         # (name, ov, oimg, ofs, constructors outside .text)
+     if overlays:
+-        for name in p.get("overlays.files", []):
+-            ov, oimg, ofs, ctors = overlay_unit(img, os.path.join(disc, name))
++        raw_scheme = p.get("overlays.scheme", "mwo3") == "raw"
++        for k, name in enumerate(p.get("overlays.files", [])):
++            rawinfo = (k + 1, int(p.get("overlays.load"))) if raw_scheme else None
++            ov, oimg, ofs, ctors = overlay_unit(img, os.path.join(disc, name), rawinfo)
+             own_ex = set(ex.get(name, ()))
+             if use_exempt:
+                 missing = sorted(a for a in own_ex if a not in ofs.functions)

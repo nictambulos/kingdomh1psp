@@ -1,0 +1,284 @@
+--- a/ps2rc/vu/micro_gen.py
++++ b/ps2rc/vu/micro_gen.py
+@@ -26,6 +26,7 @@
+ The output is code translated from the microcode it was generated from: generate it on the user's machine.
+ """
+ import io
++import dataclasses
+ from dataclasses import dataclass, field
+ 
+ from .micro_gen_isa import decode_program, text, XYZW
+@@ -167,8 +168,15 @@
+                             rel.add(r)
+                             changed = True
+         self.vi_rel = rel
++        self.live = None
++        self.jr_new = set()
+ 
+     def node(self, st):
++        if self.live is not None and st.links and 0 <= st.pc < len(self.p):
++            lv = self.live[st.pc]
++            keep = tuple((r, v) for r, v in st.links if r in lv)
++            if keep != st.links:
++                st = dataclasses.replace(st, links=keep)
+         n = self.key.get(st)
+         if n is not None:
+             return n
+@@ -182,12 +190,113 @@
+         self.work.append(n.id)
+         return n.id
+ 
+-    def expand(self, entry):
+-        self.work = []
++    def _expand(self, entry):
++        self.nodes, self.key, self.work = [], {}, []
+         root = self.node(St(pc=entry))
+         while self.work:
+             self.step(self.nodes[self.work.pop()])
+         return root
++
++    def expand(self, entry):
++        p = self.p
++        bal_ret = {i + 2 for i, m in enumerate(p) if m.lo is not None and m.lo.name in ("BAL", "JALR")}
++        jr_t = {i: set(bal_ret) for i, m in enumerate(p) if m.lo is not None and m.lo.name in ("JR", "JALR")}
++        for _ in range(8):
++            self.live = self._vi_liveness(jr_t)
++            self._jr_t = jr_t
++            self.jr_new = set()
++            try:
++                root = self._expand(entry)
++            except Unsupported:
++                if self.jr_new:
++                    for pc, t in self.jr_new:
++                        jr_t[pc].add(t)
++                    continue
++                break
++            if not self.jr_new:
++                return root
++            for pc, t in self.jr_new:
++                jr_t[pc].add(t)
++        self.live, self.jr_new = None, set()          # the expansion without liveness (it may still converge)
++        return self._expand(entry)
++
++    def _jr_assumed(self, pc):
++        return self._jr_t.get(pc, ())
++
++    def _vi_liveness(self, jr_t):
++        """per pc: the VI registers whose value may still reach a JR / JALR (backward dataflow, the VU delay slot,
++        E-bit stops, JR edges to jr_t). Over-approximate: a register kept that is not needed only costs states."""
++        p, n = self.p, len(self.p)
++        succ = []
++        for i, m in enumerate(p):
++            prev = p[i - 1].lo if i > 0 else None
++            if i > 0 and p[i - 1].ebit:
++                succ.append(())                       # the E-bit's delay slot: the program stops after it
++            elif prev is not None and prev.is_branch:  # a delay slot: where the branch goes
++                nm = prev.name
++                if nm in ("B", "BAL"):
++                    succ.append((i + prev.imm,))
++                elif nm in ("JR", "JALR"):
++                    succ.append(tuple(sorted(jr_t.get(i - 1, ()))))
++                else:
++                    succ.append((i + prev.imm, i + 1))
++            else:
++                succ.append((i + 1,))
++        succ = [tuple(t for t in ss if 0 <= t < n) for ss in succ]
++        rel = self.vi_rel
++
++        def transfer(i, out):
++            lo = p[i].lo
++            if lo is None:
++                return out
++            nm = lo.name
++            live = set(out)
++            if nm in ("IADD", "ISUB", "IAND", "IOR"):
++                d = lo.id_
++                if d in live:
++                    live.discard(d)
++                    live |= {r for r in (lo.is_, lo.it) if r}
++            elif nm in ("IADDI", "IADDIU", "ISUBIU", "FMAND"):
++                d = lo.it
++                if d in live:
++                    live.discard(d)
++                    if lo.is_:
++                        live.add(lo.is_)
++            elif nm in ("LQI", "LQD"):                # post-increment / pre-decrement of the base: it stays live
++                pass
++            elif nm in ("SQI", "SQD"):
++                pass
++            elif nm in ("BAL",):
++                live.discard(lo.it)
++            elif nm in ("JR", "JALR"):
++                if nm == "JALR":
++                    live.discard(lo.it)
++                if lo.is_:
++                    live.add(lo.is_)
++            elif nm in ("FMOR", "FCGET", "MTIR", "ILW", "ILWR", "XTOP", "XITOP"):
++                live.discard(lo.it)
++            elif nm in ("FMEQ", "FCAND", "FCOR", "FCEQ"):
++                live.discard(1)
++            return frozenset(r for r in live if r and r in rel)
++
++        live_in = [frozenset()] * n
++        extra = [set() for _ in range(n)]             # VI delay: a branch right after the integer op that wrote its
++        for i, m in enumerate(p):                     # register reads the old value (kept from the state before it)
++            lo = m.lo
++            if lo is not None and lo.name in ("JR", "JALR") and i > 0 and lo.is_:
++                extra[i - 1].add(lo.is_)
++        changed = True
++        while changed:
++            changed = False
++            for i in range(n - 1, -1, -1):
++                out = set()
++                for t in succ[i]:
++                    out |= live_in[t]
++                new = transfer(i, frozenset(out)) | frozenset(r for r in extra[i] if r in rel)
++                if new != live_in[i]:
++                    live_in[i] = new
++                    changed = True
++        return live_in
+ 
+     @staticmethod
+     def _stall(fmac, reads):
+@@ -341,6 +450,8 @@
+                 if vals is None:
+                     raise Unsupported("0x%03x: %s through vi%02d with no known value" % (m.index, lname, lo.is_))
+                 tgts = sorted(vals)
++                if self.live is not None:
++                    self.jr_new |= {(m.index, t) for t in tgts if t not in self._jr_assumed(m.index)}
+                 if len(tgts) == 1:
+                     tgt = tgts[0]
+                 else:                                 # a computed jump: one successor per possible value
+@@ -621,7 +732,7 @@
+         out = io.StringIO()
+         w = out.write
+         fn = "%s_e%03x" % (self.sym, entry)
+-        w("static void %s(R5900Ctx *c)\n{\n" % fn)
++        w("static void %s(R5900Ctx *c)\n{\n    u32 mg_guard = 0;\n    (void)mg_guard;\n" % fn)
+         vfl = sorted(k for k in uses if k[0] == "vf")
+         accl = sorted(k for k in uses if k[0] == "acc")
+         vil = sorted(k for k in uses if k[0] == "vi")
+@@ -685,8 +796,11 @@
+         # body: nodes in reverse post-order, fall-through where possible; labels only where something jumps
+         body = []
+         targets = set()
++        pos = {v: i for i, v in enumerate(order)}
+         for k, v in enumerate(order):
+             n = nodes[v]
++            # a jump back (to a node emitted earlier) closes a loop: it counts against MG_GUARD_MAX
++            g = lambda t, k=k, n=n: "MG_GUARD(0x%03x); " % n.m.index if pos.get(t, len(order)) <= k else ""
+             b = io.StringIO()
+             b.write("/* %s */\n" % text(n.m))
+             self.node(n, cin[v], b.write)
+@@ -697,24 +811,24 @@
+                     raise Unsupported("0x%03x: computed jump at the end of the program" % n.m.index)
+                 b.write("    switch (br_) {\n")
+                 for kind, t in succ:
+-                    b.write("    case %d: goto N%d;\n" % (int(kind[2:]), t))
++                    b.write("    case %d: %sgoto N%d;\n" % (int(kind[2:]), g(t), t))
+                     targets.add(t)
+-                b.write("    default: goto N%d;\n    }\n" % succ[0][1])
++                b.write("    default: %sgoto N%d;\n    }\n" % (g(succ[0][1]), succ[0][1]))
+             elif len(succ) == 1:
+                 kind, t = succ[0]
+                 if t is None:
+                     self.exit(n, win[v] | _defs(n.m), b.write)
+                 elif t != nxt:
+-                    b.write("    goto N%d;\n" % t)
++                    b.write("    %sgoto N%d;\n" % (g(t), t))
+                     targets.add(t)
+             else:
+                 (k1, t1), (k2, t2) = succ
+                 if t1 is None or t2 is None:
+                     raise Unsupported("0x%03x: conditional branch at the end of the program" % n.m.index)
+-                b.write("    if (br_) goto N%d;\n" % t1)
++                b.write("    if (br_) { %sgoto N%d; }\n" % (g(t1), t1))
+                 targets.add(t1)
+                 if t2 != nxt:
+-                    b.write("    goto N%d;\n" % t2)
++                    b.write("    %sgoto N%d;\n" % (g(t2), t2))
+                     targets.add(t2)
+             body.append((v, b.getvalue()))
+         for v, s in body:
+@@ -976,11 +1090,11 @@
+         h = 0xCBF29CE484222325
+         for b in self.code:
+             h = ((h ^ b) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+-        w("/* %s.c - GENERATED by ps2rc.vu.micro_gen (VU0 microcode translator) from %d bytes of VU0 microcode\n"
++        w("/* %s.c - GENERATED by ps2rc.vu.micro_gen (VU microcode translator) from %d bytes of VU%d microcode\n"
+           " * (FNV-1a 64 %016x). It contains code translated from that microcode: it is made on the user's machine\n"
+           " * from the user's own copy and must not be distributed. Do not edit - regenerate.\n"
+           " * Needs the EE runtime's FPU mode (round toward zero + flush-to-zero) and -ffp-contract=off. */\n"
+-          % (self.sym, len(self.code), h))
++          % (self.sym, len(self.code), self.unit, h))
+         w("#include <string.h>\n#include \"r5900_rt.h\"\n\n")
+         w("#define VMEM %s\n" % ("rt_vu1_mem" if self.unit == 1 else "rt_vu0_mem"))
+         if self.unit == 1:
+@@ -989,8 +1103,11 @@
+         w(PRELUDE)
+         fns = []
+         stats = []
++        extra = []
++        if isinstance(entries, tuple) and entries and entries[0] == "reach":   # ("reach", [entries seen at run time])
++            entries, extra = "reach", list(entries[1])
+         if entries == "reach":                         # 0, then every TPC a translated path stops at (MSCNT)
+-            todo, seen = [0], set()
++            todo, seen = [0] + sorted(set(extra)), set()
+             while todo:
+                 e = todo.pop(0)
+                 if e in seen or e >= len(self.p):
+@@ -1028,6 +1145,10 @@
+ 
+ 
+ PRELUDE = r"""typedef uint32_t u32;
++#ifndef MG_GUARD_MAX
++#define MG_GUARD_MAX 2000000u                  /* backward jumps in one call before the entry gives up */
++#endif
++#define MG_GUARD(pc) do { if (++mg_guard > MG_GUARD_MAX) { c->vu0.vi[26] = 0x10000u | (pc); return; } } while (0)
+ typedef float mg_f32a __attribute__((may_alias));
+ #define MG_INLINE static inline __attribute__((always_inline))
+ MG_INLINE float U(u32 x) { float f; memcpy(&f, &x, 4); return f; }
+@@ -1214,14 +1335,16 @@
+     else:
+         code = open(a.code, "rb").read()
+     entries = []
+-    if a.entries == "auto":                         # 0 + the TPCs its paths stop at, to closure (MSCNT)
+-        entries = "reach"
+-    else:
+-        for e in a.entries.split(","):
+-            v = int(e, 0)
+-            if v % 8:
+-                ap.error("entry 0x%x is not a multiple of 8" % v)
+-            entries.append(v // 8)
++    parts = [e for e in a.entries.split(",") if e.strip()]
++    for e in parts:
++        if e.strip() == "auto":
++            continue
++        v = int(e, 0)
++        if v % 8:
++            ap.error("entry 0x%x is not a multiple of 8" % v)
++        entries.append(v // 8)
++    if "auto" in [e.strip() for e in parts]:        # 0 + the TPCs its paths stop at, to closure (MSCNT); the other
++        entries = ("reach", entries)                # entries given (seen at run time) seed the closure too
+     if a.save_code:
+         open(a.save_code, "wb").write(code)
+     if a.listing:
+--- a/hle/core/hle_mmio.c
++++ b/hle/core/hle_mmio.c
+@@ -449,9 +449,13 @@
+             uint64_t tag = tagword(cur);
+             uint32_t n = (uint32_t)(tag & 0xFFFF), id = (uint32_t)(tag >> 28) & 7, addr = (uint32_t)(tag >> 32);
+             uint32_t data;
+-            if (chcr & 0x40) {                       /* TTE: the tag's upper 2 words go to the VIF as codes (PCSX2
+-                                                        vif1SetupTransfer: VIF1transfer(&tag + 2, 2)); the VIF reads a
+-                                                        word stream, nothing is aligned */
++            (void)chcr;                              /* the tag's upper 2 words go to the VIF as codes, TTE or not:
++                                                        Kingdom Hearts kicks its VIF1 chains with CHCR 0x105 (no TTE),
++                                                        yet its static chains (0x26f370, 0x26f890, 0x26f2f0) only parse
++                                                        with them (STCYCL + UNPACK / MPG sized to the tag's data), as
++                                                        VIF0 here and extract_mpg. The VIF reads a word stream, nothing
++                                                        is aligned. */
++            {
+                 uint8_t *t = dma_qw(cur);
+                 if (t && len + 8 <= sizeof vif1_stream) { memcpy(vif1_stream + len, t + 8, 8); len += 8; }
+             }

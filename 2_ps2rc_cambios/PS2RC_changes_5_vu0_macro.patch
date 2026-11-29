@@ -1,0 +1,155 @@
+diff --git a/a/ps2rc/vu/macro.py b/b/ps2rc/vu/macro.py
+index 570bfee..acc8e9b 100644
+--- a/a/ps2rc/vu/macro.py
++++ b/b/ps2rc/vu/macro.py
+@@ -138,6 +138,43 @@ def stmt(insn, st, R, W, mem_addr):
+     if base == "vcallmsr":
+         return ("{ /*FLUSH@i%08x|vcm*/ rt_vu0_callms(c, 0x%08xu, (c->vu0.vi[27] & 0xFFFFu) * 8u); }"
+                 % (insn.pc, insn.pc))
++    # ---- added for the KH port (2026-11-26): DIV/SQRT/RSQRT, FTOI/ITOF, MAX/MINI, OPMULA/OPMSUB, CLIPW
++    if base in ("vdiv", "vrsqrt"):                 # (Q), vf s.fsf, vf t.ftf
++        s, t = o[1][1], o[2][1]
++        return "vu0_%s(c, vu0_lane(c, %d, %d), vu0_lane(c, %d, %d));" % (
++            base[1:], s, FIELDS.index(o[1][2]), t, FIELDS.index(o[2][2]))
++    if base == "vsqrt":                            # (Q), vf t.ftf
++        return "vu0_sqrt(c, vu0_lane(c, %d, %d));" % (o[1][1], FIELDS.index(o[1][2]))
++    if base[:5] in ("vftoi", "vitof") and base[5:] in ("0", "4", "12", "15"):
++        t, s = o[0][1], o[1][1]
++        if t == 0:
++            return ";"
++        return "vu0_%s(c, 0x%x, %d, %d, %d);" % (base[1:5], _dest(o[0][2]), t, s, int(base[5:]))
++    mm = _minmax(base)
++    if mm is not None:
++        ismax, kind = mm
++        d, s = o[0][1], o[1][1]
++        if d == 0:
++            return ";"
++        if kind == "i":
++            t, bc = "VU0_IREG", 0
++        else:
++            t, bc = o[2][1], (FIELDS.index(kind) if kind else -1)
++        return "vu0_minmax(c, 0x%x, %d, %d, %s, %d, %d);" % (_dest(o[0][2]), d, s, t, bc, int(ismax))
++    if base == "vopmula":                          # ACC.xyz, vf s, vf t
++        return "vu0_opm(c, VU0_ACC, %d, %d, 0);" % (o[1][1], o[2][1])
++    if base == "vopmsub":                          # vf d, vf s, vf t
++        return "vu0_opm(c, %d, %d, %d, 1);" % (o[0][1], o[1][1], o[2][1]) if o[0][1] else ";"
++    if base == "vclipw":                           # vf s.xyz, vf t.w
++        return "vu0_clipw(c, %d, %d);" % (o[0][1], o[1][1])
++    return None
++
++
++def _minmax(base):
++    """(is_max, kind) of VMAX/VMINI mnemonics: kind '' lane-wise, 'x'..'w' broadcast, 'i'; else None."""
++    for pre, ismax in (("vmax", True), ("vmini", False)):
++        if base.startswith(pre) and base[len(pre):] in ("", "x", "y", "z", "w", "i"):
++            return ismax, base[len(pre):]
+     return None
+ 
+ 
+@@ -168,6 +205,10 @@ def vf_writes(insn):
+         return {ACC if o[0][0] == "acc" else o[0][1]} - {0}
+     if base in ("vmove", "vmr32", "vabs", "vrget", "vrnext"):
+         return {o[0][1]} - {0}
++    if base[:5] in ("vftoi", "vitof") or _minmax(base) is not None or base == "vopmsub":
++        return {o[0][1]} - {0}
++    if base == "vopmula":
++        return {ACC}
+     return set()
+ 
+ 
+@@ -291,6 +332,11 @@ def transfer(insn, st):
+         return new
+     if base in ("vrget", "vrnext") and o[0][1]:
+         return st | sum(1 << (4 * o[0][1] + i) for i in _lanes(o[0][2]))
++    # the instructions added for the KH port: their destination lanes are not known clean (FTOI writes integers)
++    if (base[:5] in ("vftoi", "vitof") or _minmax(base) is not None or base == "vopmsub") and o[0][1]:
++        return st & ~sum(1 << (4 * o[0][1] + i) for i in _lanes(o[0][2]))
++    if base == "vopmula":
++        return st & ~sum(1 << (4 * ACC + i) for i in range(3))
+     return st
+ 
+ 
+diff --git a/a/runtime/r5900_rt.h b/b/runtime/r5900_rt.h
+index 9ed6099..67a6a9f 100644
+--- a/a/runtime/r5900_rt.h
++++ b/b/runtime/r5900_rt.h
+@@ -698,6 +698,79 @@ VU0_INLINE void vu0_fill(R5900Ctx *c, unsigned dest, int t, uint32_t v)
+ /* R register (CCR[2,20]): 23-bit LFSR, held as 1.0 + mantissa; PCSX2 VUops.cpp AdvanceLFSR / microVU mVU_RNEXT */
+ VU0_INLINE void vu0_rinit(R5900Ctx *c, uint32_t v) { c->vu0.vi[20] = 0x3F800000u | (v & 0x7FFFFFu); }
+ VU0_INLINE void vu0_rxor(R5900Ctx *c, uint32_t v) { c->vu0.vi[20] = 0x3F800000u | ((c->vu0.vi[20] ^ v) & 0x7FFFFFu); }
++/* ---- added for the KH port (2026-11-26): DIV/SQRT/RSQRT (Q), FTOI/ITOF, MAX/MINI, OPMULA/OPMSUB, CLIPW.
++   Semantics after PCSX2's VUops.cpp: operands clamped like the FMACs; division by zero gives +-MAX (sign of
++   numerator xor denominator); SQRT/RSQRT take |x|; FTOI truncates toward zero and saturates; status/MAC/D/I flags
++   are not modelled (like the FMACs here). */
++VU0_INLINE uint32_t vu0_qdiv(uint32_t num, uint32_t den)
++{
++    float n = u2f(vu0_clamp(num)), d = u2f(vu0_clamp(den));
++    if (d == 0.0f) return ((num ^ den) & 0x80000000u) | 0x7F7FFFFFu;
++    return vu0_clamp(f2u(n / d));
++}
++VU0_INLINE void vu0_div(R5900Ctx *c, uint32_t num, uint32_t den) { c->vu0.vi[22] = vu0_qdiv(num, den); }
++VU0_INLINE void vu0_sqrt(R5900Ctx *c, uint32_t t)
++{
++    c->vu0.vi[22] = vu0_clamp(f2u(__builtin_sqrtf(__builtin_fabsf(u2f(vu0_clamp(t))))));
++}
++VU0_INLINE void vu0_rsqrt(R5900Ctx *c, uint32_t num, uint32_t den)
++{
++    c->vu0.vi[22] = vu0_qdiv(num, f2u(__builtin_sqrtf(__builtin_fabsf(u2f(vu0_clamp(den))))));
++}
++VU0_INLINE uint32_t vu0_ftoi1(uint32_t x, int shift)
++{
++    float f = u2f(vu0_clamp(x)) * (float)(1 << shift);
++    if (f >= 2147483647.0f) return 0x7FFFFFFFu;
++    if (f <= -2147483648.0f) return 0x80000000u;
++    return (uint32_t)(int32_t)f;
++}
++VU0_INLINE void vu0_ftoi(R5900Ctx *c, unsigned dest, int t, int s, int shift)
++{
++    uint32_t r[4];
++    for (int i = 0; i < 4; i++) r[i] = vu0_ftoi1(vu0_lane(c, s, i), shift);
++    for (int i = 0; i < 4; i++) if (dest & (8 >> i)) c->vu0.vf[t].w[i] = r[i];
++}
++VU0_INLINE void vu0_itof(R5900Ctx *c, unsigned dest, int t, int s, int shift)
++{
++    uint32_t r[4];
++    for (int i = 0; i < 4; i++) r[i] = f2u((float)(int32_t)vu0_lane(c, s, i) / (float)(1 << shift));
++    for (int i = 0; i < 4; i++) if (dest & (8 >> i)) c->vu0.vf[t].w[i] = r[i];
++}
++VU0_INLINE void vu0_minmax(R5900Ctx *c, unsigned dest, int d, int s, int t, int bc, int ismax)
++{
++    uint32_t r[4];
++    for (int i = 0; i < 4; i++) {
++        float a = u2f(vu0_clamp(vu0_lane(c, s, i))), b = u2f(vu0_clamp(vu0_lane(c, t, bc < 0 ? i : bc)));
++        r[i] = f2u(ismax ? (a > b ? a : b) : (a < b ? a : b));
++    }
++    for (int i = 0; i < 4; i++) if (dest & (8 >> i)) c->vu0.vf[d].w[i] = r[i];
++}
++/* OPMULA: ACC.xyz = (s.y*t.z, s.z*t.x, s.x*t.y); OPMSUB: d.xyz = ACC.xyz - that product */
++VU0_INLINE void vu0_opm(R5900Ctx *c, int d, int s, int t, int sub)
++{
++    static const int a1[3] = {1, 2, 0}, a2[3] = {2, 0, 1};
++    uint32_t r[3];
++    for (int i = 0; i < 3; i++) {
++        float p = u2f(vu0_clamp(vu0_lane(c, s, a1[i]))) * u2f(vu0_clamp(vu0_lane(c, t, a2[i])));
++        r[i] = vu0_clamp(f2u(sub ? u2f(vu0_clamp(c->vu0.acc.w[i])) - p : p));
++    }
++    for (int i = 0; i < 3; i++) {
++        if (d == VU0_ACC) c->vu0.acc.w[i] = r[i];
++        else if (d) c->vu0.vf[d].w[i] = r[i];
++    }
++}
++/* CLIPW.xyz s, t.w: clip flags (VI18) shifted by 6, new bits +x -x +y -y +z -z against |t.w| */
++VU0_INLINE void vu0_clipw(R5900Ctx *c, int s, int t)
++{
++    float w = __builtin_fabsf(u2f(vu0_clamp(vu0_lane(c, t, 3))));
++    uint32_t f = 0;
++    for (int i = 0; i < 3; i++) {
++        float v = u2f(vu0_clamp(vu0_lane(c, s, i)));
++        if (v > w) f |= 1u << (2 * i);
++        if (v < -w) f |= 2u << (2 * i);
++    }
++    c->vu0.vi[18] = ((c->vu0.vi[18] << 6) | f) & 0xFFFFFFu;
++}
+ VU0_INLINE uint32_t vu0_rnext(R5900Ctx *c)
+ {
+     uint32_t r = c->vu0.vi[20];

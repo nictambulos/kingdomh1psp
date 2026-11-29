@@ -1,0 +1,1564 @@
+==== PS2RC PSP session ====
+build=0 target=psp model=emulator fw=6.60 cpu_mhz=333 bus_mhz=166 compiler=gcc-15.2.0
+translation=v0,v1,exempt=0,alias=call,layout=none fcr31=01000001 log=write-through (every line; ps2rc.cfg log_sync=0: buffered once the guest runs)
+free_kb_start=43737 max_free_block_kb=43497 window_kb=32768
+previous run: session.log -> session_prev.log kept, prof.bin -> prof_prev.bin (none) (older ones deleted)
+game thread: stack 0xbd9f000-0xbfa0000 (2052 KB), coroutine stack pool 0xbda0000-0xbf60000 (1792 KB), sp=0bf9f9d0
+config: vcallms=strict max_seconds=220 mainloop_iterations=0 verbose=0 pace=1 stuck_seconds=120 log_sync=1
+config: prof=0 prof_hw=0 prof_summary=10 prof_capture=0
+config: log_sync=1 log_commit_ms=500 disc_async=0 hitch_window=30
+config: results=-1 (off) results_keep=20
+run: sequence 101 (shared counter umd0:/run_counter.txt), PSP clock 2026-11-27 15:00:11, battery 100 % not charging, AC power, battery temp 0 C, folder umd0:/
+clock policy: cpu_clock_base=auto (default), the game's overclock off -> ONE scePowerSetClockFrequency(333, 333, 166); emulator: 333 as before (PPSSPP times the emulated CPU by it) (the system's clock at the policy: 222 MHz); where: emulator
+clock main entry t=0.02 s: scePower cpu 222 / bus 111 MHz, PLL not read (emulator), CPU loop ~272 MHz
+clock after the boot policy t=0.20 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator) - CHANGED since main entry (t=0.02 s)
+crash handler: NOT armed (module 0000013f start 0000013f status 1 register 8002013a via none: both imports unlinked; stubs 03e00008 03e00008)
+exit callback (HOME -> Exit): registered (00000000)
+clock after ps2rc_exc.prx t=0.40 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+mem after config: free_kb=43737 max_free_block_kb=43497 (real 0.43 s)
+mem diag: main thread sp=0bfbfdc8 stack 0bfa0000-0bfc0000 (128 KB) -> 64 MB layout (user memory above 0x0A000000); free 43737 KB, largest block 43497 KB - EMULATOR: PPSSPP overstates free memory (~5 MB), take numbers only from the PSP
+ark seconfig: not read (emulator: no SystemControl)
+console: Unknown (emulator; kuKernelCall 7fffffff) - a 24 MB start can be a PSP-1000 or ARK's extra memory off
+step 1: allocate the guest RAM window (32768 KiB + 2 x 64 KiB guard, partition 2)
+window_alloc=ok host_base=0x9334a00 free_kb_after_window=10841 max_free_block_kb=10601
+step 2: load the game's data from SLPS_251.05
+elf_data_bytes=2222120 of 2222120 read_ms=32.7 clear_ms=27.8 data_fnv=09afbfd8074d0b20 data_ok=1 entry=00100008
+hole_kb=1468 (guest 0x100000-0x26f2f0 as host memory)
+mem after data loaded: free_kb=10841 max_free_block_kb=10601 (real 0.75 s)
+step 3: disc map, ISO metadata
+disc: ISO9660 metadata sectors 0-281 from umd0:/iso_meta.bin
+disc: raw image umd0:/disc/KINGDOM.IMG (3111092224 bytes) added at lsn 0
+disc: 17 files mapped from umd0:/discmap.txt, files in umd0:/disc
+mem after disc map read: free_kb=10841 max_free_block_kb=10601 (real 0.83 s)
+step 4: HLE kernel (COP0, MMIO model, syscalls, IOP, render hooks, overlays, scheduler)
+boot init: COP0, MMIO register model
+boot init: syscalls, IOP
+boot init: render hooks, overlays
+OV_HLE: overlay 1 dktitle.x (lsn 96804): translated
+OV_HLE: overlay 2 dkmovie.x (lsn 96787): translated
+OV_HLE: overlay 3 xl_limit.x (lsn 551801): translated
+OV_HLE: overlay 4 xs_dh_break.x (lsn 552993): translated
+boot init: scheduler (guest thread 1 at 00100008)
+host stack of 512 KB at 0xbda0000 (game thread stack pool, 1280 KB left)
+mem after HLE kernel ready: free_kb=10841 max_free_block_kb=10601 (real 0.94 s)
+step 5: watchdog thread
+mem after watchdog started: free_kb=10825 max_free_block_kb=10601 (real 0.97 s)
+boot: hole_used_kb=136 free_kb=10825 - running the game (real 0.98 s)
+ctx: switch #1 to host sp=0be1ffc0 (inside the game thread's stack)
+SetupThread(gp 0048db00, stack 01fe0000, size 20000, args 0048db00, root 001000c0) -> sp 01fffd60
+MILESTONE crt0: SetupThread (vtime 0.003 s, frame 0, host 1.0 s, thread 1)
+SetupHeap(0066f018, 0000a000) -> heap end 00679018
+SetSyscall(131, 0025bea8)
+SetSyscall(90, 00255840)
+Copy(80076000, 00464b28, 740) outside RAM ignored
+SetSyscall(91, 80076000)
+SetSyscall(252, 00000000)
+SetSyscall(254, 00000000)
+SetSyscall(253, 00000000)
+SetSyscall(255, 00000000)
+SetSyscall(300, 00000000)
+SetSyscall(8, 00000000)
+host stack of 128 KB at 0xbe20000 (game thread stack pool, 1152 KB left)
+CreateThread(entry 0025c230, stack 00667db0+400, gp 0048db00, prio 0) = 2
+StartThread(2, arg 006681b8) = 2
+ctx: switch #2 to host sp=0be3ffc0 (inside the game thread's stack)
+ctx: switch #3 to host sp=0be1fd30 (inside the game thread's stack)
+SetSyscall(90, 0025cfb0)
+Copy(80075000, 00465b60, 328) outside RAM ignored
+SetSyscall(91, 80075000)
+SetSyscall(84, 0025d500)
+SetSyscall(85, 00000000)
+SetSyscall(86, 00000000)
+SetSyscall(87, 00000000)
+SetSyscall(88, 00000000)
+SetSyscall(89, 00000000)
+GS CSR reset
+SetGsCrt(interlace 1, mode 2, field 0)
+GS: software GS ready (4 MB local memory at 0xb99ef00)
+AddIntcHandler(cause 2, 00110038, next -1, arg 00000045) = 1
+host stack of 128 KB at 0xbe40000 (game thread stack pool, 1024 KB left)
+CreateThread(entry 0010be60, stack 002b3b10+4000, gp 0048db00, prio 40) = 3
+StartThread(3, arg 00000000) = 3
+sceSifRebootIop(cdrom0:\IOPRP243.IMG)
+MILESTONE IOP reboot (HLE) (vtime 0.004 s, frame 0, host 1.4 s, thread 1)
+IOP module load: cdrom0:\SIO2MAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\SIO2D.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DBCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DS2O.IRX (HLE: services provided by hle_iop.c)
+sceSifBindRpc(cd 00669b08, rpc 80000900) -> server 000f8000
+sceSifBindRpc(cd 00669b30, rpc 8000091b) -> server 000f8040
+DBC_HLE: fno 80000963 send 00669b80/1024 [00000000 00000000 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000904 send 00669b80/1024 [00000200 00669f80 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 80000901 send 00669b80/1024 [00000003 00000001 00000000 00000000] recv 00669b80/1024
+DBC_HLE: socket 0 type 3/1 records 004dda00 004dda80
+controls: modifier=select* select_to_game=always* map_l2=select+l* map_r2=select+r* map_l3=select+triangle* map_r3=select+circle* map_rstick=select+dpad* map_l1=l* map_r1=r* map_select=select* map_start=start* (* = built-in, not in the cfg file; ! = the file's value was not used, see the notes)
+AUTOPAD: 4 scripted presses from umd0:/autopad.txt
+IOP module load: cdrom0:\MCMAN.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\MCSERV.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\LIBSSL.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\DEV9.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\ATAD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\HDD.IRX (HLE: services provided by hle_iop.c)
+IOP module load: cdrom0:\PFS.IRX (HLE: services provided by hle_iop.c)
+host stack of 128 KB at 0xbe60000 (game thread stack pool, 896 KB left)
+CreateThread(entry 0024a188, stack 00663a90+1000, gp 0048db00, prio 1) = 4
+StartThread(4, arg 00000006) = 4
+disc: SYSTEM.CNF served from the raw image (lsn 282)
+CD_HLE: sceCdRead lsn 282 n 1 -> 004ec140 (SYSTEM.CNF)
+sceSifBindRpc(cd 00467d88, rpc 80000593) -> server 000f8080
+CD_HLE: scmd fno 4 send 0 [00000000] recv 4 -> 0
+disc: KINGDOM.IDX served from the raw image (lsn 2428)
+CD_HLE: sceCdRead lsn 2428 n 28 -> 004de140 (KINGDOM.IDX)
+CD_HLE: sceCdRead lsn 66058 n 12 -> 0053b350 (KINGDOM.IMG)
+BOOT: frame 0 state 0 (word 0x2b8350 = 0)
+FIO_HLE: sceDevctl("hdd0:", 4807) -> -1 (no HDD)
+sceSifBindRpc(cd 003de5c0, rpc 00000011) -> server 000f80c0
+SND_HLE: fno 0 send 0062d980/8192 [00637980 00000000 00639980 00000000] recv 0062d980/8192
+TRACE file_queue_add #1 enter a0 00000000004dd188 a1 0000000000009c40 vtime 0.0206
+MILESTONE file_queue_add (0011eeb8) entered (vtime 0.021 s, frame 1, host 1.8 s, thread 1)
+TRACE file_queue_add #1 returns v0 00000000004dd1a8 f0 60 (42700000) a0-in? vtime 0.0206
+MILESTONE file_queue_add (0011eeb8) returned v0=004dd1a8 (vtime 0.021 s, frame 1, host 1.8 s, thread 1)
+TRACE file_queue_add #2 enter a0 00000000004dd188 a1 0000000000027cb8 vtime 0.0206
+TRACE file_queue_add #2 returns v0 00000000004dd1b8 f0 60 (42700000) a0-in? vtime 0.0206
+TRACE file_queue_add #3 enter a0 00000000004dd188 a1 0000000000030d40 vtime 0.0206
+TRACE file_queue_add #3 returns v0 00000000004dd1c8 f0 60 (42700000) a0-in? vtime 0.0206
+TRACE file_queue_add #4 enter a0 00000000004dd188 a1 000000000002d2a8 vtime 0.0206
+TRACE file_queue_add #4 returns v0 00000000004dd1d8 f0 60 (42700000) a0-in? vtime 0.0206
+TRACE file_queue_add #5 enter a0 00000000004dd188 a1 0000000000023668 vtime 0.0207
+TRACE file_queue_add #5 returns v0 00000000004dd1e8 f0 60 (42700000) a0-in? vtime 0.0207
+TRACE file_queue_add #6 enter a0 00000000004dd188 a1 0000000000002710 vtime 0.0207
+TRACE file_queue_add #6 returns v0 00000000004dd1f8 f0 60 (42700000) a0-in? vtime 0.0207
+TRACE file_queue_add #7 enter a0 00000000004dd188 a1 00000000000249f0 vtime 0.0207
+TRACE file_queue_add #7 returns v0 00000000004dd208 f0 60 (42700000) a0-in? vtime 0.0207
+SND_HLE: fno 39 send 0062d980/8192 [0000000a 00000000 00639980 00000000] recv 0062d980/8192
+clock watch 1 s t=1.96 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+SND_HLE: fno 15 send 0062d980/8192 [00000000 00000000 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 30 send 0062f980/8192 [00000026 00000000 fffffffd 00000000] recv 0062f980/8192
+memcard: slot 1 = umd0:/memcard/slot1/ (formatted, 0 directories, 0 files, 8000 KB free of 8,000)
+CD_HLE: sceCdRead lsn 66070 n 26 -> 01ce0000 (KINGDOM.IMG)
+BOOT: frame 0 state 0 (word 0x2b8350 = 1)
+CD_HLE: sceCdRead lsn 24800 n 1 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 157681 n 129 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 35080 n 105 -> 009a0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 24798 n 2 -> 01ce0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 180727 n 23 -> 01ce0000 (KINGDOM.IMG)
+GE: renderer ready (lists 0xb816e00, texture pool 4096 KB, 3 VRAM surfaces of 512x272)
+GE: frame buffer bp 6656 -> VRAM surface 2
+GE: frame buffer bp 0 -> VRAM surface 1
+TRACE file_queue_add #8 enter a0 00000000004dd188 a1 00000000000222e0 vtime 0.1600
+TRACE file_queue_add #8 returns v0 00000000004dd218 f0 1 (3f800000) a0-in? vtime 0.1600
+AddDmacHandler(ch 1, 00121fb8, next 0, arg 00000001) = 2
+AddDmacHandler(ch 2, 00121fb8, next 0, arg 00000001) = 3
+TRACE file_load_request #1 enter a0 0000000000486a08 a1 0000000000f20000 vtime 0.1601
+MILESTONE file_load_request (00120590) entered (vtime 0.160 s, frame 8, host 2.3 s, thread 1)
+TRACE file_load_request #1 returns v0 0000000000000000 f0 1 (3f800000) a0-in? vtime 0.1601
+MILESTONE file_load_request (00120590) returned v0=00000000 (vtime 0.160 s, frame 8, host 2.3 s, thread 1)
+DBC_HLE: fno 80000903 send 00669b80/1024 [00000000 00000000 00000000 00000000] recv 00669b80/1024
+DBC_HLE: fno 8000091a send 00669b80/1024 [00000000 0102c002 00000001 00000000] recv 00669b80/1024
+DBC_HLE: fno 8000091b send 00669b80/1024 [00000000 0103400b 00000028 00000001] recv 00669b80/1024
+TRACE boot_frame_check #1 enter a0 0000000000000003 a1 0000000000000000 vtime 0.1601
+MILESTONE boot_frame_check (00109468) entered (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+TRACE boot_frame_check #1 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.1601
+MILESTONE boot_frame_check (00109468) returned v0=00000001 (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+TRACE file_loaded_callback #1 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.1602
+MILESTONE file_loaded_callback (001204c0) entered (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+TRACE file_loaded_callback #1 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.1602
+MILESTONE file_loaded_callback (001204c0) returned v0=00000008 (vtime 0.160 s, frame 8, host 2.4 s, thread 1)
+SND_HLE: pending-request counter 2 cleared (boot state 1)
+BOOT: frame 0 state 1 (word 0x2b8350 = 1)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #1 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+TRACE boot_frame_check #2 enter a0 0000000000000003 a1 0000000000000000 vtime 0.1800
+TRACE boot_frame_check #2 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.1800
+TRACE file_loaded_callback #2 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.1801
+TRACE file_loaded_callback #2 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.1801
+CD_HLE: sceCdRead lsn 96804 n 13 -> 00f20000 (KINGDOM.IMG)
+MILESTONE overlay dktitle.x loaded (id 1, translated) (vtime 0.180 s, frame 9, host 2.5 s, thread 3)
+TRACE boot_frame_check #3 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2000
+TRACE boot_frame_check #3 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2000
+TRACE file_loaded_callback #3 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.2001
+TRACE file_load_request #2 enter a0 0000000000f265f0 a1 00000000009a0000 vtime 0.2010
+TRACE file_load_request #2 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2010
+TRACE file_loaded_callback #3 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 0.2010
+TRACE file_loaded_callback #4 enter a0 00000000004ddd00 a1 0000000000f26601 vtime 0.2010
+TRACE file_loaded_callback #4 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.2010
+CD_HLE: sceCdRead lsn 39234 n 87 -> 009a0000 (KINGDOM.IMG)
+TRACE boot_frame_check #4 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2200
+TRACE boot_frame_check #4 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2200
+TRACE file_loaded_callback #5 enter a0 00000000004ddd00 a1 0000000000000000 vtime 0.2201
+TRACE file_loaded_callback #5 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 0.2201
+SND_HLE: pending-request counter 2 cleared (boot state 1)
+TRACE boot_frame_check #5 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2400
+TRACE boot_frame_check #5 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2400
+TRACE file_load_request #3 enter a0 0000000000f265d8 a1 00000000009a0000 vtime 0.2400
+TRACE file_load_request #3 returns v0 0000000000000002 f0 1 (3f800000) a0-in? vtime 0.2400
+TRACE file_loaded_callback #6 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.2401
+TRACE file_loaded_callback #6 returns v0 0000000000000008 f0 0 (00000000) a0-in? vtime 0.2401
+CD_HLE: sceCdRead lsn 26412 n 214 -> 009a0000 (KINGDOM.IMG)
+TRACE boot_frame_check #6 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2600
+TRACE boot_frame_check #6 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2600
+TRACE file_loaded_callback #7 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.2601
+TRACE file_loaded_callback #7 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 0.2601
+SND_HLE: pending-request counter 2 cleared (boot state 1)
+TRACE boot_frame_check #7 enter a0 0000000000000003 a1 0000000000000000 vtime 0.2800
+TRACE boot_frame_check #7 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.2800
+TRACE boot_frame_check #8 enter a0 0000000000000003 a1 0000000000000000 vtime 0.3000
+TRACE boot_frame_check #8 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 0.3000
+TRACE file_load_request #4 enter a0 0000000000f264e8 a1 00000000009a0000 vtime 0.3201
+TRACE file_load_request #4 returns v0 0000000000000003 f0 0 (00000000) a0-in? vtime 0.3201
+TRACE file_loaded_callback #8 enter a0 00000000004ddcb4 a1 0000000000000000 vtime 0.3201
+TRACE file_loaded_callback #8 returns v0 0000000000000008 f0 6.4 (40cccccc) a0-in? vtime 0.3201
+CD_HLE: sceCdRead lsn 262232 n 2 -> 009a0000 (KINGDOM.IMG)
+clock watch 2 s t=2.99 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+GS: frame 30 saved as umd0:/gs_frame_0030.bmp
+GS: frame 60 saved as umd0:/gs_frame_0060.bmp
+GS: frame 90 saved as umd0:/gs_frame_0090.bmp
+GS: frame 120 saved as umd0:/gs_frame_0120.bmp
+DMA: GIF 1024 kicks (5798 qw)
+GS: frame 150 saved as umd0:/gs_frame_0150.bmp
+GS: frame 180 saved as umd0:/gs_frame_0180.bmp
+progress: real 4.0 s, vtime 4.020 s, frame 201, backedges 810490, syscalls 4301, hooks 274, guest thread 3, hot loops: 0010bea0 33% 001207d8 9% 0010fc54 6% 0011ef08 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+clock watch 3 s t=4.03 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+GS: frame 210 saved as umd0:/gs_frame_0210.bmp
+GS: frame 240 saved as umd0:/gs_frame_0240.bmp
+frame 250 (vtime 5.00 s, host 5.0 s, switches 503, syscalls 5309, main-loop iterations 0)
+clock watch 5 s t=5.05 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+TRACE boot_frame_check #256 enter a0 0000000000000003 a1 0000000000000000 vtime 5.2600
+TRACE boot_frame_check #256 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 5.2600
+GS: frame 270 saved as umd0:/gs_frame_0270.bmp
+DMA: GIF 2048 kicks (5798 qw)
+GS: frame 300 saved as umd0:/gs_frame_0300.bmp
+TRACE file_load_request #5 enter a0 0000000000f26500 a1 00000000009a0000 vtime 6.5801
+TRACE file_load_request #5 returns v0 0000000000000004 f0 0 (00000000) a0-in? vtime 6.5801
+CD_HLE: sceCdRead lsn 262234 n 2 -> 009a0000 (KINGDOM.IMG)
+GS: frame 330 saved as umd0:/gs_frame_0330.bmp
+progress: real 7.1 s, vtime 7.082 s, frame 354, backedges 1006986, syscalls 7522, hooks 449, guest thread 3, hot loops: 0010bea0 96% 00f20c78 1% 0010fc54 0% 0011ef98 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 360 saved as umd0:/gs_frame_0360.bmp
+GS: frame 390 saved as umd0:/gs_frame_0390.bmp
+GS: frame 420 saved as umd0:/gs_frame_0420.bmp
+DMA: GIF 3072 kicks (7350 qw)
+GS: frame 450 saved as umd0:/gs_frame_0450.bmp
+GS: frame 480 saved as umd0:/gs_frame_0480.bmp
+frame 500 (vtime 10.00 s, host 10.0 s, switches 1003, syscalls 10567, main-loop iterations 0)
+progress: real 10.1 s, vtime 10.102 s, frame 505, backedges 1175680, syscalls 10693, hooks 618, guest thread 3, hot loops: 0010bea0 96% 001095c0 0% 00255380 0% 0011f488 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+clock watch 10 s t=10.11 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+GS: frame 510 saved as umd0:/gs_frame_0510.bmp
+TRACE boot_frame_check #512 enter a0 0000000000000003 a1 0000000000000000 vtime 10.3800
+TRACE boot_frame_check #512 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 10.3800
+GS: frame 540 saved as umd0:/gs_frame_0540.bmp
+GS: frame 570 saved as umd0:/gs_frame_0570.bmp
+DMA: GIF 4096 kicks (7350 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #600 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 600: GIF feeds +4820, GIFtags +9010, uploads +16, primitives +19789, GE draws +19789
+GS: frame 600 saved as umd0:/gs_frame_0600.bmp
+TRACE file_load_request #6 enter a0 0000000000f26518 a1 00000000009a0000 vtime 12.8401
+TRACE file_load_request #6 returns v0 0000000000000005 f0 0 (00000000) a0-in? vtime 12.8401
+CD_HLE: sceCdRead lsn 262224 n 8 -> 009a0000 (KINGDOM.IMG)
+progress: real 13.1 s, vtime 13.142 s, frame 657, backedges 1443867, syscalls 13893, hooks 793, guest thread 3, hot loops: 0010bea0 94% 00f20d40 1% 0010fc54 0% 0011dd98 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 5120 kicks (13510 qw)
+frame 750 (vtime 15.00 s, host 15.0 s, switches 1503, syscalls 15825, main-loop iterations 0)
+TRACE boot_frame_check #768 enter a0 0000000000000003 a1 0000000000000000 vtime 15.5000
+TRACE boot_frame_check #768 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 15.5000
+progress: real 16.2 s, vtime 16.162 s, frame 808, backedges 1612461, syscalls 17064, hooks 961, guest thread 3, hot loops: 0010bea0 96% 00255380 0% 0011ef98 0% 0010fc54 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 6144 kicks (13510 qw)
+GS: frame 900 saved as umd0:/gs_frame_0900.bmp
+progress: real 19.2 s, vtime 19.180 s, frame 959, backedges 1780198, syscalls 20230, hooks 1129, guest thread 3, hot loops: 0010bea0 96% 001095c0 0% 00255380 0% 0011ef98 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_load_request #7 enter a0 0000000000f26530 a1 00000000009a0000 vtime 19.5601
+TRACE file_load_request #7 returns v0 0000000000000006 f0 0 (00000000) a0-in? vtime 19.5601
+CD_HLE: sceCdRead lsn 262236 n 169 -> 009a0000 (KINGDOM.IMG)
+clock watch 20 s t=20.19 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator), CPU loop ~408 MHz
+DMA: GIF 7168 kicks (457664 qw)
+frame 1000 (vtime 20.00 s, host 20.7 s, switches 2003, syscalls 21476, main-loop iterations 0)
+DMA: GIF 8192 kicks (1726714 qw)
+DMA: GIF 9216 kicks (2995754 qw)
+TRACE boot_frame_check #1024 enter a0 0000000000000003 a1 0000000000000000 vtime 20.6200
+TRACE boot_frame_check #1024 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 20.6200
+progress: real 22.2 s, vtime 20.780 s, frame 1039, backedges 2891981, syscalls 23170, hooks 1217, guest thread 1, hot loops: 0011ef98 57% 00f21494 22% 0010bea0 13% 0011ff00 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 10240 kicks (4289382 qw)
+DMA: GIF 11264 kicks (5589154 qw)
+DMA: GIF 12288 kicks (6861282 qw)
+DMA: GIF 13312 kicks (8130910 qw)
+progress: real 25.2 s, vtime 22.420 s, frame 1121, backedges 2982590, syscalls 26696, hooks 1299, guest thread 1, hot loops: 0011ef98 77% 00f21494 20% 0010bea0 1% 0011dd98 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 14336 kicks (9400990 qw)
+DMA: GIF 15360 kicks (10670618 qw)
+DMA: GIF 16384 kicks (11940698 qw)
+DMA: GIF 17408 kicks (13210326 qw)
+progress: real 28.3 s, vtime 24.060 s, frame 1203, backedges 3073160, syscalls 30222, hooks 1381, guest thread 1, hot loops: 0011ef98 86% 00f21494 11% 0010bea0 1% 00255380 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #1200 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 1200: GIF feeds +19712, GIFtags +26372, uploads +4996, primitives +23164, GE draws +23164
+GS: frame 1200 saved as umd0:/gs_frame_1200.bmp
+DMA: GIF 18432 kicks (14480406 qw)
+DMA: GIF 19456 kicks (15749554 qw)
+DMA: GIF 20480 kicks (17018642 qw)
+AUTOPAD: VBlank 1250 press 2000
+frame 1250 (vtime 25.00 s, host 30.1 s, switches 2503, syscalls 32226, main-loop iterations 0)
+AUTOPAD: VBlank 1251 game pad 0 pressed 00002000 held 00002000
+DMA: GIF 21504 kicks (17777252 qw)
+DMA: GIF 22528 kicks (18406468 qw)
+progress: real 31.3 s, vtime 25.540 s, frame 1277, backedges 3165393, syscalls 33415, hooks 1456, guest thread 1, hot loops: 0011ef98 87% 001fa214 4% 0010bea0 4% 001f8e78 2%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 23552 kicks (18985658 qw)
+TRACE boot_frame_check #1280 enter a0 0000000000000003 a1 0000000000000000 vtime 25.7400
+TRACE boot_frame_check #1280 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 25.7400
+DMA: GIF 24576 kicks (19620178 qw)
+DMA: GIF 25600 kicks (20254698 qw)
+GS: frame 1292 saved as umd0:/gs_frame_1292.bmp
+DMA: GIF 26624 kicks (20889218 qw)
+DMA: GIF 27648 kicks (21522548 qw)
+DMA: GIF 28672 kicks (22153812 qw)
+DMA: GIF 29696 kicks (22729332 qw)
+DMA: GIF 30720 kicks (23363846 qw)
+progress: real 34.3 s, vtime 26.980 s, frame 1349, backedges 3251217, syscalls 36500, hooks 1528, guest thread 1, hot loops: 0011ef98 91% 001fa214 4% 0010bea0 2% 001f8e78 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 31744 kicks (23998366 qw)
+DMA: GIF 32768 kicks (24632886 qw)
+DMA: GIF 33792 kicks (25267364 qw)
+DMA: GIF 34816 kicks (25899108 qw)
+DMA: GIF 35840 kicks (26528324 qw)
+AUTOPAD: VBlank 1400 press 0008
+AUTOPAD: VBlank 1401 game pad 0 pressed 00000008 held 00000008
+DMA: GIF 36864 kicks (27107514 qw)
+DMA: GIF 37888 kicks (27742034 qw)
+progress: real 37.3 s, vtime 28.440 s, frame 1422, backedges 3337274, syscalls 39660, hooks 1601, guest thread 1, hot loops: 0011ef98 86% 001fa214 8% 001f1328 2% 001f8e78 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 38912 kicks (28376554 qw)
+DMA: GIF 39936 kicks (29011074 qw)
+DMA: GIF 40960 kicks (29644404 qw)
+GS: frame 1442 saved as umd0:/gs_frame_1442.bmp
+DMA: GIF 41984 kicks (30275668 qw)
+DMA: GIF 43008 kicks (30851188 qw)
+DMA: GIF 44032 kicks (31485702 qw)
+DMA: GIF 45056 kicks (32120222 qw)
+progress: real 40.3 s, vtime 29.900 s, frame 1495, backedges 3425249, syscalls 42781, hooks 1674, guest thread 1, hot loops: 0011ef98 89% 001fa214 4% 0010bea0 2% 001f90d0 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 46080 kicks (32754742 qw)
+frame 1500 (vtime 30.00 s, host 40.5 s, switches 3003, syscalls 42976, main-loop iterations 0)
+DMA: GIF 47104 kicks (33389220 qw)
+GS: frame 1500 saved as umd0:/gs_frame_1500.bmp
+DMA: GIF 48128 kicks (34020964 qw)
+DMA: GIF 49152 kicks (34650180 qw)
+DMA: GIF 50176 kicks (35229370 qw)
+TRACE boot_frame_check #1536 enter a0 0000000000000003 a1 0000000000000000 vtime 30.8600
+TRACE boot_frame_check #1536 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 30.8600
+DMA: GIF 51200 kicks (35863890 qw)
+AUTOPAD: VBlank 1550 press 2000
+AUTOPAD: VBlank 1551 game pad 0 pressed 00002000 held 00002000
+DMA: GIF 52224 kicks (36498410 qw)
+DMA: GIF 53248 kicks (37132930 qw)
+progress: real 43.4 s, vtime 31.320 s, frame 1566, backedges 3518072, syscalls 45832, hooks 1745, guest thread 1, hot loops: 0011ef98 91% 0010bea0 3% 001fa214 2% 001f1328 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 54272 kicks (37767450 qw)
+DMA: GIF 55296 kicks (38338518 qw)
+DMA: GIF 56320 kicks (38973038 qw)
+GS: frame 1592 saved as umd0:/gs_frame_1592.bmp
+DMA: GIF 57344 kicks (39544106 qw)
+DMA: GIF 58368 kicks (40178626 qw)
+DMA: GIF 59392 kicks (40749694 qw)
+DMA: GIF 60416 kicks (41384166 qw)
+progress: real 46.4 s, vtime 32.780 s, frame 1639, backedges 3603998, syscalls 48969, hooks 1818, guest thread 1, hot loops: 0011ef98 92% 0010bea0 2% 001fa214 2% 001f1328 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 61440 kicks (41955282 qw)
+DMA: GIF 62464 kicks (42589706 qw)
+DMA: GIF 63488 kicks (43160870 qw)
+DMA: GIF 64512 kicks (43794194 qw)
+DMA: GIF 65536 kicks (44366458 qw)
+DMA: GIF 66560 kicks (44999254 qw)
+DMA: GIF 67584 kicks (45572046 qw)
+AUTOPAD: VBlank 1700 press 2000
+AUTOPAD: VBlank 1701 game pad 0 pressed 00002000 held 00002000
+DMA: GIF 68608 kicks (46203742 qw)
+progress: real 49.4 s, vtime 34.240 s, frame 1712, backedges 3698110, syscalls 52108, hooks 1891, guest thread 1, hot loops: 0011ef98 90% 001fa214 4% 0010bea0 1% 001f1328 1%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 69632 kicks (46837670 qw)
+DMA VIF1: kick 1 chcr 00000101 mode 0 madr 01fffc60 qwc 7 tadr 00000000
+GS: frame 1742 saved as umd0:/gs_frame_1742.bmp
+frame 1750 (vtime 35.00 s, host 52.2 s, switches 3474, syscalls 53136, main-loop iterations 0)
+progress: real 52.4 s, vtime 35.028 s, frame 1751, backedges 5388985, syscalls 53138, hooks 1915, guest thread 1, hot loops: 00262c40 70% 0011ef98 27% 001fa214 0% 0010bea0 0%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 55.4 s, vtime 35.513 s, frame 1775, backedges 7858675, syscalls 53162, hooks 1915, guest thread 1, hot loops: 00262c40 100%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 58.5 s, vtime 36.000 s, frame 1800, backedges 10333604, syscalls 53187, hooks 1915, guest thread 1, hot loops: 00262c40 100%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #1800 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 1800: GIF feeds +66302, GIFtags +92361, uploads +12582, primitives +60014, GE draws +60014
+GS: frame 1800 saved as umd0:/gs_frame_1800.bmp
+clock watch 60 s t=60.47 s: scePower cpu 333 / bus 166 MHz, PLL not read (emulator)
+progress: real 61.5 s, vtime 36.474 s, frame 1823, backedges 12743729, syscalls 53210, hooks 1915, guest thread 1, hot loops: 00262c40 100%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 64.5 s, vtime 36.961 s, frame 1848, backedges 15216866, syscalls 53235, hooks 1915, guest thread 1, hot loops: 00262c40 100%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 67.5 s, vtime 37.447 s, frame 1872, backedges 17688594, syscalls 53259, hooks 1915, guest thread 1, hot loops: 00262c40 100%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+progress: real 70.5 s, vtime 37.933 s, frame 1896, backedges 20163322, syscalls 53283, hooks 1915, guest thread 1, hot loops: 00262c40 100%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+MILESTONE boot_state_step (0010a0e0) entered (vtime 38.000 s, frame 1900, host 71.0 s, thread 1)
+MILESTONE boot_state_step (0010a0e0) returned v0=004dd268 (vtime 38.000 s, frame 1900, host 71.0 s, thread 1)
+AddDmacHandler(ch 1, 00121fb8, next 0, arg 00000001) = 4
+AddDmacHandler(ch 2, 00121fb8, next 0, arg 00000001) = 5
+DMA VIF0: mode 1 madr 00000000 qwc 0 tadr 00274c50
+VIF0: tag at 00274c50 = 000000007000004b (qwc 75 id 7 addr 00000000)
+VIF0: 1208 bytes of VIF codes
+VIF0: MPG 113 instructions at 0 -> micro memory 904 bytes
+DMA VIF1: kick 2 chcr 00000145 mode 1 madr 01fffcd0 qwc 0 tadr 0026f2f0
+DMA: GIF 70656 kicks (47956772 qw)
+TRACE file_load_request #8 enter a0 00000000002b91f0 a1 00000000009a0000 vtime 38.0430
+TRACE file_load_request #8 returns v0 0000000000000007 f0 0.5 (3f000000) a0-in? vtime 38.0430
+PACK: 0x1000c8 (buffer set-up after crt0) served by the pack, not the crt0 nop alias
+CD_HLE: sceCdRead lsn 72906 n 8 -> 009a0000 (KINGDOM.IMG)
+BOOT: frame 1894 state 3 (word 0x2b8350 = 1)
+CD_HLE: sceCdRead lsn 35935 n 114 -> 01ce0000 (KINGDOM.IMG)
+sceSifBindRpc(cd 003de5c0, rpc 00000011) -> server 000f80c0
+SND_HLE: pending-request counter 3 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 72914 n 615 -> 009a2200 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 73529 n 293 -> 00b9ca80 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 75738 n 102 -> 00b9ca80 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 25274 n 241 -> 01ce0000 (KINGDOM.IMG)
+SND_HLE: pending-request counter 2 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 24801 n 234 -> 01ce0000 (KINGDOM.IMG)
+SND_HLE: pending-request counter 2 cleared (boot state 3)
+call target 001223e0 is inside the nop padding of fn_00122030 - entered there (discovery: entry 001223e0 missing)
+CD_HLE: sceCdRead lsn 429228 n 20 -> 019a0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 429248 n 1 -> 019b3b00 (KINGDOM.IMG)
+progress: real 73.6 s, vtime 38.680 s, frame 1934, backedges 24337573, syscalls 54694, hooks 2164, guest thread 1, hot loops: 0011ef98 53% 00262c40 13% 0011fed0 9% 0011ff00 9%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+CD_HLE: sceCdRead lsn 429249 n 19 -> 01960000 (KINGDOM.IMG)
+DMA: GIF 71680 kicks (49072886 qw)
+CD_HLE: sceCdRead lsn 429268 n 1 -> 01970980 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 429269 n 21 -> 01920000 (KINGDOM.IMG)
+TRACE file_queue_add #256 enter a0 00000000004f4520 a1 0000000000011363 vtime 38.9203
+TRACE file_queue_add #256 returns v0 00000000004f4570 f0 36 (42100000) a0-in? vtime 38.9203
+CD_HLE: sceCdRead lsn 429290 n 1 -> 01931f00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 488557 n 323 -> 019e0000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 488880 n 2 -> 01af0f80 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 436352 n 160 -> 00fe0000 (KINGDOM.IMG)
+DMA: GIF 72704 kicks (49773530 qw)
+CD_HLE: sceCdRead lsn 436512 n 791 -> 01067b80 (KINGDOM.IMG)
+SND_HLE: pending-request counter 1 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 551984 n 15 -> 00720000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 551836 n 25 -> 0073b800 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 552201 n 19 -> 0075fc00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 551926 n 15 -> 00784000 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 552050 n 34 -> 00799400 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 552138 n 19 -> 007b4c00 (KINGDOM.IMG)
+DMA: GIF 73728 kicks (50203174 qw)
+CD_HLE: sceCdRead lsn 551808 n 28 -> 007d2c00 (KINGDOM.IMG)
+CD_HLE: sceCdRead lsn 557164 n 16 -> 006a0000 (KINGDOM.IMG)
+SND_HLE: pending-request counter 2 cleared (boot state 3)
+CD_HLE: sceCdRead lsn 557180 n 28 -> 006a0000 (KINGDOM.IMG)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0000 0.0000 0.0000): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0001 -0.0851 1.5708): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0000 1.5708 1.5708): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+VU0_HLE: VCALLMS 0000 at 00163d60 (in 0.0000 1.5708 1.4835): rows |1.0000| |1.0000| |1.0000| (rotation: 1)
+call target 00163cbc is inside the nop padding of fn_001638c8 - entered there (discovery: entry 00163cbc missing)
+DMA VIF1: kick 3 chcr 00000145 mode 1 madr 01fffcd0 qwc 0 tadr 0048e800
+DMA VIF1: kick 4 chcr 00000145 mode 1 madr 01fffcd0 qwc 0 tadr 0048e8d0
+DMA VIF1: kick 5 chcr 00000145 mode 1 madr 01fffcd0 qwc 0 tadr 0048dc50
+DMA VIF1: kick 6 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0046fee0
+CD_HLE: sceCdRead lsn 41669 n 229 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 41669 into the overlay window: not a known overlay (overlay 1 stays selected)
+frame 2000 (vtime 40.00 s, host 76.5 s, switches 3675, syscalls 58355, main-loop iterations 0)
+DMA VIF1: kick 7 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f370
+DMA VIF1: kick 8 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f890
+DMA VIF1: kick 9 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 00fe3960
+DMA VIF1: kick 10 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f370
+DMA VIF1: kick 11 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f890
+DMA VIF1: kick 12 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 00ff6cd0
+DMA VIF1: kick 13 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f370
+DMA VIF1: kick 14 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f890
+DMA VIF1: kick 15 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 00fff1b0
+DMA VIF1: kick 16 chcr 00000105 mode 1 madr 01fffcd0 qwc 0 tadr 0026f370
+progress: real 76.6 s, vtime 40.000 s, frame 2000, backedges 29716852, syscalls 58549, hooks 2527, guest thread 1, hot loops: 0011ef98 49% 0011ff00 13% 0011fed0 12% 001eecc0 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #512 enter a0 00000000004f0510 a1 0000000000004e20 vtime 40.0405
+TRACE file_queue_add #512 returns v0 00000000004f0540 f0 0 (00000000) a0-in? vtime 40.0405
+CD_HLE: sceCdRead lsn 41669 n 229 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 41669 into the overlay window: not a known overlay (overlay 1 stays selected)
+DMA: GIF 74752 kicks (50497646 qw)
+CD_HLE: sceCdRead lsn 31438 n 4 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 31438 into the overlay window: not a known overlay (overlay 1 stays selected)
+CD_HLE: sceCdRead lsn 31442 n 3 -> 00f20000 (KINGDOM.IMG)
+OV_HLE: read lsn 31442 into the overlay window: not a known overlay (overlay 1 stays selected)
+GE: frame buffer bp 14848 -> VRAM surface 0
+GE: frame buffer bp 13824 -> VRAM surface 0
+GE: frame buffer bp 14848 -> VRAM surface 0
+GE: frame buffer bp 13824 -> VRAM surface 0
+CD_HLE: sceCdRead lsn 103843 n 63 -> 01de0000 (KINGDOM.IMG)
+GE: frame buffer bp 14848 -> VRAM surface 0
+GE: frame buffer bp 13824 -> VRAM surface 0
+GE: frame buffer bp 14848 -> VRAM surface 0
+GE: frame buffer bp 13824 -> VRAM surface 0
+TRACE file_queue_add #768 enter a0 00000000004f4520 a1 0000000000004e21 vtime 40.4006
+TRACE file_queue_add #768 returns v0 00000000004f45b0 f0 606.691 (4417ac40) a0-in? vtime 40.4006
+CD_HLE: sceCdRead lsn 75840 n 164 -> 01ce0000 (KINGDOM.IMG)
+TRACE boot_frame_check #1792 enter a0 0000000000000003 a1 0000000000000000 vtime 40.4400
+TRACE boot_frame_check #1792 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 40.4400
+GE: frame buffer bp 14848 -> VRAM surface 0
+GE: frame buffer bp 13824 -> VRAM surface 0
+DMA: GIF 75776 kicks (50765372 qw)
+CD_HLE: sceCdRead lsn 96787 n 17 -> 00f20000 (KINGDOM.IMG)
+MILESTONE overlay dkmovie.x loaded (id 2, translated) (vtime 40.521 s, frame 2026, host 77.4 s, thread 3)
+SND_HLE: fno 29 send 0062d980/8192 [00000000 00000002 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 22 send 0062d980/8192 [00000000 00000002 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 50 send 0062d980/8192 [00000000 00000001 00639980 00000000] recv 0062d980/8192
+SND_HLE: fno 23 send 0062d980/8192 [ffffffff 00000001 00639980 00000000] recv 0062d980/8192
+GE: frame buffer bp 4480 -> VRAM surface 0
+host stack of 64 KB at 0xbe80000 (game thread stack pool, 832 KB left)
+TASK_HLE: task 013a0030 -> host coroutine 0 (entry 0024ab9c, guest sp 013b0310, priority 0)
+CD_HLE: sceCdRead lsn 722548 n 1 -> 013fef80 (KINGDOM.IMG)
+TASK_HLE: yield (0x24ae78) served by the pack
+host stack of 64 KB at 0xbe90000 (game thread stack pool, 768 KB left)
+TASK_HLE: task 013b0350 -> host coroutine 1 (entry 0024ab9c, guest sp 013c0630, priority 0)
+MOVIE_HLE: game movie (context 013c1000, flags 00000102): ended (flag 0x40000, vtime 40.580)
+MOVIE_HLE: movie skipped (flags 663a48 ffffffff 663a4c ffffffff -> 1 / 0, vtime 40.580)
+CD_HLE: sceCdRead lsn 722549 n 11 -> 013fef80 (KINGDOM.IMG)
+SND_HLE: fno 36 send 0062d980/8192 [00000009 00000001 00639980 00000000] recv 0062d980/8192
+MOVIE_HLE: movie skipped (flags 663a48 ffffffff 663a4c ffffffff -> 1 / 0, vtime 40.620)
+DMA: GIF 76800 kicks (51061300 qw)
+TRACE file_queue_add #1024 enter a0 00000000004f0510 a1 000000000000271a vtime 41.0802
+TRACE file_queue_add #1024 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 41.0802
+DMA: GIF 77824 kicks (51372238 qw)
+TRACE file_queue_add #1280 enter a0 00000000004f0510 a1 0000000000002724 vtime 41.8002
+TRACE file_queue_add #1280 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 41.8002
+DMA: GIF 78848 kicks (51672506 qw)
+GS: frame 2100 saved as umd0:/gs_frame_2100.bmp
+DMA: GIF 79872 kicks (51969412 qw)
+TRACE file_queue_add #1536 enter a0 00000000004f0510 a1 000000000000b1bb vtime 42.5202
+TRACE file_queue_add #1536 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 42.5202
+DMA: GIF 80896 kicks (52265416 qw)
+progress: real 79.6 s, vtime 43.000 s, frame 2150, backedges 31519764, syscalls 71851, hooks 3847, guest thread 1, hot loops: 00164850 19% 0011ef98 16% 001eecc0 5% 00116248 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 81920 kicks (52576348 qw)
+TRACE file_queue_add #1792 enter a0 00000000004f4520 a1 000000000000271a vtime 43.2802
+TRACE file_queue_add #1792 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 43.2802
+DMA: GIF 82944 kicks (52876622 qw)
+TRACE file_queue_add #2048 enter a0 00000000004f4520 a1 0000000000002724 vtime 44.0002
+TRACE file_queue_add #2048 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 44.0002
+DMA: GIF 83968 kicks (53173586 qw)
+DMA: GIF 84992 kicks (53469590 qw)
+TRACE file_queue_add #2304 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 44.7202
+TRACE file_queue_add #2304 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 44.7202
+frame 2250 (vtime 45.00 s, host 81.2 s, switches 4175, syscalls 79133, main-loop iterations 0)
+DMA: GIF 86016 kicks (53780458 qw)
+TRACE file_queue_add #2560 enter a0 00000000004f4520 a1 0000000000011363 vtime 45.4404
+TRACE file_queue_add #2560 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 45.4404
+DMA: GIF 87040 kicks (54081756 qw)
+DMA: VIF1 1024 kicks (7 qw)
+DMA: GIF 88064 kicks (54377702 qw)
+TRACE file_queue_add #2816 enter a0 00000000004f0510 a1 000000000000271a vtime 46.2002
+TRACE file_queue_add #2816 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 46.2002
+DMA: GIF 89088 kicks (54673706 qw)
+progress: real 82.6 s, vtime 46.760 s, frame 2338, backedges 32986486, syscalls 85575, hooks 5257, guest thread 1, hot loops: 0011ef98 30% 00164850 30% 00263b54 7% 00263ff8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 90112 kicks (54984568 qw)
+TRACE file_queue_add #3072 enter a0 00000000004f0510 a1 0000000000002724 vtime 46.9202
+TRACE file_queue_add #3072 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 46.9202
+DMA: GIF 91136 kicks (55285872 qw)
+TRACE file_queue_add #3328 enter a0 00000000004f0510 a1 000000000000b1bb vtime 47.6402
+TRACE file_queue_add #3328 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 47.6402
+DMA: GIF 92160 kicks (55581876 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #2400 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 2400: GIF feeds +22347, GIFtags +25737, uploads +8094, primitives +8174, GE draws +8174
+GS: frame 2400 saved as umd0:/gs_frame_2400.bmp
+DMA: GIF 93184 kicks (55877880 qw)
+TRACE file_queue_add #3584 enter a0 00000000004f4520 a1 000000000000271a vtime 48.4002
+TRACE file_queue_add #3584 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 48.4002
+DMA: GIF 94208 kicks (56188678 qw)
+DMA: GIF 95232 kicks (56490238 qw)
+TRACE file_queue_add #3840 enter a0 00000000004f4520 a1 0000000000002724 vtime 49.1202
+TRACE file_queue_add #3840 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 49.1202
+DMA: GIF 96256 kicks (56785992 qw)
+TRACE file_queue_add #4096 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 49.8402
+TRACE file_queue_add #4096 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 49.8402
+DMA: GIF 97280 kicks (57081996 qw)
+frame 2500 (vtime 50.00 s, host 85.3 s, switches 4675, syscalls 97383, main-loop iterations 0)
+progress: real 85.7 s, vtime 50.400 s, frame 2520, backedges 34410075, syscalls 98936, hooks 6633, guest thread 1, hot loops: 00164850 29% 0011ef98 19% 00182388 17% 001eecc0 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 98304 kicks (57392788 qw)
+TRACE file_queue_add #4352 enter a0 00000000004f4520 a1 0000000000011363 vtime 50.5604
+TRACE file_queue_add #4352 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 50.5604
+TRACE boot_frame_check #2048 enter a0 0000000000000003 a1 0000000000000000 vtime 50.6800
+TRACE boot_frame_check #2048 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 50.6800
+DMA: GIF 99328 kicks (57694354 qw)
+TRACE file_queue_add #4608 enter a0 00000000004f0510 a1 000000000000271a vtime 51.3202
+TRACE file_queue_add #4608 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 51.3202
+DMA: GIF 100352 kicks (57990166 qw)
+DMA: GIF 101376 kicks (58286170 qw)
+TRACE file_queue_add #4864 enter a0 00000000004f0510 a1 0000000000002724 vtime 52.0402
+TRACE file_queue_add #4864 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 52.0402
+DMA: GIF 102400 kicks (58596898 qw)
+DMA: GIF 103424 kicks (58898976 qw)
+TRACE file_queue_add #5120 enter a0 00000000004f0510 a1 000000000000b1bb vtime 52.7602
+TRACE file_queue_add #5120 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 52.7602
+DMA: GIF 104448 kicks (59194282 qw)
+TRACE file_queue_add #5376 enter a0 00000000004f4520 a1 000000000000271a vtime 53.5202
+TRACE file_queue_add #5376 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 53.5202
+DMA: GIF 105472 kicks (59490280 qw)
+DMA: GIF 106496 kicks (59801008 qw)
+progress: real 88.7 s, vtime 54.160 s, frame 2708, backedges 35871552, syscalls 112567, hooks 8031, guest thread 3, hot loops: 00164850 26% 0011ef98 16% 001822e0 7% 00182388 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 2700 saved as umd0:/gs_frame_2700.bmp
+TRACE file_queue_add #5632 enter a0 00000000004f4520 a1 0000000000002724 vtime 54.2402
+TRACE file_queue_add #5632 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 54.2402
+DMA: GIF 107520 kicks (60103092 qw)
+DMA: GIF 108544 kicks (60398456 qw)
+TRACE file_queue_add #5888 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 54.9602
+TRACE file_queue_add #5888 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 54.9602
+frame 2750 (vtime 55.00 s, host 89.4 s, switches 5175, syscalls 115633, main-loop iterations 0)
+DMA: GIF 109568 kicks (60694390 qw)
+TRACE file_queue_add #6144 enter a0 00000000004f4520 a1 0000000000011363 vtime 55.6804
+TRACE file_queue_add #6144 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 55.6804
+DMA: VIF1 2048 kicks (7 qw)
+DMA: GIF 110592 kicks (61005118 qw)
+DMA: GIF 111616 kicks (61307266 qw)
+TRACE file_queue_add #6400 enter a0 00000000004f0510 a1 000000000000271a vtime 56.4402
+TRACE file_queue_add #6400 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 56.4402
+DMA: GIF 112640 kicks (61602572 qw)
+TRACE file_queue_add #6656 enter a0 00000000004f0510 a1 0000000000002724 vtime 57.1602
+TRACE file_queue_add #6656 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 57.1602
+DMA: GIF 113664 kicks (61898500 qw)
+DMA: GIF 114688 kicks (62209228 qw)
+progress: real 91.7 s, vtime 57.840 s, frame 2892, backedges 37307961, syscalls 126017, hooks 9412, guest thread 1, hot loops: 00164850 34% 0011ef98 27% 00165b20 4% 00263ff8 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #6912 enter a0 00000000004f0510 a1 000000000000b1bb vtime 57.8802
+TRACE file_queue_add #6912 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 57.8802
+DMA: GIF 115712 kicks (62511382 qw)
+DMA: GIF 116736 kicks (62806746 qw)
+TRACE file_queue_add #7168 enter a0 00000000004f4520 a1 000000000000271a vtime 58.6402
+TRACE file_queue_add #7168 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 58.6402
+DMA: GIF 117760 kicks (63102610 qw)
+TRACE file_queue_add #7424 enter a0 00000000004f4520 a1 0000000000002724 vtime 59.3602
+TRACE file_queue_add #7424 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 59.3602
+DMA: GIF 118784 kicks (63413344 qw)
+DMA: GIF 119808 kicks (63715748 qw)
+frame 3000 (vtime 60.00 s, host 93.4 s, switches 5675, syscalls 133883, main-loop iterations 0)
+TRACE file_queue_add #7680 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 60.0802
+TRACE file_queue_add #7680 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 60.0802
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #3000 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 3000: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 3000 saved as umd0:/gs_frame_3000.bmp
+DMA: GIF 120832 kicks (64010862 qw)
+DMA: GIF 121856 kicks (64306720 qw)
+TRACE file_queue_add #7936 enter a0 00000000004f4520 a1 0000000000011363 vtime 60.8004
+TRACE file_queue_add #7936 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 60.8004
+TRACE boot_frame_check #2304 enter a0 0000000000000003 a1 0000000000000000 vtime 60.9200
+TRACE boot_frame_check #2304 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 60.9200
+DMA: GIF 122880 kicks (64620526 qw)
+progress: real 94.7 s, vtime 61.440 s, frame 3072, backedges 38718602, syscalls 139275, hooks 10773, guest thread 1, hot loops: 00164850 26% 0011ef98 19% 001824b8 7% 00182388 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #8192 enter a0 00000000004f0510 a1 000000000000271a vtime 61.5602
+TRACE file_queue_add #8192 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 61.5602
+DMA: GIF 123904 kicks (64919864 qw)
+DMA: GIF 124928 kicks (65215036 qw)
+TRACE file_queue_add #8448 enter a0 00000000004f0510 a1 0000000000002724 vtime 62.2802
+TRACE file_queue_add #8448 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 62.2802
+DMA: GIF 125952 kicks (65510830 qw)
+TRACE file_queue_add #8704 enter a0 00000000004f0510 a1 000000000000b1bb vtime 63.0002
+TRACE file_queue_add #8704 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 63.0002
+DMA: GIF 126976 kicks (65824642 qw)
+DMA: GIF 128000 kicks (66124038 qw)
+TRACE file_queue_add #8960 enter a0 00000000004f4520 a1 000000000000271a vtime 63.7602
+TRACE file_queue_add #8960 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 63.7602
+DMA: GIF 129024 kicks (66419146 qw)
+DMA: GIF 130048 kicks (66714940 qw)
+TRACE file_queue_add #9216 enter a0 00000000004f4520 a1 0000000000002724 vtime 64.4802
+TRACE file_queue_add #9216 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 64.4802
+DMA: GIF 131072 kicks (67029008 qw)
+frame 3250 (vtime 65.00 s, host 97.5 s, switches 6175, syscalls 152133, main-loop iterations 0)
+TRACE file_queue_add #9472 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 65.2002
+TRACE file_queue_add #9472 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 65.2002
+progress: real 97.7 s, vtime 65.200 s, frame 3260, backedges 40181689, syscalls 152881, hooks 12181, guest thread 1, hot loops: 00164850 27% 0011ef98 20% 00182388 14% 001eecc0 5%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 132096 kicks (67328154 qw)
+DMA: GIF 133120 kicks (67623262 qw)
+TRACE file_queue_add #9728 enter a0 00000000004f4520 a1 0000000000011363 vtime 65.9205
+TRACE file_queue_add #9728 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 65.9205
+DMA: VIF1 3072 kicks (7 qw)
+GS: frame 3300 saved as umd0:/gs_frame_3300.bmp
+DMA: GIF 134144 kicks (67919050 qw)
+DMA: GIF 135168 kicks (68233124 qw)
+TRACE file_queue_add #9984 enter a0 00000000004f0510 a1 000000000000271a vtime 66.6802
+TRACE file_queue_add #9984 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 66.6802
+DMA: GIF 136192 kicks (68532328 qw)
+TRACE file_queue_add #10240 enter a0 00000000004f0510 a1 0000000000002724 vtime 67.4002
+TRACE file_queue_add #10240 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 67.4002
+DMA: GIF 137216 kicks (68827628 qw)
+DMA: GIF 138240 kicks (69123160 qw)
+TRACE file_queue_add #10496 enter a0 00000000004f0510 a1 000000000000b1bb vtime 68.1202
+TRACE file_queue_add #10496 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 68.1202
+DMA: GIF 139264 kicks (69437490 qw)
+TRACE file_queue_add #10752 enter a0 00000000004f4520 a1 000000000000271a vtime 68.8802
+TRACE file_queue_add #10752 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 68.8802
+DMA: GIF 140288 kicks (69736444 qw)
+progress: real 100.8 s, vtime 68.880 s, frame 3444, backedges 41619154, syscalls 166429, hooks 13563, guest thread 1, hot loops: 00164850 28% 00182388 20% 0011ef98 18% 001eecc0 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 141312 kicks (70031744 qw)
+TRACE file_queue_add #11008 enter a0 00000000004f4520 a1 0000000000002724 vtime 69.6002
+TRACE file_queue_add #11008 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 69.6002
+DMA: GIF 142336 kicks (70327270 qw)
+frame 3500 (vtime 70.00 s, host 101.6 s, switches 6675, syscalls 170383, main-loop iterations 0)
+DMA: GIF 143360 kicks (70641606 qw)
+TRACE file_queue_add #11264 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 70.3202
+TRACE file_queue_add #11264 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 70.3202
+DMA: GIF 144384 kicks (70940618 qw)
+TRACE file_queue_add #11520 enter a0 00000000004f4520 a1 0000000000011363 vtime 71.0405
+TRACE file_queue_add #11520 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 71.0405
+DMA: GIF 145408 kicks (71236366 qw)
+TRACE boot_frame_check #2560 enter a0 0000000000000003 a1 0000000000000000 vtime 71.1600
+TRACE boot_frame_check #2560 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 71.1600
+DMA: GIF 146432 kicks (71531386 qw)
+TRACE file_queue_add #11776 enter a0 00000000004f0510 a1 000000000000271a vtime 71.8002
+TRACE file_queue_add #11776 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 71.8002
+DMA: GIF 147456 kicks (71846228 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #3600 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 3600: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 3600 saved as umd0:/gs_frame_3600.bmp
+DMA: GIF 148480 kicks (72144734 qw)
+TRACE file_queue_add #12032 enter a0 00000000004f0510 a1 0000000000002724 vtime 72.5202
+TRACE file_queue_add #12032 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 72.5202
+progress: real 103.8 s, vtime 72.520 s, frame 3626, backedges 43039211, syscalls 179696, hooks 14928, guest thread 1, hot loops: 00164850 30% 0011ef98 28% 00263b54 5% 00116248 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 149504 kicks (72440482 qw)
+TRACE file_queue_add #12288 enter a0 00000000004f0510 a1 000000000000b1bb vtime 73.2402
+TRACE file_queue_add #12288 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 73.2402
+DMA: GIF 150528 kicks (72751880 qw)
+DMA: GIF 151552 kicks (73050344 qw)
+TRACE file_queue_add #12544 enter a0 00000000004f4520 a1 000000000000271a vtime 74.0002
+TRACE file_queue_add #12544 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 74.0002
+DMA: GIF 152576 kicks (73348908 qw)
+TRACE file_queue_add #12800 enter a0 00000000004f4520 a1 0000000000002724 vtime 74.7202
+TRACE file_queue_add #12800 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 74.7202
+DMA: GIF 153600 kicks (73644848 qw)
+frame 3750 (vtime 75.00 s, host 105.7 s, switches 7175, syscalls 188633, main-loop iterations 0)
+DMA: GIF 154624 kicks (73955990 qw)
+TRACE file_queue_add #13056 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 75.4402
+TRACE file_queue_add #13056 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 75.4402
+DMA: GIF 155648 kicks (74254710 qw)
+DMA: GIF 156672 kicks (74553024 qw)
+TRACE file_queue_add #13312 enter a0 00000000004f4520 a1 0000000000011363 vtime 76.1604
+TRACE file_queue_add #13312 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 76.1604
+progress: real 106.8 s, vtime 76.280 s, frame 3814, backedges 44506879, syscalls 193441, hooks 16338, guest thread 1, hot loops: 00164850 31% 0011ef98 23% 00263ff8 4% 001824b8 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: VIF1 4096 kicks (7 qw)
+DMA: GIF 157696 kicks (74848964 qw)
+TRACE file_queue_add #13568 enter a0 00000000004f0510 a1 000000000000271a vtime 76.9202
+TRACE file_queue_add #13568 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 76.9202
+DMA: GIF 158720 kicks (75160100 qw)
+DMA: GIF 159744 kicks (75458826 qw)
+TRACE file_queue_add #13824 enter a0 00000000004f0510 a1 0000000000002724 vtime 77.6402
+TRACE file_queue_add #13824 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 77.6402
+DMA: GIF 160768 kicks (75757198 qw)
+GS: frame 3900 saved as umd0:/gs_frame_3900.bmp
+DMA: GIF 161792 kicks (76053202 qw)
+TRACE file_queue_add #14080 enter a0 00000000004f0510 a1 000000000000b1bb vtime 78.3602
+TRACE file_queue_add #14080 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 78.3602
+DMA: GIF 162816 kicks (76364210 qw)
+TRACE file_queue_add #14336 enter a0 00000000004f4520 a1 000000000000271a vtime 79.1202
+TRACE file_queue_add #14336 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 79.1202
+DMA: GIF 163840 kicks (76663448 qw)
+DMA: GIF 164864 kicks (76961314 qw)
+TRACE file_queue_add #14592 enter a0 00000000004f4520 a1 0000000000002724 vtime 79.8402
+TRACE file_queue_add #14592 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 79.8402
+frame 4000 (vtime 80.00 s, host 109.8 s, switches 7675, syscalls 206883, main-loop iterations 0)
+progress: real 109.8 s, vtime 80.000 s, frame 4000, backedges 45952240, syscalls 206901, hooks 17722, guest thread 1, hot loops: 00164850 29% 0011ef98 27% 00263b54 7% 00182388 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 165888 kicks (77257318 qw)
+TRACE file_queue_add #14848 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 80.5602
+TRACE file_queue_add #14848 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 80.5602
+DMA: GIF 166912 kicks (77568320 qw)
+DMA: GIF 167936 kicks (77867564 qw)
+TRACE file_queue_add #15104 enter a0 00000000004f4520 a1 0000000000011363 vtime 81.2804
+TRACE file_queue_add #15104 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 81.2804
+TRACE boot_frame_check #2816 enter a0 0000000000000003 a1 0000000000000000 vtime 81.4000
+TRACE boot_frame_check #2816 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 81.4000
+DMA: GIF 168960 kicks (78165488 qw)
+DMA: GIF 169984 kicks (78461492 qw)
+TRACE file_queue_add #15360 enter a0 00000000004f0510 a1 000000000000271a vtime 82.0402
+TRACE file_queue_add #15360 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 82.0402
+DMA: GIF 171008 kicks (78772430 qw)
+TRACE file_queue_add #15616 enter a0 00000000004f0510 a1 0000000000002724 vtime 82.7602
+TRACE file_queue_add #15616 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 82.7602
+DMA: GIF 172032 kicks (79072698 qw)
+DMA: GIF 173056 kicks (79369604 qw)
+TRACE file_queue_add #15872 enter a0 00000000004f0510 a1 000000000000b1bb vtime 83.4802
+TRACE file_queue_add #15872 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 83.4802
+DMA: GIF 174080 kicks (79665608 qw)
+progress: real 112.9 s, vtime 83.720 s, frame 4186, backedges 47407970, syscalls 220584, hooks 19128, guest thread 1, hot loops: 00164850 26% 0011ef98 18% 00182388 8% 001822e0 5%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #4200 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 4200: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 4200 saved as umd0:/gs_frame_4200.bmp
+DMA: GIF 175104 kicks (79976540 qw)
+TRACE file_queue_add #16128 enter a0 00000000004f4520 a1 000000000000271a vtime 84.2402
+TRACE file_queue_add #16128 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 84.2402
+DMA: GIF 176128 kicks (80276814 qw)
+TRACE file_queue_add #16384 enter a0 00000000004f4520 a1 0000000000002724 vtime 84.9602
+TRACE file_queue_add #16384 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 84.9602
+frame 4250 (vtime 85.00 s, host 113.9 s, switches 8175, syscalls 225133, main-loop iterations 0)
+DMA: GIF 177152 kicks (80573778 qw)
+DMA: GIF 178176 kicks (80869782 qw)
+TRACE file_queue_add #16640 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 85.6802
+TRACE file_queue_add #16640 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 85.6802
+DMA: GIF 179200 kicks (81180650 qw)
+TRACE file_queue_add #16896 enter a0 00000000004f4520 a1 0000000000011363 vtime 86.4004
+TRACE file_queue_add #16896 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 86.4004
+DMA: GIF 180224 kicks (81481948 qw)
+DMA: VIF1 5120 kicks (7 qw)
+DMA: GIF 181248 kicks (81777894 qw)
+TRACE file_queue_add #17152 enter a0 00000000004f0510 a1 000000000000271a vtime 87.1602
+TRACE file_queue_add #17152 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 87.1602
+DMA: GIF 182272 kicks (82073898 qw)
+progress: real 115.9 s, vtime 87.360 s, frame 4368, backedges 48829272, syscalls 233883, hooks 20493, guest thread 1, hot loops: 00164850 28% 0011ef98 25% 00182388 8% 0010bea0 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 183296 kicks (82384760 qw)
+TRACE file_queue_add #17408 enter a0 00000000004f0510 a1 0000000000002724 vtime 87.8802
+TRACE file_queue_add #17408 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 87.8802
+DMA: GIF 184320 kicks (82686064 qw)
+TRACE file_queue_add #17664 enter a0 00000000004f0510 a1 000000000000b1bb vtime 88.6002
+TRACE file_queue_add #17664 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 88.6002
+DMA: GIF 185344 kicks (82982068 qw)
+DMA: GIF 186368 kicks (83278072 qw)
+TRACE file_queue_add #17920 enter a0 00000000004f4520 a1 000000000000271a vtime 89.3602
+TRACE file_queue_add #17920 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 89.3602
+DMA: GIF 187392 kicks (83588870 qw)
+frame 4500 (vtime 90.00 s, host 117.9 s, switches 8675, syscalls 243383, main-loop iterations 0)
+DMA: GIF 188416 kicks (83890430 qw)
+TRACE file_queue_add #18176 enter a0 00000000004f4520 a1 0000000000002724 vtime 90.0802
+TRACE file_queue_add #18176 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 90.0802
+GS: frame 4500 saved as umd0:/gs_frame_4500.bmp
+DMA: GIF 189440 kicks (84186184 qw)
+TRACE file_queue_add #18432 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 90.8002
+TRACE file_queue_add #18432 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 90.8002
+DMA: GIF 190464 kicks (84482188 qw)
+progress: real 118.9 s, vtime 91.080 s, frame 4554, backedges 50274348, syscalls 247343, hooks 21877, guest thread 1, hot loops: 00164850 31% 0011ef98 28% 00182388 11% 00263b54 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 191488 kicks (84792980 qw)
+TRACE file_queue_add #18688 enter a0 00000000004f4520 a1 0000000000011363 vtime 91.5204
+TRACE file_queue_add #18688 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 91.5204
+TRACE boot_frame_check #3072 enter a0 0000000000000003 a1 0000000000000000 vtime 91.6400
+TRACE boot_frame_check #3072 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 91.6400
+DMA: GIF 192512 kicks (85094546 qw)
+TRACE file_queue_add #18944 enter a0 00000000004f0510 a1 000000000000271a vtime 92.2802
+TRACE file_queue_add #18944 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 92.2802
+DMA: GIF 193536 kicks (85390358 qw)
+DMA: GIF 194560 kicks (85686362 qw)
+TRACE file_queue_add #19200 enter a0 00000000004f0510 a1 0000000000002724 vtime 93.0002
+TRACE file_queue_add #19200 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 93.0002
+DMA: GIF 195584 kicks (85997090 qw)
+DMA: GIF 196608 kicks (86299168 qw)
+TRACE file_queue_add #19456 enter a0 00000000004f0510 a1 000000000000b1bb vtime 93.7202
+TRACE file_queue_add #19456 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 93.7202
+DMA: GIF 197632 kicks (86594474 qw)
+TRACE file_queue_add #19712 enter a0 00000000004f4520 a1 000000000000271a vtime 94.4802
+TRACE file_queue_add #19712 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 94.4802
+DMA: GIF 198656 kicks (86890472 qw)
+progress: real 121.9 s, vtime 94.840 s, frame 4742, backedges 51740669, syscalls 261067, hooks 23287, guest thread 1, hot loops: 00164850 26% 0011ef98 20% 00182388 9% 001824b8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+frame 4750 (vtime 95.00 s, host 122.0 s, switches 9175, syscalls 261633, main-loop iterations 0)
+DMA: GIF 199680 kicks (87201200 qw)
+TRACE file_queue_add #19968 enter a0 00000000004f4520 a1 0000000000002724 vtime 95.2002
+TRACE file_queue_add #19968 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 95.2002
+DMA: GIF 200704 kicks (87503284 qw)
+DMA: GIF 201728 kicks (87798648 qw)
+TRACE file_queue_add #20224 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 95.9202
+TRACE file_queue_add #20224 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 95.9202
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #4800 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 4800: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 4800 saved as umd0:/gs_frame_4800.bmp
+DMA: GIF 202752 kicks (88094582 qw)
+TRACE file_queue_add #20480 enter a0 00000000004f4520 a1 0000000000011363 vtime 96.6404
+TRACE file_queue_add #20480 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 96.6404
+DMA: VIF1 6144 kicks (7 qw)
+DMA: GIF 203776 kicks (88405310 qw)
+DMA: GIF 204800 kicks (88707458 qw)
+TRACE file_queue_add #20736 enter a0 00000000004f0510 a1 000000000000271a vtime 97.4002
+TRACE file_queue_add #20736 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 97.4002
+DMA: GIF 205824 kicks (89002764 qw)
+TRACE file_queue_add #20992 enter a0 00000000004f0510 a1 0000000000002724 vtime 98.1202
+TRACE file_queue_add #20992 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 98.1202
+DMA: GIF 206848 kicks (89298692 qw)
+progress: real 124.9 s, vtime 98.480 s, frame 4924, backedges 53158373, syscalls 274341, hooks 24651, guest thread 1, hot loops: 00164850 30% 0011ef98 23% 00182388 13% 00263b54 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 207872 kicks (89609420 qw)
+TRACE file_queue_add #21248 enter a0 00000000004f0510 a1 000000000000b1bb vtime 98.8402
+TRACE file_queue_add #21248 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 98.8402
+DMA: GIF 208896 kicks (89911574 qw)
+DMA: GIF 209920 kicks (90206938 qw)
+TRACE file_queue_add #21504 enter a0 00000000004f4520 a1 000000000000271a vtime 99.6002
+TRACE file_queue_add #21504 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 99.6002
+DMA: GIF 210944 kicks (90502802 qw)
+frame 5000 (vtime 100.00 s, host 126.2 s, switches 9675, syscalls 279883, main-loop iterations 0)
+TRACE file_queue_add #21760 enter a0 00000000004f4520 a1 0000000000002724 vtime 100.3202
+TRACE file_queue_add #21760 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 100.3202
+DMA: GIF 211968 kicks (90813536 qw)
+DMA: GIF 212992 kicks (91115940 qw)
+TRACE file_queue_add #22016 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 101.0402
+TRACE file_queue_add #22016 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 101.0402
+DMA: GIF 214016 kicks (91411054 qw)
+DMA: GIF 215040 kicks (91706912 qw)
+TRACE file_queue_add #22272 enter a0 00000000004f4520 a1 0000000000011363 vtime 101.7605
+TRACE file_queue_add #22272 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 101.7605
+TRACE boot_frame_check #3328 enter a0 0000000000000003 a1 0000000000000000 vtime 101.8800
+TRACE boot_frame_check #3328 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 101.8800
+progress: real 128.0 s, vtime 102.160 s, frame 5108, backedges 54595537, syscalls 287767, hooks 26031, guest thread 3, hot loops: 00164850 32% 0011ef98 23% 00165b20 5% 00166d90 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+GS: frame 5100 saved as umd0:/gs_frame_5100.bmp
+DMA: GIF 216064 kicks (92020718 qw)
+TRACE file_queue_add #22528 enter a0 00000000004f0510 a1 000000000000271a vtime 102.5202
+TRACE file_queue_add #22528 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 102.5202
+DMA: GIF 217088 kicks (92320056 qw)
+DMA: GIF 218112 kicks (92615228 qw)
+TRACE file_queue_add #22784 enter a0 00000000004f0510 a1 0000000000002724 vtime 103.2402
+TRACE file_queue_add #22784 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 103.2402
+DMA: GIF 219136 kicks (92911022 qw)
+TRACE file_queue_add #23040 enter a0 00000000004f0510 a1 000000000000b1bb vtime 103.9602
+TRACE file_queue_add #23040 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 103.9602
+DMA: GIF 220160 kicks (93224834 qw)
+DMA: GIF 221184 kicks (93524230 qw)
+TRACE file_queue_add #23296 enter a0 00000000004f4520 a1 000000000000271a vtime 104.7202
+TRACE file_queue_add #23296 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 104.7202
+DMA: GIF 222208 kicks (93819338 qw)
+frame 5250 (vtime 105.00 s, host 130.3 s, switches 10175, syscalls 298133, main-loop iterations 0)
+DMA: GIF 223232 kicks (94115132 qw)
+TRACE file_queue_add #23552 enter a0 00000000004f4520 a1 0000000000002724 vtime 105.4402
+TRACE file_queue_add #23552 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 105.4402
+DMA: GIF 224256 kicks (94429200 qw)
+progress: real 131.0 s, vtime 105.880 s, frame 5294, backedges 56047662, syscalls 301363, hooks 27427, guest thread 1, hot loops: 00164850 31% 0011ef98 25% 00116248 5% 00263ff8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #23808 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 106.1602
+TRACE file_queue_add #23808 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 106.1602
+DMA: GIF 225280 kicks (94728346 qw)
+DMA: GIF 226304 kicks (95023454 qw)
+TRACE file_queue_add #24064 enter a0 00000000004f4520 a1 0000000000011363 vtime 106.8805
+TRACE file_queue_add #24064 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 106.8805
+DMA: VIF1 7168 kicks (7 qw)
+DMA: GIF 227328 kicks (95319242 qw)
+DMA: GIF 228352 kicks (95633316 qw)
+TRACE file_queue_add #24320 enter a0 00000000004f0510 a1 000000000000271a vtime 107.6402
+TRACE file_queue_add #24320 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 107.6402
+DMA: GIF 229376 kicks (95932520 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #5400 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 5400: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 5400 saved as umd0:/gs_frame_5400.bmp
+TRACE file_queue_add #24576 enter a0 00000000004f0510 a1 0000000000002724 vtime 108.3602
+TRACE file_queue_add #24576 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 108.3602
+DMA: GIF 230400 kicks (96227820 qw)
+DMA: GIF 231424 kicks (96523352 qw)
+TRACE file_queue_add #24832 enter a0 00000000004f0510 a1 000000000000b1bb vtime 109.0802
+TRACE file_queue_add #24832 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 109.0802
+DMA: GIF 232448 kicks (96837682 qw)
+progress: real 134.0 s, vtime 109.520 s, frame 5476, backedges 57469020, syscalls 314649, hooks 28792, guest thread 1, hot loops: 00164850 28% 0011ef98 25% 00182388 11% 00263b54 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #25088 enter a0 00000000004f4520 a1 000000000000271a vtime 109.8402
+TRACE file_queue_add #25088 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 109.8402
+DMA: GIF 233472 kicks (97136636 qw)
+frame 5500 (vtime 110.00 s, host 134.4 s, switches 10675, syscalls 316383, main-loop iterations 0)
+DMA: GIF 234496 kicks (97431936 qw)
+TRACE file_queue_add #25344 enter a0 00000000004f4520 a1 0000000000002724 vtime 110.5602
+TRACE file_queue_add #25344 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 110.5602
+DMA: GIF 235520 kicks (97727462 qw)
+DMA: GIF 236544 kicks (98041798 qw)
+TRACE file_queue_add #25600 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 111.2802
+TRACE file_queue_add #25600 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 111.2802
+DMA: GIF 237568 kicks (98340810 qw)
+TRACE file_queue_add #25856 enter a0 00000000004f4520 a1 0000000000011363 vtime 112.0004
+TRACE file_queue_add #25856 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 112.0004
+DMA: GIF 238592 kicks (98636558 qw)
+TRACE boot_frame_check #3584 enter a0 0000000000000003 a1 0000000000000000 vtime 112.1200
+TRACE boot_frame_check #3584 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 112.1200
+DMA: GIF 239616 kicks (98931578 qw)
+TRACE file_queue_add #26112 enter a0 00000000004f0510 a1 000000000000271a vtime 112.7602
+TRACE file_queue_add #26112 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 112.7602
+DMA: GIF 240640 kicks (99246420 qw)
+progress: real 137.0 s, vtime 113.241 s, frame 5662, backedges 58927839, syscalls 328347, hooks 30201, guest thread 1, hot loops: 00164850 31% 0011ef98 30% 00263b54 8% 00182388 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 241664 kicks (99544926 qw)
+TRACE file_queue_add #26368 enter a0 00000000004f0510 a1 0000000000002724 vtime 113.4802
+TRACE file_queue_add #26368 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 113.4802
+DMA: GIF 242688 kicks (99840674 qw)
+GS: frame 5700 saved as umd0:/gs_frame_5700.bmp
+TRACE file_queue_add #26624 enter a0 00000000004f0510 a1 000000000000b1bb vtime 114.2002
+TRACE file_queue_add #26624 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 114.2002
+DMA: GIF 243712 kicks (100152072 qw)
+DMA: GIF 244736 kicks (100450536 qw)
+TRACE file_queue_add #26880 enter a0 00000000004f4520 a1 000000000000271a vtime 114.9602
+TRACE file_queue_add #26880 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 114.9602
+frame 5750 (vtime 115.00 s, host 138.5 s, switches 11175, syscalls 334633, main-loop iterations 0)
+DMA: GIF 245760 kicks (100749100 qw)
+TRACE file_queue_add #27136 enter a0 00000000004f4520 a1 0000000000002724 vtime 115.6802
+TRACE file_queue_add #27136 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 115.6802
+DMA: GIF 246784 kicks (101045040 qw)
+DMA: GIF 247808 kicks (101356182 qw)
+TRACE file_queue_add #27392 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 116.4002
+TRACE file_queue_add #27392 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 116.4002
+DMA: GIF 248832 kicks (101654902 qw)
+progress: real 140.0 s, vtime 116.960 s, frame 5848, backedges 60370140, syscalls 341805, hooks 31582, guest thread 1, hot loops: 00164850 26% 0011ef98 21% 00263b54 6% 00182388 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 249856 kicks (101953216 qw)
+TRACE file_queue_add #27648 enter a0 00000000004f4520 a1 0000000000011363 vtime 117.1204
+TRACE file_queue_add #27648 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 117.1204
+DMA: VIF1 8192 kicks (7 qw)
+DMA: GIF 250880 kicks (102249156 qw)
+TRACE file_queue_add #27904 enter a0 00000000004f0510 a1 000000000000271a vtime 117.8802
+TRACE file_queue_add #27904 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 117.8802
+DMA: GIF 251904 kicks (102560292 qw)
+DMA: GIF 252928 kicks (102859018 qw)
+TRACE file_queue_add #28160 enter a0 00000000004f0510 a1 0000000000002724 vtime 118.6002
+TRACE file_queue_add #28160 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 118.6002
+DMA: GIF 253952 kicks (103157390 qw)
+DMA: GIF 254976 kicks (103453394 qw)
+TRACE file_queue_add #28416 enter a0 00000000004f0510 a1 000000000000b1bb vtime 119.3202
+TRACE file_queue_add #28416 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 119.3202
+DMA: GIF 256000 kicks (103764402 qw)
+frame 6000 (vtime 120.00 s, host 142.5 s, switches 11675, syscalls 352883, main-loop iterations 0)
+TRACE file_queue_add #28672 enter a0 00000000004f4520 a1 000000000000271a vtime 120.0802
+TRACE file_queue_add #28672 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 120.0802
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #6000 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 6000: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 6000 saved as umd0:/gs_frame_6000.bmp
+DMA: GIF 257024 kicks (104063640 qw)
+progress: real 143.1 s, vtime 120.600 s, frame 6030, backedges 61790206, syscalls 355091, hooks 32947, guest thread 1, hot loops: 00164850 28% 0011ef98 22% 0010bea0 5% 001824b8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 258048 kicks (104361506 qw)
+TRACE file_queue_add #28928 enter a0 00000000004f4520 a1 0000000000002724 vtime 120.8002
+TRACE file_queue_add #28928 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 120.8002
+DMA: GIF 259072 kicks (104657510 qw)
+TRACE file_queue_add #29184 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 121.5202
+TRACE file_queue_add #29184 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 121.5202
+DMA: GIF 260096 kicks (104968512 qw)
+DMA: GIF 261120 kicks (105267756 qw)
+TRACE file_queue_add #29440 enter a0 00000000004f4520 a1 0000000000011363 vtime 122.2404
+TRACE file_queue_add #29440 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 122.2404
+TRACE boot_frame_check #3840 enter a0 0000000000000003 a1 0000000000000000 vtime 122.3600
+TRACE boot_frame_check #3840 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 122.3600
+DMA: GIF 262144 kicks (105565680 qw)
+DMA: GIF 263168 kicks (105861684 qw)
+TRACE file_queue_add #29696 enter a0 00000000004f0510 a1 000000000000271a vtime 123.0002
+TRACE file_queue_add #29696 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 123.0002
+DMA: GIF 264192 kicks (106172622 qw)
+TRACE file_queue_add #29952 enter a0 00000000004f0510 a1 0000000000002724 vtime 123.7202
+TRACE file_queue_add #29952 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 123.7202
+DMA: GIF 265216 kicks (106472890 qw)
+DMA: GIF 266240 kicks (106769796 qw)
+progress: real 146.1 s, vtime 124.320 s, frame 6216, backedges 63246423, syscalls 368787, hooks 34353, guest thread 1, hot loops: 00164850 25% 0011ef98 17% 001822e0 7% 00116248 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #30208 enter a0 00000000004f0510 a1 000000000000b1bb vtime 124.4402
+TRACE file_queue_add #30208 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 124.4402
+DMA: GIF 267264 kicks (107065800 qw)
+frame 6250 (vtime 125.00 s, host 146.6 s, switches 12175, syscalls 371133, main-loop iterations 0)
+DMA: GIF 268288 kicks (107376732 qw)
+TRACE file_queue_add #30464 enter a0 00000000004f4520 a1 000000000000271a vtime 125.2002
+TRACE file_queue_add #30464 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 125.2002
+DMA: GIF 269312 kicks (107677006 qw)
+TRACE file_queue_add #30720 enter a0 00000000004f4520 a1 0000000000002724 vtime 125.9202
+TRACE file_queue_add #30720 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 125.9202
+DMA: GIF 270336 kicks (107973970 qw)
+GS: frame 6300 saved as umd0:/gs_frame_6300.bmp
+DMA: GIF 271360 kicks (108269974 qw)
+TRACE file_queue_add #30976 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 126.6402
+TRACE file_queue_add #30976 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 126.6402
+DMA: GIF 272384 kicks (108580842 qw)
+TRACE file_queue_add #31232 enter a0 00000000004f4520 a1 0000000000011363 vtime 127.3604
+TRACE file_queue_add #31232 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 127.3604
+DMA: GIF 273408 kicks (108882140 qw)
+DMA: VIF1 9216 kicks (7 qw)
+DMA: GIF 274432 kicks (109178086 qw)
+progress: real 149.1 s, vtime 128.000 s, frame 6400, backedges 64682157, syscalls 382219, hooks 35733, guest thread 1, hot loops: 00164850 28% 0011ef98 19% 0010bea0 4% 00116248 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #31488 enter a0 00000000004f0510 a1 000000000000271a vtime 128.1202
+TRACE file_queue_add #31488 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 128.1202
+DMA: GIF 275456 kicks (109474090 qw)
+DMA: GIF 276480 kicks (109784952 qw)
+TRACE file_queue_add #31744 enter a0 00000000004f0510 a1 0000000000002724 vtime 128.8402
+TRACE file_queue_add #31744 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 128.8402
+DMA: GIF 277504 kicks (110086256 qw)
+TRACE file_queue_add #32000 enter a0 00000000004f0510 a1 000000000000b1bb vtime 129.5602
+TRACE file_queue_add #32000 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 129.5602
+DMA: GIF 278528 kicks (110382260 qw)
+frame 6500 (vtime 130.00 s, host 150.7 s, switches 12675, syscalls 389383, main-loop iterations 0)
+DMA: GIF 279552 kicks (110678264 qw)
+TRACE file_queue_add #32256 enter a0 00000000004f4520 a1 000000000000271a vtime 130.3202
+TRACE file_queue_add #32256 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 130.3202
+DMA: GIF 280576 kicks (110989062 qw)
+DMA: GIF 281600 kicks (111290622 qw)
+TRACE file_queue_add #32512 enter a0 00000000004f4520 a1 0000000000002724 vtime 131.0402
+TRACE file_queue_add #32512 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 131.0402
+DMA: GIF 282624 kicks (111586376 qw)
+TRACE file_queue_add #32768 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 131.7602
+TRACE file_queue_add #32768 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 131.7602
+progress: real 152.1 s, vtime 131.760 s, frame 6588, backedges 66145423, syscalls 395825, hooks 37141, guest thread 1, hot loops: 00164850 28% 0011ef98 28% 00263b54 9% 00166d90 3%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 283648 kicks (111882380 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #6600 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 6600: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 6600 saved as umd0:/gs_frame_6600.bmp
+DMA: GIF 284672 kicks (112193172 qw)
+TRACE file_queue_add #33024 enter a0 00000000004f4520 a1 0000000000011363 vtime 132.4804
+TRACE file_queue_add #33024 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 132.4804
+TRACE boot_frame_check #4096 enter a0 0000000000000003 a1 0000000000000000 vtime 132.6000
+TRACE boot_frame_check #4096 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 132.6000
+DMA: GIF 285696 kicks (112494738 qw)
+TRACE file_queue_add #33280 enter a0 00000000004f0510 a1 000000000000271a vtime 133.2402
+TRACE file_queue_add #33280 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 133.2402
+DMA: GIF 286720 kicks (112790550 qw)
+DMA: GIF 287744 kicks (113086554 qw)
+TRACE file_queue_add #33536 enter a0 00000000004f0510 a1 0000000000002724 vtime 133.9602
+TRACE file_queue_add #33536 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 133.9602
+DMA: GIF 288768 kicks (113397282 qw)
+DMA: GIF 289792 kicks (113699360 qw)
+TRACE file_queue_add #33792 enter a0 00000000004f0510 a1 000000000000b1bb vtime 134.6802
+TRACE file_queue_add #33792 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 134.6802
+frame 6750 (vtime 135.00 s, host 154.8 s, switches 13175, syscalls 407633, main-loop iterations 0)
+DMA: GIF 290816 kicks (113994666 qw)
+progress: real 155.1 s, vtime 135.400 s, frame 6770, backedges 67568884, syscalls 409229, hooks 38508, guest thread 1, hot loops: 0011ef98 29% 00164850 28% 00263b54 10% 00182388 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #34048 enter a0 00000000004f4520 a1 000000000000271a vtime 135.4402
+TRACE file_queue_add #34048 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 135.4402
+DMA: GIF 291840 kicks (114290664 qw)
+DMA: GIF 292864 kicks (114601392 qw)
+TRACE file_queue_add #34304 enter a0 00000000004f4520 a1 0000000000002724 vtime 136.1602
+TRACE file_queue_add #34304 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 136.1602
+DMA: GIF 293888 kicks (114903476 qw)
+DMA: GIF 294912 kicks (115198840 qw)
+TRACE file_queue_add #34560 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 136.8802
+TRACE file_queue_add #34560 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 136.8802
+DMA: GIF 295936 kicks (115494774 qw)
+TRACE file_queue_add #34816 enter a0 00000000004f4520 a1 0000000000011363 vtime 137.6004
+TRACE file_queue_add #34816 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 137.6004
+DMA: VIF1 10240 kicks (7 qw)
+DMA: GIF 296960 kicks (115805502 qw)
+GS: frame 6900 saved as umd0:/gs_frame_6900.bmp
+DMA: GIF 297984 kicks (116107650 qw)
+TRACE file_queue_add #35072 enter a0 00000000004f0510 a1 000000000000271a vtime 138.3602
+TRACE file_queue_add #35072 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 138.3602
+DMA: GIF 299008 kicks (116402956 qw)
+TRACE file_queue_add #35328 enter a0 00000000004f0510 a1 0000000000002724 vtime 139.0802
+TRACE file_queue_add #35328 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 139.0802
+DMA: GIF 300032 kicks (116698884 qw)
+progress: real 158.2 s, vtime 139.080 s, frame 6954, backedges 69002413, syscalls 422654, hooks 39888, guest thread 1, hot loops: 00164850 30% 0011ef98 29% 00263ff8 4% 00165b20 4%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 301056 kicks (117009612 qw)
+TRACE file_queue_add #35584 enter a0 00000000004f0510 a1 000000000000b1bb vtime 139.8002
+TRACE file_queue_add #35584 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 139.8002
+frame 7000 (vtime 140.00 s, host 158.9 s, switches 13675, syscalls 425883, main-loop iterations 0)
+DMA: GIF 302080 kicks (117311766 qw)
+DMA: GIF 303104 kicks (117607130 qw)
+TRACE file_queue_add #35840 enter a0 00000000004f4520 a1 000000000000271a vtime 140.5602
+TRACE file_queue_add #35840 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 140.5602
+DMA: GIF 304128 kicks (117902994 qw)
+TRACE file_queue_add #36096 enter a0 00000000004f4520 a1 0000000000002724 vtime 141.2802
+TRACE file_queue_add #36096 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 141.2802
+DMA: GIF 305152 kicks (118213728 qw)
+DMA: GIF 306176 kicks (118516132 qw)
+TRACE file_queue_add #36352 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 142.0002
+TRACE file_queue_add #36352 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 142.0002
+DMA: GIF 307200 kicks (118811246 qw)
+DMA: GIF 308224 kicks (119107104 qw)
+TRACE file_queue_add #36608 enter a0 00000000004f4520 a1 0000000000011363 vtime 142.7205
+TRACE file_queue_add #36608 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 142.7205
+TRACE boot_frame_check #4352 enter a0 0000000000000003 a1 0000000000000000 vtime 142.8400
+TRACE boot_frame_check #4352 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 142.8400
+progress: real 161.2 s, vtime 142.840 s, frame 7142, backedges 70466618, syscalls 436267, hooks 41287, guest thread 1, hot loops: 00164850 29% 0011ef98 20% 00182388 8% 00116248 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 309248 kicks (119420910 qw)
+TRACE file_queue_add #36864 enter a0 00000000004f0510 a1 000000000000271a vtime 143.4802
+TRACE file_queue_add #36864 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 143.4802
+DMA: GIF 310272 kicks (119720248 qw)
+DMA: GIF 311296 kicks (120015420 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #7200 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 7200: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 7200 saved as umd0:/gs_frame_7200.bmp
+TRACE file_queue_add #37120 enter a0 00000000004f0510 a1 0000000000002724 vtime 144.2002
+TRACE file_queue_add #37120 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 144.2002
+DMA: GIF 312320 kicks (120311214 qw)
+TRACE file_queue_add #37376 enter a0 00000000004f0510 a1 000000000000b1bb vtime 144.9202
+TRACE file_queue_add #37376 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 144.9202
+DMA: GIF 313344 kicks (120625026 qw)
+frame 7250 (vtime 145.00 s, host 163.0 s, switches 14175, syscalls 444133, main-loop iterations 0)
+DMA: GIF 314368 kicks (120924422 qw)
+TRACE file_queue_add #37632 enter a0 00000000004f4520 a1 000000000000271a vtime 145.6802
+TRACE file_queue_add #37632 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 145.6802
+DMA: GIF 315392 kicks (121219530 qw)
+DMA: GIF 316416 kicks (121515324 qw)
+TRACE file_queue_add #37888 enter a0 00000000004f4520 a1 0000000000002724 vtime 146.4002
+TRACE file_queue_add #37888 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 146.4002
+progress: real 164.2 s, vtime 146.480 s, frame 7324, backedges 71890588, syscalls 449671, hooks 42663, guest thread 1, hot loops: 00164850 26% 0011ef98 26% 00263b54 7% 00182388 7%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 317440 kicks (121829392 qw)
+TRACE file_queue_add #38144 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 147.1202
+TRACE file_queue_add #38144 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 147.1202
+DMA: GIF 318464 kicks (122128538 qw)
+DMA: GIF 319488 kicks (122423646 qw)
+TRACE file_queue_add #38400 enter a0 00000000004f4520 a1 0000000000011363 vtime 147.8405
+TRACE file_queue_add #38400 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 147.8405
+DMA: VIF1 11264 kicks (7 qw)
+DMA: GIF 320512 kicks (122719434 qw)
+DMA: GIF 321536 kicks (123033508 qw)
+TRACE file_queue_add #38656 enter a0 00000000004f0510 a1 000000000000271a vtime 148.6002
+TRACE file_queue_add #38656 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 148.6002
+DMA: GIF 322560 kicks (123332712 qw)
+TRACE file_queue_add #38912 enter a0 00000000004f0510 a1 0000000000002724 vtime 149.3202
+TRACE file_queue_add #38912 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 149.3202
+DMA: GIF 323584 kicks (123628012 qw)
+DMA: GIF 324608 kicks (123923544 qw)
+frame 7500 (vtime 150.00 s, host 167.0 s, switches 14675, syscalls 462383, main-loop iterations 0)
+TRACE file_queue_add #39168 enter a0 00000000004f0510 a1 000000000000b1bb vtime 150.0402
+TRACE file_queue_add #39168 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 150.0402
+GS: frame 7500 saved as umd0:/gs_frame_7500.bmp
+progress: real 167.2 s, vtime 150.160 s, frame 7508, backedges 73326721, syscalls 463103, hooks 44043, guest thread 1, hot loops: 0011ef98 30% 00164850 30% 00263b54 13% 00182388 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 325632 kicks (124237874 qw)
+TRACE file_queue_add #39424 enter a0 00000000004f4520 a1 000000000000271a vtime 150.8002
+TRACE file_queue_add #39424 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 150.8002
+DMA: GIF 326656 kicks (124536828 qw)
+DMA: GIF 327680 kicks (124832128 qw)
+TRACE file_queue_add #39680 enter a0 00000000004f4520 a1 0000000000002724 vtime 151.5202
+TRACE file_queue_add #39680 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 151.5202
+DMA: GIF 328704 kicks (125127654 qw)
+DMA: GIF 329728 kicks (125441990 qw)
+TRACE file_queue_add #39936 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 152.2402
+TRACE file_queue_add #39936 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 152.2402
+DMA: GIF 330752 kicks (125741002 qw)
+TRACE file_queue_add #40192 enter a0 00000000004f4520 a1 0000000000011363 vtime 152.9604
+TRACE file_queue_add #40192 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 152.9604
+DMA: GIF 331776 kicks (126036750 qw)
+TRACE boot_frame_check #4608 enter a0 0000000000000003 a1 0000000000000000 vtime 153.0800
+TRACE boot_frame_check #4608 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 153.0800
+DMA: GIF 332800 kicks (126331770 qw)
+TRACE file_queue_add #40448 enter a0 00000000004f0510 a1 000000000000271a vtime 153.7202
+TRACE file_queue_add #40448 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 153.7202
+progress: real 170.3 s, vtime 153.920 s, frame 7696, backedges 74791615, syscalls 476784, hooks 45453, guest thread 1, hot loops: 0011ef98 31% 00164850 31% 00263b54 11% 00182388 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 333824 kicks (126646612 qw)
+DMA: GIF 334848 kicks (126945118 qw)
+TRACE file_queue_add #40704 enter a0 00000000004f0510 a1 0000000000002724 vtime 154.4402
+TRACE file_queue_add #40704 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 154.4402
+DMA: GIF 335872 kicks (127240866 qw)
+frame 7750 (vtime 155.00 s, host 171.1 s, switches 15175, syscalls 480633, main-loop iterations 0)
+TRACE file_queue_add #40960 enter a0 00000000004f0510 a1 000000000000b1bb vtime 155.1602
+TRACE file_queue_add #40960 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 155.1602
+DMA: GIF 336896 kicks (127552264 qw)
+DMA: GIF 337920 kicks (127850728 qw)
+TRACE file_queue_add #41216 enter a0 00000000004f4520 a1 000000000000271a vtime 155.9202
+TRACE file_queue_add #41216 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 155.9202
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #7800 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 7800: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 7800 saved as umd0:/gs_frame_7800.bmp
+DMA: GIF 338944 kicks (128149292 qw)
+TRACE file_queue_add #41472 enter a0 00000000004f4520 a1 0000000000002724 vtime 156.6402
+TRACE file_queue_add #41472 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 156.6402
+DMA: GIF 339968 kicks (128445232 qw)
+DMA: GIF 340992 kicks (128756374 qw)
+TRACE file_queue_add #41728 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 157.3602
+TRACE file_queue_add #41728 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 157.3602
+DMA: GIF 342016 kicks (129055094 qw)
+progress: real 173.3 s, vtime 157.560 s, frame 7878, backedges 76211163, syscalls 490075, hooks 46818, guest thread 1, hot loops: 00164850 24% 0011ef98 24% 00263b54 9% 00182388 7%; game thread in sceIo: log open for 0.0 s; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 343040 kicks (129353408 qw)
+TRACE file_queue_add #41984 enter a0 00000000004f4520 a1 0000000000011363 vtime 158.0804
+TRACE file_queue_add #41984 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 158.0804
+DMA: VIF1 12288 kicks (7 qw)
+DMA: GIF 344064 kicks (129649348 qw)
+TRACE file_queue_add #42240 enter a0 00000000004f0510 a1 000000000000271a vtime 158.8402
+TRACE file_queue_add #42240 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 158.8402
+DMA: GIF 345088 kicks (129960484 qw)
+DMA: GIF 346112 kicks (130259210 qw)
+TRACE file_queue_add #42496 enter a0 00000000004f0510 a1 0000000000002724 vtime 159.5602
+TRACE file_queue_add #42496 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 159.5602
+DMA: GIF 347136 kicks (130557582 qw)
+frame 8000 (vtime 160.00 s, host 175.2 s, switches 15675, syscalls 498883, main-loop iterations 0)
+DMA: GIF 348160 kicks (130853586 qw)
+TRACE file_queue_add #42752 enter a0 00000000004f0510 a1 000000000000b1bb vtime 160.2802
+TRACE file_queue_add #42752 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 160.2802
+DMA: GIF 349184 kicks (131164594 qw)
+TRACE file_queue_add #43008 enter a0 00000000004f4520 a1 000000000000271a vtime 161.0402
+TRACE file_queue_add #43008 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 161.0402
+DMA: GIF 350208 kicks (131463832 qw)
+progress: real 176.3 s, vtime 161.320 s, frame 8066, backedges 77676823, syscalls 503778, hooks 48228, guest thread 1, hot loops: 00164850 26% 0011ef98 20% 00182388 4% 00263ff8 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 351232 kicks (131761698 qw)
+TRACE file_queue_add #43264 enter a0 00000000004f4520 a1 0000000000002724 vtime 161.7602
+TRACE file_queue_add #43264 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 161.7602
+DMA: GIF 352256 kicks (132057702 qw)
+GS: frame 8100 saved as umd0:/gs_frame_8100.bmp
+TRACE file_queue_add #43520 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 162.4802
+TRACE file_queue_add #43520 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 162.4802
+DMA: GIF 353280 kicks (132368704 qw)
+DMA: GIF 354304 kicks (132667948 qw)
+TRACE file_queue_add #43776 enter a0 00000000004f4520 a1 0000000000011363 vtime 163.2004
+TRACE file_queue_add #43776 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 163.2004
+TRACE boot_frame_check #4864 enter a0 0000000000000003 a1 0000000000000000 vtime 163.3200
+TRACE boot_frame_check #4864 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 163.3200
+DMA: GIF 355328 kicks (132965872 qw)
+DMA: GIF 356352 kicks (133261876 qw)
+TRACE file_queue_add #44032 enter a0 00000000004f0510 a1 000000000000271a vtime 163.9602
+TRACE file_queue_add #44032 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 163.9602
+DMA: GIF 357376 kicks (133572814 qw)
+TRACE file_queue_add #44288 enter a0 00000000004f0510 a1 0000000000002724 vtime 164.6802
+TRACE file_queue_add #44288 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 164.6802
+DMA: GIF 358400 kicks (133873082 qw)
+frame 8250 (vtime 165.00 s, host 179.3 s, switches 16175, syscalls 517133, main-loop iterations 0)
+progress: real 179.3 s, vtime 165.000 s, frame 8250, backedges 79109367, syscalls 517151, hooks 49597, guest thread 1, hot loops: 00164850 34% 0011ef98 30% 001074a8 4% 0011ef08 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 359424 kicks (134169988 qw)
+TRACE file_queue_add #44544 enter a0 00000000004f0510 a1 000000000000b1bb vtime 165.4002
+TRACE file_queue_add #44544 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 165.4002
+DMA: GIF 360448 kicks (134465992 qw)
+DMA: GIF 361472 kicks (134776924 qw)
+TRACE file_queue_add #44800 enter a0 00000000004f4520 a1 000000000000271a vtime 166.1602
+TRACE file_queue_add #44800 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 166.1602
+DMA: GIF 362496 kicks (135077198 qw)
+TRACE file_queue_add #45056 enter a0 00000000004f4520 a1 0000000000002724 vtime 166.8802
+TRACE file_queue_add #45056 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 166.8802
+DMA: GIF 363520 kicks (135374162 qw)
+DMA: GIF 364544 kicks (135670166 qw)
+TRACE file_queue_add #45312 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 167.6002
+TRACE file_queue_add #45312 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 167.6002
+DMA: GIF 365568 kicks (135981034 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #8400 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 8400: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 8400 saved as umd0:/gs_frame_8400.bmp
+TRACE file_queue_add #45568 enter a0 00000000004f4520 a1 0000000000011363 vtime 168.3204
+TRACE file_queue_add #45568 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 168.3204
+DMA: GIF 366592 kicks (136282332 qw)
+DMA: VIF1 13312 kicks (7 qw)
+progress: real 182.3 s, vtime 168.640 s, frame 8432, backedges 80530260, syscalls 530437, hooks 50962, guest thread 1, hot loops: 00164850 30% 0011ef98 28% 00263b54 13% 00182388 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 367616 kicks (136578278 qw)
+TRACE file_queue_add #45824 enter a0 00000000004f0510 a1 000000000000271a vtime 169.0802
+TRACE file_queue_add #45824 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 169.0802
+DMA: GIF 368640 kicks (136874282 qw)
+DMA: GIF 369664 kicks (137185144 qw)
+TRACE file_queue_add #46080 enter a0 00000000004f0510 a1 0000000000002724 vtime 169.8002
+TRACE file_queue_add #46080 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 169.8002
+frame 8500 (vtime 170.00 s, host 183.4 s, switches 16675, syscalls 535383, main-loop iterations 0)
+DMA: GIF 370688 kicks (137486448 qw)
+TRACE file_queue_add #46336 enter a0 00000000004f0510 a1 000000000000b1bb vtime 170.5202
+TRACE file_queue_add #46336 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 170.5202
+DMA: GIF 371712 kicks (137782452 qw)
+DMA: GIF 372736 kicks (138078456 qw)
+TRACE file_queue_add #46592 enter a0 00000000004f4520 a1 000000000000271a vtime 171.2802
+TRACE file_queue_add #46592 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 171.2802
+DMA: GIF 373760 kicks (138389254 qw)
+DMA: GIF 374784 kicks (138690814 qw)
+TRACE file_queue_add #46848 enter a0 00000000004f4520 a1 0000000000002724 vtime 172.0002
+TRACE file_queue_add #46848 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 172.0002
+progress: real 185.4 s, vtime 172.400 s, frame 8620, backedges 82000543, syscalls 544245, hooks 52383, guest thread 1, hot loops: 00164850 31% 0011ef98 31% 00263b54 16% 00182388 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 375808 kicks (138986568 qw)
+TRACE file_queue_add #47104 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 172.7202
+TRACE file_queue_add #47104 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 172.7202
+DMA: GIF 376832 kicks (139282572 qw)
+DMA: GIF 377856 kicks (139593364 qw)
+TRACE file_queue_add #47360 enter a0 00000000004f4520 a1 0000000000011363 vtime 173.4404
+TRACE file_queue_add #47360 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 173.4404
+TRACE boot_frame_check #5120 enter a0 0000000000000003 a1 0000000000000000 vtime 173.5600
+TRACE boot_frame_check #5120 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 173.5600
+DMA: GIF 378880 kicks (139894930 qw)
+GS: frame 8700 saved as umd0:/gs_frame_8700.bmp
+TRACE file_queue_add #47616 enter a0 00000000004f0510 a1 000000000000271a vtime 174.2002
+TRACE file_queue_add #47616 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 174.2002
+DMA: GIF 379904 kicks (140190742 qw)
+DMA: GIF 380928 kicks (140486746 qw)
+TRACE file_queue_add #47872 enter a0 00000000004f0510 a1 0000000000002724 vtime 174.9202
+TRACE file_queue_add #47872 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 174.9202
+frame 8750 (vtime 175.00 s, host 187.5 s, switches 17175, syscalls 553633, main-loop iterations 0)
+DMA: GIF 381952 kicks (140797474 qw)
+DMA: GIF 382976 kicks (141099552 qw)
+TRACE file_queue_add #48128 enter a0 00000000004f0510 a1 000000000000b1bb vtime 175.6402
+TRACE file_queue_add #48128 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 175.6402
+DMA: GIF 384000 kicks (141394858 qw)
+progress: real 188.4 s, vtime 176.040 s, frame 8802, backedges 83420774, syscalls 557540, hooks 53748, guest thread 1, hot loops: 00164850 27% 0011ef98 16% 001824b8 6% 00182388 6%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #48384 enter a0 00000000004f4520 a1 000000000000271a vtime 176.4002
+TRACE file_queue_add #48384 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 176.4002
+DMA: GIF 385024 kicks (141690856 qw)
+DMA: GIF 386048 kicks (142001584 qw)
+TRACE file_queue_add #48640 enter a0 00000000004f4520 a1 0000000000002724 vtime 177.1202
+TRACE file_queue_add #48640 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 177.1202
+DMA: GIF 387072 kicks (142303668 qw)
+DMA: GIF 388096 kicks (142599032 qw)
+TRACE file_queue_add #48896 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 177.8402
+TRACE file_queue_add #48896 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 177.8402
+DMA: GIF 389120 kicks (142894966 qw)
+TRACE file_queue_add #49152 enter a0 00000000004f4520 a1 0000000000011363 vtime 178.5605
+TRACE file_queue_add #49152 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 178.5605
+DMA: VIF1 14336 kicks (7 qw)
+DMA: GIF 390144 kicks (143205694 qw)
+DMA: GIF 391168 kicks (143507842 qw)
+TRACE file_queue_add #49408 enter a0 00000000004f0510 a1 000000000000271a vtime 179.3202
+TRACE file_queue_add #49408 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 179.3202
+DMA: GIF 392192 kicks (143803148 qw)
+progress: real 191.4 s, vtime 179.800 s, frame 8990, backedges 84888089, syscalls 571289, hooks 55158, guest thread 1, hot loops: 00164850 30% 0011ef98 27% 00263b54 6% 00263ff8 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+frame 9000 (vtime 180.00 s, host 191.5 s, switches 17675, syscalls 571883, main-loop iterations 0)
+TRACE file_queue_add #49664 enter a0 00000000004f0510 a1 0000000000002724 vtime 180.0402
+TRACE file_queue_add #49664 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 180.0402
+DMA: GIF 393216 kicks (144099076 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #9000 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 9000: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 9000 saved as umd0:/gs_frame_9000.bmp
+DMA: GIF 394240 kicks (144409804 qw)
+TRACE file_queue_add #49920 enter a0 00000000004f0510 a1 000000000000b1bb vtime 180.7602
+TRACE file_queue_add #49920 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 180.7602
+DMA: GIF 395264 kicks (144711958 qw)
+DMA: GIF 396288 kicks (145007322 qw)
+TRACE file_queue_add #50176 enter a0 00000000004f4520 a1 000000000000271a vtime 181.5202
+TRACE file_queue_add #50176 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 181.5202
+DMA: GIF 397312 kicks (145303186 qw)
+TRACE file_queue_add #50432 enter a0 00000000004f4520 a1 0000000000002724 vtime 182.2402
+TRACE file_queue_add #50432 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 182.2402
+DMA: GIF 398336 kicks (145613920 qw)
+DMA: GIF 399360 kicks (145916324 qw)
+TRACE file_queue_add #50688 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 182.9602
+TRACE file_queue_add #50688 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 182.9602
+DMA: GIF 400384 kicks (146211438 qw)
+progress: real 194.4 s, vtime 183.480 s, frame 9174, backedges 86320790, syscalls 584603, hooks 56532, guest thread 1, hot loops: 00164850 26% 0011ef98 22% 00182388 5% 00263b54 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 401408 kicks (146507296 qw)
+TRACE file_queue_add #50944 enter a0 00000000004f4520 a1 0000000000011363 vtime 183.6805
+TRACE file_queue_add #50944 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 183.6805
+TRACE boot_frame_check #5376 enter a0 0000000000000003 a1 0000000000000000 vtime 183.8000
+TRACE boot_frame_check #5376 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 183.8000
+DMA: GIF 402432 kicks (146821102 qw)
+TRACE file_queue_add #51200 enter a0 00000000004f0510 a1 000000000000271a vtime 184.4402
+TRACE file_queue_add #51200 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 184.4402
+DMA: GIF 403456 kicks (147120440 qw)
+frame 9250 (vtime 185.00 s, host 195.7 s, switches 18175, syscalls 590133, main-loop iterations 0)
+DMA: GIF 404480 kicks (147415612 qw)
+TRACE file_queue_add #51456 enter a0 00000000004f0510 a1 0000000000002724 vtime 185.1602
+TRACE file_queue_add #51456 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 185.1602
+DMA: GIF 405504 kicks (147711406 qw)
+TRACE file_queue_add #51712 enter a0 00000000004f0510 a1 000000000000b1bb vtime 185.8802
+TRACE file_queue_add #51712 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 185.8802
+DMA: GIF 406528 kicks (148025218 qw)
+GS: frame 9300 saved as umd0:/gs_frame_9300.bmp
+DMA: GIF 407552 kicks (148324614 qw)
+TRACE file_queue_add #51968 enter a0 00000000004f4520 a1 000000000000271a vtime 186.6402
+TRACE file_queue_add #51968 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 186.6402
+DMA: GIF 408576 kicks (148619722 qw)
+progress: real 197.5 s, vtime 187.160 s, frame 9358, backedges 87753643, syscalls 598035, hooks 57907, guest thread 1, hot loops: 00164850 27% 0011ef98 21% 00182388 10% 00116248 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 409600 kicks (148915516 qw)
+TRACE file_queue_add #52224 enter a0 00000000004f4520 a1 0000000000002724 vtime 187.3602
+TRACE file_queue_add #52224 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 187.3602
+DMA: GIF 410624 kicks (149229584 qw)
+TRACE file_queue_add #52480 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 188.0802
+TRACE file_queue_add #52480 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 188.0802
+DMA: GIF 411648 kicks (149528730 qw)
+DMA: GIF 412672 kicks (149823838 qw)
+TRACE file_queue_add #52736 enter a0 00000000004f4520 a1 0000000000011363 vtime 188.8004
+TRACE file_queue_add #52736 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 188.8004
+DMA: VIF1 15360 kicks (7 qw)
+DMA: GIF 413696 kicks (150119626 qw)
+DMA: GIF 414720 kicks (150433700 qw)
+TRACE file_queue_add #52992 enter a0 00000000004f0510 a1 000000000000271a vtime 189.5602
+TRACE file_queue_add #52992 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 189.5602
+DMA: GIF 415744 kicks (150732904 qw)
+frame 9500 (vtime 190.00 s, host 199.7 s, switches 18675, syscalls 608383, main-loop iterations 0)
+TRACE file_queue_add #53248 enter a0 00000000004f0510 a1 0000000000002724 vtime 190.2802
+TRACE file_queue_add #53248 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 190.2802
+DMA: GIF 416768 kicks (151028204 qw)
+DMA: GIF 417792 kicks (151323736 qw)
+progress: real 200.5 s, vtime 190.880 s, frame 9544, backedges 89210855, syscalls 611731, hooks 59313, guest thread 1, hot loops: 00164850 26% 0011ef98 16% 001824b8 6% 00263ff8 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #53504 enter a0 00000000004f0510 a1 000000000000b1bb vtime 191.0002
+TRACE file_queue_add #53504 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 191.0002
+DMA: GIF 418816 kicks (151638066 qw)
+TRACE file_queue_add #53760 enter a0 00000000004f4520 a1 000000000000271a vtime 191.7602
+TRACE file_queue_add #53760 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 191.7602
+DMA: GIF 419840 kicks (151937020 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #9600 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 9600: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 9600 saved as umd0:/gs_frame_9600.bmp
+DMA: GIF 420864 kicks (152232320 qw)
+TRACE file_queue_add #54016 enter a0 00000000004f4520 a1 0000000000002724 vtime 192.4802
+TRACE file_queue_add #54016 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 192.4802
+DMA: GIF 421888 kicks (152527846 qw)
+DMA: GIF 422912 kicks (152842182 qw)
+TRACE file_queue_add #54272 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 193.2002
+TRACE file_queue_add #54272 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 193.2002
+DMA: GIF 423936 kicks (153141194 qw)
+TRACE file_queue_add #54528 enter a0 00000000004f4520 a1 0000000000011363 vtime 193.9204
+TRACE file_queue_add #54528 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 193.9204
+DMA: GIF 424960 kicks (153436942 qw)
+TRACE boot_frame_check #5632 enter a0 0000000000000003 a1 0000000000000000 vtime 194.0400
+TRACE boot_frame_check #5632 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 194.0400
+DMA: GIF 425984 kicks (153731962 qw)
+progress: real 203.5 s, vtime 194.520 s, frame 9726, backedges 90630195, syscalls 625017, hooks 60678, guest thread 1, hot loops: 0011ef98 28% 00164850 26% 00263b54 13% 00182388 8%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #54784 enter a0 00000000004f0510 a1 000000000000271a vtime 194.6802
+TRACE file_queue_add #54784 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 194.6802
+DMA: GIF 427008 kicks (154046804 qw)
+frame 9750 (vtime 195.00 s, host 203.9 s, switches 19175, syscalls 626633, main-loop iterations 0)
+DMA: GIF 428032 kicks (154345310 qw)
+TRACE file_queue_add #55040 enter a0 00000000004f0510 a1 0000000000002724 vtime 195.4002
+TRACE file_queue_add #55040 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 195.4002
+DMA: GIF 429056 kicks (154641058 qw)
+TRACE file_queue_add #55296 enter a0 00000000004f0510 a1 000000000000b1bb vtime 196.1202
+TRACE file_queue_add #55296 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 196.1202
+DMA: GIF 430080 kicks (154952456 qw)
+DMA: GIF 431104 kicks (155250920 qw)
+TRACE file_queue_add #55552 enter a0 00000000004f4520 a1 000000000000271a vtime 196.8802
+TRACE file_queue_add #55552 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 196.8802
+DMA: GIF 432128 kicks (155549484 qw)
+TRACE file_queue_add #55808 enter a0 00000000004f4520 a1 0000000000002724 vtime 197.6002
+TRACE file_queue_add #55808 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 197.6002
+DMA: GIF 433152 kicks (155845424 qw)
+DMA: GIF 434176 kicks (156156566 qw)
+GS: frame 9900 saved as umd0:/gs_frame_9900.bmp
+progress: real 206.5 s, vtime 198.240 s, frame 9912, backedges 92076371, syscalls 638477, hooks 62062, guest thread 1, hot loops: 00164850 24% 0011ef98 17% 00182388 11% 0010bea0 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #56064 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 198.3202
+TRACE file_queue_add #56064 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 198.3202
+DMA: GIF 435200 kicks (156455286 qw)
+DMA: GIF 436224 kicks (156753600 qw)
+TRACE file_queue_add #56320 enter a0 00000000004f4520 a1 0000000000011363 vtime 199.0404
+TRACE file_queue_add #56320 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 199.0404
+DMA: VIF1 16384 kicks (7 qw)
+DMA: GIF 437248 kicks (157049540 qw)
+TRACE file_queue_add #56576 enter a0 00000000004f0510 a1 000000000000271a vtime 199.8002
+TRACE file_queue_add #56576 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 199.8002
+DMA: GIF 438272 kicks (157360676 qw)
+frame 10000 (vtime 200.00 s, host 207.9 s, switches 19675, syscalls 644883, main-loop iterations 0)
+DMA: GIF 439296 kicks (157659402 qw)
+TRACE file_queue_add #56832 enter a0 00000000004f0510 a1 0000000000002724 vtime 200.5202
+TRACE file_queue_add #56832 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 200.5202
+DMA: GIF 440320 kicks (157957774 qw)
+DMA: GIF 441344 kicks (158253778 qw)
+TRACE file_queue_add #57088 enter a0 00000000004f0510 a1 000000000000b1bb vtime 201.2402
+TRACE file_queue_add #57088 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 201.2402
+DMA: GIF 442368 kicks (158564786 qw)
+progress: real 209.5 s, vtime 202.000 s, frame 10100, backedges 93542131, syscalls 652201, hooks 63472, guest thread 1, hot loops: 00164850 30% 0011ef98 22% 00182388 8% 00116248 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #57344 enter a0 00000000004f4520 a1 000000000000271a vtime 202.0002
+TRACE file_queue_add #57344 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 202.0002
+DMA: GIF 443392 kicks (158864024 qw)
+DMA: GIF 444416 kicks (159161890 qw)
+TRACE file_queue_add #57600 enter a0 00000000004f4520 a1 0000000000002724 vtime 202.7202
+TRACE file_queue_add #57600 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 202.7202
+DMA: GIF 445440 kicks (159457894 qw)
+TRACE file_queue_add #57856 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 203.4402
+TRACE file_queue_add #57856 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 203.4402
+DMA: GIF 446464 kicks (159768896 qw)
+DMA: GIF 447488 kicks (160068140 qw)
+GS: circuits PMODE 66  DISPFB1 0000000000000000 DISPLAY1 0000000000000000  DISPFB2 0000000000009000 DISPLAY2 001be9ff0203227c  BGCOLOR 0
+GS: present #10200 PMODE 66 DISPFB 0000000000009000 DISPLAY 001be9ff0203227c -> 512x447 psm 1 from fbp 0 fbw 8, 0 pixels drawn
+GS: activity frames 10200: GIF feeds +27300, GIFtags +31200, uploads +9900, primitives +9600, GE draws +9600
+GS: frame 10200 saved as umd0:/gs_frame_10200.bmp
+TRACE file_queue_add #58112 enter a0 00000000004f4520 a1 0000000000011363 vtime 204.1604
+TRACE file_queue_add #58112 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 204.1604
+TRACE boot_frame_check #5888 enter a0 0000000000000003 a1 0000000000000000 vtime 204.2800
+TRACE boot_frame_check #5888 returns v0 0000000000000001 f0 0 (00000000) a0-in? vtime 204.2800
+DMA: GIF 448512 kicks (160366064 qw)
+DMA: GIF 449536 kicks (160662068 qw)
+TRACE file_queue_add #58368 enter a0 00000000004f0510 a1 000000000000271a vtime 204.9202
+TRACE file_queue_add #58368 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 204.9202
+frame 10250 (vtime 205.00 s, host 212.1 s, switches 20175, syscalls 663133, main-loop iterations 0)
+DMA: GIF 450560 kicks (160973006 qw)
+progress: real 212.6 s, vtime 205.600 s, frame 10280, backedges 94952747, syscalls 665459, hooks 64833, guest thread 1, hot loops: 00164850 28% 0011ef98 26% 00263b54 8% 00182388 4%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+TRACE file_queue_add #58624 enter a0 00000000004f0510 a1 0000000000002724 vtime 205.6402
+TRACE file_queue_add #58624 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 205.6402
+DMA: GIF 451584 kicks (161273274 qw)
+DMA: GIF 452608 kicks (161570180 qw)
+TRACE file_queue_add #58880 enter a0 00000000004f0510 a1 000000000000b1bb vtime 206.3602
+TRACE file_queue_add #58880 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 206.3602
+DMA: GIF 453632 kicks (161866184 qw)
+DMA: GIF 454656 kicks (162177116 qw)
+TRACE file_queue_add #59136 enter a0 00000000004f4520 a1 000000000000271a vtime 207.1202
+TRACE file_queue_add #59136 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 207.1202
+DMA: GIF 455680 kicks (162477390 qw)
+TRACE file_queue_add #59392 enter a0 00000000004f4520 a1 0000000000002724 vtime 207.8402
+TRACE file_queue_add #59392 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 207.8402
+DMA: GIF 456704 kicks (162774354 qw)
+DMA: GIF 457728 kicks (163070358 qw)
+TRACE file_queue_add #59648 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 208.5602
+TRACE file_queue_add #59648 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 208.5602
+DMA: GIF 458752 kicks (163381226 qw)
+TRACE file_queue_add #59904 enter a0 00000000004f4520 a1 0000000000011363 vtime 209.2804
+TRACE file_queue_add #59904 returns v0 00000000004f4570 f0 0 (00000000) a0-in? vtime 209.2804
+DMA: GIF 459776 kicks (163682524 qw)
+progress: real 215.6 s, vtime 209.360 s, frame 10468, backedges 96413528, syscalls 679065, hooks 66232, guest thread 1, hot loops: 00164850 28% 0011ef98 27% 00263ff8 5% 0011ef08 3%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: VIF1 17408 kicks (7 qw)
+DMA: GIF 460800 kicks (163978470 qw)
+frame 10500 (vtime 210.00 s, host 216.1 s, switches 20675, syscalls 681383, main-loop iterations 0)
+TRACE file_queue_add #60160 enter a0 00000000004f0510 a1 000000000000271a vtime 210.0402
+TRACE file_queue_add #60160 returns v0 00000000004f0580 f0 1.5708 (3fc90fdb) a0-in? vtime 210.0402
+GS: frame 10500 saved as umd0:/gs_frame_10500.bmp
+DMA: GIF 461824 kicks (164274474 qw)
+DMA: GIF 462848 kicks (164585336 qw)
+TRACE file_queue_add #60416 enter a0 00000000004f0510 a1 0000000000002724 vtime 210.7602
+TRACE file_queue_add #60416 returns v0 00000000004f0600 f0 1 (3f800000) a0-in? vtime 210.7602
+DMA: GIF 463872 kicks (164886640 qw)
+TRACE file_queue_add #60672 enter a0 00000000004f0510 a1 000000000000b1bb vtime 211.4802
+TRACE file_queue_add #60672 returns v0 00000000004f0680 f0 0 (00000000) a0-in? vtime 211.4802
+DMA: GIF 464896 kicks (165182644 qw)
+DMA: GIF 465920 kicks (165478648 qw)
+TRACE file_queue_add #60928 enter a0 00000000004f4520 a1 000000000000271a vtime 212.2402
+TRACE file_queue_add #60928 returns v0 00000000004f4550 f0 -318 (c39f0000) a0-in? vtime 212.2402
+DMA: GIF 466944 kicks (165789446 qw)
+DMA: GIF 467968 kicks (166091006 qw)
+TRACE file_queue_add #61184 enter a0 00000000004f4520 a1 0000000000002724 vtime 212.9602
+TRACE file_queue_add #61184 returns v0 00000000004f45d0 f0 1.5708 (3fc90fdb) a0-in? vtime 212.9602
+progress: real 218.6 s, vtime 213.040 s, frame 10652, backedges 97849049, syscalls 692497, hooks 67612, guest thread 1, hot loops: 00164850 31% 0011ef98 24% 00182388 6% 00263b54 5%; not in sceIo; disc files open 4; log open fails 0 (recovered 0, last 00000000)
+DMA: GIF 468992 kicks (166386760 qw)
+TRACE file_queue_add #61440 enter a0 00000000004f4520 a1 000000000000c3b4 vtime 213.6802
+TRACE file_queue_add #61440 returns v0 00000000004f4650 f0 0 (00000000) a0-in? vtime 213.6802
+DMA: GIF 470016 kicks (166682764 qw)

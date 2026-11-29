@@ -1,0 +1,103 @@
+{
+ "cfg": {},
+ "cfg_migrated": [],
+ "converter": "0.2.1",
+ "disc": {
+  "boot": "SLPS_251.05",
+  "boot_sha256": "c896293b800622f552be148d7e41526ab88a7dd5fcf73a5e74b6d7c6f8f9f45c",
+  "data_sha256": "ce34d1cd63ab4f5a3f7a97dcf387366bdb05f06a59aa263bdab567b2df64975c",
+  "label": "king.iso",
+  "overlays_sha256": {}
+ },
+ "files": {
+  "EBOOT.PBP": {
+   "kind": "generated",
+   "md5": "79b599436259a9bdfce9bbae9034622a",
+   "sha256": "c5e206463471f4cbb89a3a0fd9137cf597ca601b528d680475f8358b38a915b9",
+   "size": 8918632
+  },
+  "README_PS2RC.txt": {
+   "kind": "generated",
+   "md5": "dcea0d808f97f231047240a180c59622",
+   "sha256": "c840db55d919dd642e6a9e4403c76ac99c8c3ae7ad83349a9c1fd3c37f15dc1f",
+   "size": 486
+  },
+  "SLPS_251.05": {
+   "kind": "game_data",
+   "md5": "b741a3e4d13dde7a55803c0a433d1616",
+   "sha256": "c896293b800622f552be148d7e41526ab88a7dd5fcf73a5e74b6d7c6f8f9f45c",
+   "size": 3778176,
+   "source": "disc"
+  },
+  "disc_files.txt": {
+   "kind": "generated",
+   "md5": "026545424851830aa5410dd2f2d913c2",
+   "sha256": "2fc18f8d2b48fc8ce12beb5ee123bb7f3b0d6c9431391357cd30e47c585847ed",
+   "size": 55
+  },
+  "discmap.txt": {
+   "kind": "generated",
+   "md5": "8b23afb6ff1bdd0f7b2788e3af93d38f",
+   "sha256": "5b45d1fd72fdad29210f0c37192a797bfad11b27d7162f58f70e3623eae6a4fb",
+   "size": 503
+  },
+  "iso_meta.bin": {
+   "kind": "generated",
+   "md5": "98927bdfa46e59190e446b3e5178922d",
+   "sha256": "73f925c6fca97adc0c06881e1e5ea8370d56a990eb9c60ee368c8078da243d91",
+   "size": 577536
+  },
+  "ps2rc.cfg": {
+   "kind": "generated",
+   "md5": "e629bdd846469fd1968a80fd474b32f3",
+   "sha256": "d2bd34dee6a750cf32c3e38565d52d128d25411504d11a3f08d30d083e3b2d1e",
+   "size": 64
+  },
+  "ps2rc_exc.prx": {
+   "kind": "generated",
+   "md5": "7ca1de063d00fbd98a6d15f44088bc5f",
+   "sha256": "b17e09559c66bf21e380ca93239a7f8f15e81eb82f1630131a8515f581948f54",
+   "size": 9006
+  },
+  "run_counter.txt": {
+   "kind": "generated",
+   "md5": "1dcca23355272056f04fe8bf20edfce0",
+   "sha256": "f0b5c2c2211c8d67ed15e75e656c7862d086e9245420892a7de62cd9ec582a06",
+   "size": 2
+  },
+  "session.log": {
+   "kind": "generated",
+   "md5": "a18c42b1ad0832406a5473d788bac124",
+   "sha256": "02110a4b6702ecf18f965f92453cb6a00f13e5ba6fe4aae68f218fdf89e9cc97",
+   "size": 49534
+  },
+  "session_prev.log": {
+   "kind": "generated",
+   "md5": "b2460e7a680c0b54d4c1e6a1255d08e6",
+   "sha256": "7193d68cd83529d1b6effb7eef6e5205126379b4d884ae5b0a42f828b36547c5",
+   "size": 27846
+  }
+ },
+ "format": 1,
+ "game": {
+  "region": "NTSC",
+  "serial": "SLPS-25105",
+  "version": "1.01"
+ },
+ "options": {
+  "audio": "all",
+  "movies": false,
+  "profile": "full",
+  "title_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "pack": {
+  "fingerprint": "fb1b17a3552eaf65ea4768676e68698e29316722e111877fd2076a13773317a2",
+  "name": "SLPS-25105_v1.01"
+ },
+ "runtime": "902d3a23c19cbdf34dd963a35213d22f17ca213d24dac108478e618282539c66",
+ "runtime_files": [
+  "*.cfg.old",
+  "*.cfg.old.*"
+ ],
+ "written": "2026-11-25 23:59:57"
+}

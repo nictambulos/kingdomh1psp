@@ -1,0 +1,1 @@
+{"hle_defs": ["-DHLE_BUILD_NUM=0", "-DHLE_SPLASH", "-DHLE_TRANSLATION=\"v0,v1,exempt=0,alias=call,layout=none\""], "translation": "v0,v1,exempt=0,alias=call,layout=none"}

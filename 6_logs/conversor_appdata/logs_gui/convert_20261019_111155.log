@@ -1,0 +1,221 @@
+--- Convert 11:11:55
+    Preparing the menu look...
+      icon0: cached
+[1/14] Identify the disc
+    disc: Grand Theft Auto - San Andreas (Europe, Australia) (En,Fr,De,Es,It) (v2.01).iso (iso), SLES-52541 version 2.01, PAL; boot program SLES_525.41, 5684848 bytes, SHA-256 67458503d86d3000546cbccc5a7b2746b4c5172e7c787c24d74424ea01a8a85c
+    game pack: SLES-52541_v2.01 (recipe sections: convert from pack.toml, stage from pack.toml, disc from pack.toml)
+    0 s
+    toolchain: C:\Users\lenovo 100\AppData\Local\Temp\Rar$EXa8976.14363.rartemp\PS2RC_Converter\toolchain (bundled), psp-gcc 15.2.0
+      toolchain search: bundled toolchain folder: C:\Users\lenovo 100\AppData\Local\Temp\Rar$EXa8976.14363.rartemp\PS2RC_Converter\toolchain
+    estimate: output folder 3.86 GB (disc files 3.82 GB, audio all, movies yes), work folder about 0.5 GB; time about 22 min on a 12-thread PC (compile with 2 jobs about 9 min; slower PCs: up to 3x, Unknown)
+[2/14] Read the boot program, overlays, disc map
+      extract: SLES_525.41 + 8 overlays; disc map 303 files; ISO9660 metadata synthetic, sectors 0-654
+    0 s
+[3/14] Analyse the program (functions)
+        main code ['00100000-005a2a00', '00658680-0065bc80']: 11874 functions in 52 s -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase3\functions_v2.pkl
+        units: main 11874, clothes.pm 49, credits.pm 5, cutscene.pm 53, fileload.pm 50, init.pm 133, jpeg.pm 204, mc.pm 136, mpeg.pm 232
+          cfg 2000 (60 s)
+          cfg 4000 (83 s)
+          cfg 6000 (100 s)
+          cfg 8000 (119 s)
+          cfg 10000 (128 s)
+          cfg 12000 (142 s)
+          returns 5 (154 s)
+          mod 5 (195 s)
+        functions 12736 (guest insns 1289618): must be exact 12 (1165 insns, 0.090 %)
+          1-input              6 functions      287 insns
+          2-callee-saved       4 functions      775 insns
+          3-fragment           4 functions      180 insns
+          4-kernel             4 functions      230 insns
+          4-ra-data            3 functions      153 insns
+          4-ra-return          1 functions       33 insns
+          4-stack              1 functions       33 insns
+        wrote C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase4\non_abi.json (277 s)
+    334 s
+[4/14] Translate the program to C
+      translate: 2 processes
+        translate: pack SLES-52541_v2.01, variant v5s4y3rxm, functions C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase3\functions_v2.pkl -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase6psp\trans
+          width 0/11874 (78 s)
+          width 1000/11874 (97 s)
+          width 2000/11874 (119 s)
+          width 3000/11874 (135 s)
+          width 4000/11874 (155 s)
+          width 5000/11874 (169 s)
+          width 6000/11874 (180 s)
+          width 7000/11874 (189 s)
+          width 8000/11874 (195 s)
+          width 9000/11874 (209 s)
+          width 10000/11874 (227 s)
+          width 11000/11874 (239 s)
+          translate_psp: syscall rule applied 1740 times
+          translate_psp: 110 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (14 rounds, 238 s): wide_rets 1694 (+268), wide_args 818 (+308); new rets: 00108360 001086d0 0010b120 0010b2f0 0010b580 0010eba0 0010ed50 0010ed80 0010edf0 00110e20 0012b260 0013e2b0 00142050 00142080 00144f00 00147e20 00147fe0 00148210 00148570 001489f0 0014ee60 0014fa60 00150140 00150dc0 00156b90 00156c70 00156d70 00156e40 00156f20 0015b200
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (2 rounds, 1 s): wide_rets 1706 (+1694), wide_args 34 (+28); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (1 rounds, 1 s): wide_rets 1695 (+1694), wide_args 0 (+0); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (2 rounds, 1 s): wide_rets 1699 (+1694), wide_args 14 (+12); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (2 rounds, 1 s): wide_rets 1706 (+1694), wide_args 24 (+23); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (2 rounds, 2 s): wide_rets 1729 (+1694), wide_args 25 (+22); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (2 rounds, 2 s): wide_rets 1804 (+1694), wide_args 12 (+3); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 0 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (3 rounds, 1 s): wide_rets 1699 (+1694), wide_args 8 (+7); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+          translate_psp: syscall rule applied 0 times
+          translate_psp: 2 hooked functions given full argument liveness
+          translate_psp: wide fixpoint (2 rounds, 2 s): wide_rets 1719 (+1694), wide_args 13 (+4); new rets: 00101f40 00102050 00102260 001023d0 001023e0 00102660 00102930 00108360 001086d0 00108a90 0010b010 0010b120 0010b2f0 0010b580 0010eae0 0010eba0 0010ed50 0010ed80 0010edf0 001104b0 001105d0 00110e20 00111330 001117a0 00111e80 00111f50 001122e0 00112450 001125f0 00116180
+        wide_args 850, wide_rets 1713 (+41 from overlay calls)
+        analysis 612 s; narrowing ...
+          narrow 11874/11874 (64 s)
+          translate_psp: rlive 4859 functions with complete returns (3857 address-taken), 10 s
+        translating main code ...
+          emit 150/11874 (234 s)
+          emit 300/11874 (234 s)
+          emit 450/11874 (242 s)
+          emit 600/11874 (245 s)
+          emit 750/11874 (248 s)
+          emit 900/11874 (251 s)
+          emit 1050/11874 (255 s)
+          emit 1200/11874 (257 s)
+          emit 1350/11874 (260 s)
+          emit 1500/11874 (270 s)
+          emit 1650/11874 (270 s)
+          emit 1800/11874 (277 s)
+          emit 1950/11874 (277 s)
+          emit 2100/11874 (283 s)
+          emit 2250/11874 (285 s)
+          emit 2400/11874 (286 s)
+          emit 2550/11874 (289 s)
+          emit 2700/11874 (291 s)
+          emit 2850/11874 (291 s)
+          emit 3000/11874 (296 s)
+          emit 3150/11874 (298 s)
+          emit 3300/11874 (303 s)
+          emit 3450/11874 (304 s)
+          emit 3600/11874 (310 s)
+          emit 3750/11874 (310 s)
+          emit 3900/11874 (320 s)
+          emit 4050/11874 (320 s)
+          emit 4200/11874 (320 s)
+          emit 4350/11874 (320 s)
+          emit 4500/11874 (327 s)
+          emit 4650/11874 (327 s)
+          emit 4800/11874 (327 s)
+          emit 4950/11874 (331 s)
+          emit 5100/11874 (331 s)
+          emit 5250/11874 (333 s)
+          emit 5400/11874 (335 s)
+          emit 5550/11874 (342 s)
+          emit 5700/11874 (342 s)
+          emit 5850/11874 (342 s)
+          emit 6000/11874 (345 s)
+          emit 6150/11874 (345 s)
+          emit 6300/11874 (345 s)
+          emit 6450/11874 (346 s)
+          emit 6600/11874 (351 s)
+          emit 6750/11874 (352 s)
+          emit 6900/11874 (353 s)
+          emit 7050/11874 (354 s)
+          emit 7200/11874 (354 s)
+          emit 7350/11874 (357 s)
+          emit 7500/11874 (357 s)
+          emit 7650/11874 (358 s)
+          emit 7800/11874 (360 s)
+          emit 7950/11874 (361 s)
+          emit 8100/11874 (364 s)
+          emit 8250/11874 (367 s)
+          emit 8400/11874 (368 s)
+          emit 8550/11874 (371 s)
+          emit 8700/11874 (371 s)
+          emit 8850/11874 (376 s)
+          emit 9000/11874 (376 s)
+          emit 9150/11874 (379 s)
+          emit 9300/11874 (380 s)
+          emit 9450/11874 (384 s)
+          emit 9600/11874 (384 s)
+          emit 9750/11874 (387 s)
+          emit 9900/11874 (387 s)
+          emit 10050/11874 (392 s)
+          emit 10200/11874 (396 s)
+          emit 10350/11874 (396 s)
+          emit 10500/11874 (397 s)
+          emit 10650/11874 (398 s)
+          emit 10800/11874 (399 s)
+          emit 10950/11874 (401 s)
+          emit 11100/11874 (404 s)
+          emit 11250/11874 (405 s)
+          emit 11400/11874 (409 s)
+          emit 11550/11874 (411 s)
+          emit 11700/11874 (412 s)
+          emit 11850/11874 (412 s)
+          emit 11874/11874 (413 s)
+        main: 11874 translated, 0 stubbed (0 guest insns), 80 units
+        clothes.pm (ov4): 51 functions (2 static constructors outside .text), 0 stubbed
+        credits.pm (ov2): 5 functions (0 static constructors outside .text), 0 stubbed
+        cutscene.pm (ov8): 54 functions (1 static constructors outside .text), 0 stubbed
+        fileload.pm (ov6): 50 functions (0 static constructors outside .text), 0 stubbed
+        init.pm (ov3): 133 functions (0 static constructors outside .text), 0 stubbed
+        jpeg.pm (ov5): 204 functions (0 static constructors outside .text), 0 stubbed
+        mc.pm (ov7): 136 functions (0 static constructors outside .text), 0 stubbed
+        mpeg.pm (ov1): 232 functions (0 static constructors outside .text), 0 stubbed
+          translate_psp: one-word arguments refused for 164 hooked functions (ctx32)
+        total 1147 s; output C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase6psp\trans
+    1149 s
+[5/14] Overlay constructors, trap set
+        clothes.pm (ov4): static constructors outside .text 00895380 00895390 -> 2 translated (exact), 0 unsupported
+        cutscene.pm (ov8): static constructors outside .text 00894780 -> 1 translated (exact), 0 unsupported
+        trap set: 161 functions (static 138, sce +23, profiles +0) -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase6psp\trapset.txt
+    77 s
+[6/14] Game modules from generators
+        iop_audio: 52 functions, 55 imports -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\modules\snddrv_gen.c (8511 lines)
+      modules: snddrv -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\modules\snddrv_gen.c
+      micro_gen: 1960 bytes of microcode, entry 0x20: 73 instances, entry 0x68: 64 instances, entry 0x3a0: 420 instances -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\modules\vu0_prog0_gen.c
+      modules: vu0prog0 -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\modules\vu0_prog0_gen.c
+    2 s
+[7/14] Prepare the C units
+        prepare_gen: 181 hooks applied, 0 stubs replaced by re-translated bodies, 7550 loop back-edges counted, 0 extra functions mapped, 1 text patches, trap set 161 functions (5036 accesses trap, 4275 gp/sp-based stay plain), 65 MFC0 reloads, 0 call flushes, 64 profiler zones, 0 native fast paths, 4 call sites; 113 units + 2 generated files, 115 written or removed
+        layout_apply: 115 units -> 115 files (115 written or removed); 8739 functions cold; 0 functions with a branch profile: 0 branches annotated, 0 cold labels, 0 cold switch defaults
+      translation: C:\Users\lenovo 100\AppData\Local\PS2RC\work\phase6psp\trans (v5s4y3rxm,functions_v2.pkl,exempt=11,alias=call,layout=layout,y=mb+be+ca2)
+        bind: 181 hook names bound by the pack, 0 names of the HLE sources unbound (0 guest originals)
+        pack: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\hle_pack.h
+        patch_rt_header (psp, alias call, maskbase, y mb,be,ca2): C:\Users\lenovo 100\AppData\Local\Temp\Rar$EXa8976.14363.rartemp\PS2RC_Converter\app\runtime/r5900_rt.h -> C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\hle\rt\r5900_rt.h
+    22 s
+[8/14] Compile (psp-gcc)
+      compile: 166 of 166 units to build (103 generated), 2 jobs, C:\Users\lenovo 100\AppData\Local\Temp\Rar$EXa8976.14363.rartemp\PS2RC_Converter\toolchain (bundled)
+    compile: 166 units in 1134 s (-j2, native)
+    1134 s
+[9/14] Link
+      link: C:\Users\lenovo 100\AppData\Local\PS2RC\work\build\ps2rc.elf (13428616 bytes), stripped 11900432 bytes
+    3 s
+[10/14] Kernel helper module
+    1 s
+[11/14] EBOOT.PBP with your menu assets
+      eboot: ICON0.PNG: C:\Users\lenovo 100\AppData\Local\PS2RC\xmb\xmb_cache\icon0-d1b05b0d75a86f33054d.png used as is (144x80 RGB)
+      eboot: C:\Users\lenovo 100\AppData\Local\PS2RC\work\EBOOT.PBP, title 'PS2RC SLES-52541', DISC_ID PSRC52541, 11901231 bytes
+    0 s
+[12/14] Copy the game data into the PSP folder
+      stage: 284 disc files, 3816.5 MB, cfg ps2rc.cfg + ps2rc_dev.cfg
+    55 s
+[13/14] Movies
+        VCPAL: converting C:\Users\lenovo 100\AppData\Local\PS2RC\work\movies_src\VCPAL.PSS ...
+        VCPAL: 15.415 s, 462 frames, PMF 538624 bytes (md5 2697885f163dee61d73d9d51b5c5b87c; pictures vs source 108.1 dB), WAV 682044 bytes adpcm_ima_wav 15.403 s (md5 e13d6f01ef90fd14eb9bc610355bf301), 34 s
+        OPEN1PAL: converting C:\Users\lenovo 100\AppData\Local\PS2RC\work\movies_src\OPEN1PAL.PSS ...
+        OPEN1PAL: 88.789 s, 2661 frames, PMF 15659008 bytes (md5 adf96a250e13c5f1ca248a5d6a60ea1d; pictures vs source 40.0 dB), WAV 3930172 bytes adpcm_ima_wav 88.800 s (md5 48046c3785efd6486360cebd6f17ae09), 227 s
+        done: 2 movies, 20809848 bytes (19.85 MiB) in C:\Users\lenovo 100\AppData\Local\PS2RC\work\movies_out
+    262 s
+[14/14] Verify the folder
+      verify: ps2rc_manifest.json + MANIFEST.md5 of 297 files, 3.86 GB
+    verify: EBOOT.PBP valid; 284 disc files present with the right sizes; folder 3.86 GB
+    1 s
+    DONE in 3041 s. Copy the folder C:\Users\lenovo 100\Downloads\PS2RC_SLES52541 to PSP/GAME/ on the memory stick.
+      work folder: 126 MB of temporary files removed; kept for a fast re-run: C:\Users\lenovo 100\AppData\Local\PS2RC\work
