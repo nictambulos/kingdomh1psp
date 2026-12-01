@@ -21,6 +21,9 @@
 #define GE_SY (272.0f / 448.0f)
 #define GE_SLOTS 3
 #define GE_SLOT_BYTES 0x88000u                       /* 512 x 272 x 4 */
+#ifndef GE_T4_SOFTWARE
+#define GE_T4_SOFTWARE 0
+#endif
 #define GE_LIST_BYTES (256 * 1024)                    /* closed and reopened when nearly full (ge_setup): 256 KB
                                                          each leaves the texture pool 512 KB more */
 static uint32_t ge_texpool_bytes;                  /* 2-6 MB (ge_init); the title screen keeps ~3.2 MB in use */
@@ -373,6 +376,7 @@ static int ge_setup(const GsCtx *k, int tex, float *usc, float *vsc)
                                                               T4 view of the same address (KH's CT32-uploaded
                                                               indexed textures) is decoded from GS memory */
         fs = (tpsm == 0 || tpsm == 1 || tpsm == 2 || tpsm == 10) ? ge_slot_of(k->tex0 & 0x3FFF, 0) : -1;
+        if (GE_T4_SOFTWARE && fs < 0 && ((k->tex0 >> 20) & 63) == 0x14) return 0;   /* TEST: T4 in software */
         if (fs < 0 && (tix = ge_texture(k)) < 0) return 0;
     }
     int s = ge_slot_of(fbp, 1);

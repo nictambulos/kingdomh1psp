@@ -508,3 +508,16 @@ Causas corregidas:
 
 Herramientas: banco del GS en el PC (`3_scripts/gsbench/`, < 1 s por frame), modo repetición en PPSSPP
 (`gs_rec.khgs`, ~70 s por prueba) y parser GIF con estado (`gifparse.py`).
+
+## 2026-12-01 · Rótulos del título y textos de 4 bits
+
+Verificado en PPSSPP (frame 1500): el menú del título se lee limpio ("NEW GAME", "LOAD", "INSTALL"), antes era una
+rejilla de puntos; el mismo fallo afectaba a la pantalla de aviso inicial.
+
+- Rastreo: los rótulos se suben cada frame desde la RAM del juego (0xA84600, 0xA8AAC0, 0xA90F80) como T4 512x32. En
+  RAM el búfer es correcto (leído como 4 bpp lineal muestra "NEW GAME"): no era una instrucción MMI de PS2RC.
+- Causa: el atajo de `xfer_qword` para subidas T4 copiaba los 32 texels de una fila de bloque como 16 bytes
+  contiguos, válido solo para el orden lineal antiguo; con el orden real del GS (`column4`) quedaban descolocados.
+- Corrección: el atajo coloca cada nibble en su sitio con `column4` (copia texel a texel era correcta pero frenaba
+  el título: 22 s de CPU por las resubidas de cada frame). Verificado en el banco y en PPSSPP.
+- Pendiente: el atajo de T8 tiene el mismo defecto; el arranque va algo más lento que con la copia en bloque.

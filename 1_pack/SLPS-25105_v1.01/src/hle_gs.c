@@ -254,8 +254,23 @@ static int up_seen(uint32_t bp)
     for (uint32_t i = 0; i < up_n; i++) if (up_bp[i] == bp) return (int)up_psm[i] | 0x100;
     return 0;
 }
+static const uint8_t *gif_src, *rgba_src;            /* (tentative: defined below) */
+static uint32_t gs_feed_bytes;
 static void start_transfer(uint32_t dir)
 {
+    {                                                  /* DIAG: where the T4 / T8 uploads come from in guest RAM */
+        static uint32_t n4;
+        uint32_t dpsm = (uint32_t)(bitbltbuf >> 56) & 63;
+        if (dir == 0 && (dpsm == 0x14 || dpsm == 0x13) && n4 < 40) {
+            extern uint8_t *hle_ram;
+            long ga = gif_src && gif_src >= hle_ram && gif_src < hle_ram + 32u * 1024 * 1024 ? (long)(gif_src - hle_ram) : -1;
+            n4++;
+            LOG("T4SRC: frame %u dpsm %02x dbp %u dbw %u %ux%u at (%u,%u), GIF data near guest %08lx (feed %u bytes)\n",
+                frames_shown, dpsm, (unsigned)((bitbltbuf >> 32) & 0x3FFF), (unsigned)((bitbltbuf >> 48) & 63),
+                (unsigned)(trxreg & 0xFFF), (unsigned)((trxreg >> 32) & 0xFFF), (unsigned)((trxpos >> 32) & 0x7FF),
+                (unsigned)((trxpos >> 48) & 0x7FF), ga, gs_feed_bytes);
+        }
+    }
     if (ft_on()) { ft_lines++; LOG("FT: XFER dir %u BITBLTBUF %016llx TRXPOS %llx TRXREG %llx\n", dir,
         (unsigned long long)bitbltbuf, (unsigned long long)trxpos, (unsigned long long)trxreg); }
     if (xfer.active) { xfer.active = 0; xfer_done(0); }  /* an unfinished transfer: whatever it wrote is dirty */
@@ -333,7 +348,18 @@ static void xfer_qword(const uint8_t *b)
         return;
     }
     if (xfer.psm == 0x14 && !(xfer.x & 31) && xfer.x + 32 <= xe) {
-        memcpy((uint8_t *)gsm + (addr4(xfer.bp, xfer.bw, xfer.x, xfer.y) >> 1), b, 16);
+        /* the 32 texels of a block row are NOT contiguous in the real PSMT4 layout (column4): each nibble goes to
+           its own place (a whole 16-byte copy scrambled every T4 upload - the title menu labels) */
+        uint32_t base = addr4(xfer.bp, xfer.bw, xfer.x, xfer.y);
+        const uint16_t *col = column4[xfer.y & 15];
+        base -= col[0];
+        uint8_t *m = (uint8_t *)gsm;
+        for (int i = 0; i < 32; i++) {
+            uint32_t n = base + col[i];
+            uint32_t v = (uint32_t)(b[i >> 1] >> ((i & 1) * 4)) & 15;
+            uint8_t *p = &m[(n >> 1) & (GS_MEM_BYTES - 1)];
+            *p = (n & 1) ? (uint8_t)((*p & 0x0F) | (v << 4)) : (uint8_t)((*p & 0xF0) | v);
+        }
         xfer_skip(32);
         return;
     }
@@ -969,7 +995,7 @@ static void draw_kick(void)
 #define GS_REC_FRAMES 3u
 #ifdef HLE_PSP
 static SceUID gs_rec_fd = -1;
-static uint32_t gs_rec_left, gs_rec_done;
+static uint32_t gs_rec_left, gs_rec_done, gs_rec_from = 0xFFFFFFFFu;   /* the frame in gs_rec.on */
 static volatile uint32_t gs_rec_vsyncs;
 static void gs_rec_write(const void *p, uint32_t n) { if (gs_rec_fd >= 0) sceIoWrite(gs_rec_fd, p, n); }
 static void gs_rec_vsync(void) { gs_rec_vsyncs++; }
@@ -977,12 +1003,17 @@ static void gs_rec_feed(const void *data, uint32_t bytes)
 {
     if (gs_rec_done || !gsm) return;
     if (gs_rec_fd < 0) {
-        if (frames_shown < GS_REC_FRAME) return;
-        {
+        if (gs_rec_from == 0xFFFFFFFFu) {                  /* once: gs_rec.on holds the first frame (or nothing) */
             SceUID on = sceIoOpen("umd0:/gs_rec.on", PSP_O_RDONLY, 0);
             if (on < 0) { gs_rec_done = 1; return; }      /* recording only when asked for (slow file I/O) */
+            char b[16] = {0};
+            sceIoRead(on, b, sizeof b - 1);
             sceIoClose(on);
+            gs_rec_from = (uint32_t)atoi(b);
+            if (!gs_rec_from) gs_rec_from = GS_REC_FRAME;
+            LOG("GSREC: will record from frame %u\n", gs_rec_from);
         }
+        if (frames_shown < gs_rec_from) return;
         gs_rec_fd = sceIoOpen("umd0:/gs_rec.khgs", PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0644);
         if (gs_rec_fd < 0) gs_rec_fd = sceIoOpen("gs_rec.khgs", PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0644);
         LOG("GSREC: recording from frame %u: %s\n", frames_shown, gs_rec_fd >= 0 ? "open" : "CANNOT OPEN");
@@ -1110,6 +1141,19 @@ void hle_gs_gif_feed(const void *data, uint32_t bytes)
         } else {                                                /* IMAGE */
             uint32_t take = nq - i < gt.nloop - gt.l ? nq - i : gt.nloop - gt.l;
             uint32_t t_x = GS_NOW();
+            {                                              /* DIAG: guest address of the label bands' pixels */
+                static uint32_t nimg;
+                extern uint8_t *hle_ram;
+                const uint8_t *src = (const uint8_t *)&q[2 * i];
+                if (nimg < 24 && gt.l == 0 && xfer.active && (xfer.bp == 13984 || xfer.bp == 14176 || xfer.bp == 14336 ||
+                    xfer.bp == 14496 || xfer.bp == 11776 || xfer.bp == 12800)) {
+                    nimg++;
+                    long ga = src >= hle_ram && src < hle_ram + 32u * 1024 * 1024 ? (long)(src - hle_ram) : -1;
+                    LOG("T4IMG: frame %u dbp %u psm %02x %u qw from guest %08lx: %08x %08x %08x %08x\n", frames_shown, xfer.bp,
+                        xfer.psm, gt.nloop, ga, ((const uint32_t *)src)[0], ((const uint32_t *)src)[1],
+                        ((const uint32_t *)src)[2], ((const uint32_t *)src)[3]);
+                }
+            }
             for (uint32_t k = 0; k < take; k++) xfer_qword((const uint8_t *)&q[2 * (i + k)]);
             us_xfer += GS_NOW() - t_x;
             image_qw += take;
@@ -1281,6 +1325,35 @@ static void hle_pack_vblank_body(void)
         if (gfb && (req || (frames_shown % 30 == 0 && frames_shown <= 600) || frames_shown % 300 == 0 || (frames_shown >= 2900 && frames_shown <= 3600 && frames_shown % 50 == 0))) {
             uint32_t *rb = ge_readback_surface(fbp);         /* the GE copies the surface to RAM: see ge_readback_surface */
             gs_dump_bmp(rb ? rb : gfb);
+        }
+        if (frames_shown == 980) {                               /* DIAG: the title label buffers in guest RAM */
+            extern uint8_t *hle_ram;
+            int r = hle_pack_write_file("label_ram.bin", hle_ram + 0xA60000u, 0x40000u);
+            LOG("GSDIAG: label_ram.bin (guest 00a60000, 256 KB) %s\n", r ? "NOT written" : "written");
+        }
+        if (frames_shown == 1500 || frames_shown == 1560) {      /* DIAG: title stages - GE surface of 6656 + GS memory */
+            uint32_t *sb = ge_readback_surface(6656);
+            if (sb) gs_dump_bmp_as(sb, "gs_ge6656");
+            static uint8_t row[54 + 512 * 3];
+            for (int which = 0; which < 2; which++) {
+                uint32_t bp = which ? 0 : 6656, w = 512, h = 448, img = w * 3 * h, hdr[13] = {0};
+                char nm[48];
+                snprintf(nm, sizeof nm, "gs_mem%u_f%u.bmp", bp, frames_shown);
+                char un[64]; snprintf(un, sizeof un, "umd0:/%s", nm);
+                SceUID f = sceIoOpen(un, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0644);
+                if (f < 0) continue;
+                hdr[0] = 54 + img; hdr[2] = 54; hdr[3] = 40; hdr[4] = w; hdr[5] = h; hdr[6] = 1 | 24 << 16; hdr[8] = img;
+                row[0] = 'B'; row[1] = 'M'; memcpy(row + 2, hdr, 52);
+                sceIoWrite(f, row, 54);
+                for (int y = (int)h - 1; y >= 0; y--) {
+                    for (uint32_t x = 0; x < w; x++) {
+                        uint32_t p = gsm[addr32(bp, 8, x, (uint32_t)y)];
+                        row[x * 3] = (uint8_t)(p >> 16); row[x * 3 + 1] = (uint8_t)(p >> 8); row[x * 3 + 2] = (uint8_t)p;
+                    }
+                    sceIoWrite(f, row, w * 3);
+                }
+                sceIoClose(f);
+            }
         }
         if (frames_shown > 2000 && frames_shown % 300 == 150) {   /* DIAG: the 3D scene buffer of the field (bp 6656) */
             uint32_t *sb = ge_readback_surface(6656);
