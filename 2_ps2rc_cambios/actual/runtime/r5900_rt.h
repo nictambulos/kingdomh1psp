@@ -673,6 +673,14 @@ VU0_INLINE uint32_t vu0_fmac1(int op, uint32_t a, uint32_t s, uint32_t t, unsign
 }
 /* FMAC instruction: d = VF index or VU0_ACC; dest = field mask (8 x, 4 y, 2 z, 1 w); s = VF[fs]; t = VF[ft],
    VU0_IREG or VU0_QREG; bc = broadcast field of t (0..3) or -1 (lane-wise) */
+/* MAC flags of one FMAC result lane i (x = 0 .. w = 3): zero bit 3 - i, sign bit 7 - i (VI17, macro mode) */
+VU0_INLINE uint32_t vu0_macbits(uint32_t r, int i)
+{
+    uint32_t f = 0;
+    if (!(r & 0x7F800000u)) f |= 1u << (3 - i);          /* zero (and denormals, flushed by the VU) */
+    if (r >> 31) f |= 1u << (7 - i);
+    return f;
+}
 VU0_INLINE void vu0_fmac(R5900Ctx *c, int op, int d, unsigned dest, int s, int t, int bc, unsigned cl, int fast)
 {
     uint32_t r0 = 0, r1 = 0, r2 = 0, r3 = 0;
@@ -681,6 +689,8 @@ VU0_INLINE void vu0_fmac(R5900Ctx *c, int op, int d, unsigned dest, int s, int t
     if (dest & 4) r1 = vu0_fmac1(op, a[1], vu0_lane(c, s, 1), vu0_lane(c, t, bc < 0 ? 1 : bc), cl, fast);
     if (dest & 2) r2 = vu0_fmac1(op, a[2], vu0_lane(c, s, 2), vu0_lane(c, t, bc < 0 ? 2 : bc), cl, fast);
     if (dest & 1) r3 = vu0_fmac1(op, a[3], vu0_lane(c, s, 3), vu0_lane(c, t, bc < 0 ? 3 : bc), cl, fast);
+    c->vu0.vi[17] = ((dest & 8) ? vu0_macbits(r0, 0) : 0) | ((dest & 4) ? vu0_macbits(r1, 1) : 0) |
+                    ((dest & 2) ? vu0_macbits(r2, 2) : 0) | ((dest & 1) ? vu0_macbits(r3, 3) : 0);
     if (d == 0) return;
     uint32_t *w = d == VU0_ACC ? c->vu0.acc.w : c->vu0.vf[d].w;
     if (dest & 8) w[0] = r0;
@@ -768,6 +778,7 @@ VU0_INLINE void vu0_opm(R5900Ctx *c, int d, int s, int t, int sub)
         float p = u2f(vu0_clamp(vu0_lane(c, s, a1[i]))) * u2f(vu0_clamp(vu0_lane(c, t, a2[i])));
         r[i] = vu0_clamp(f2u(sub ? u2f(vu0_clamp(c->vu0.acc.w[i])) - p : p));
     }
+    c->vu0.vi[17] = vu0_macbits(r[0], 0) | vu0_macbits(r[1], 1) | vu0_macbits(r[2], 2);   /* OPMULA / OPMSUB: xyz */
     for (int i = 0; i < 3; i++) {
         if (d == VU0_ACC) c->vu0.acc.w[i] = r[i];
         else if (d) c->vu0.vf[d].w[i] = r[i];

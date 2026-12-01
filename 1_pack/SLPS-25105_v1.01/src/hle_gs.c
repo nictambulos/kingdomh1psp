@@ -32,7 +32,7 @@ static uint32_t psm_tex[64], psm_blt[64], psm_frame[64];
 #else
 #define GS_NOW() 0u
 #endif
-static uint32_t us_feed, us_xfer, us_decode, us_sync, us_vblank, us_readback;
+static uint32_t us_feed, us_xfer, us_decode, us_sync, us_vblank, us_readback, us_draw, us_swdraw;
 
 /* ------------------------------------------------------------------ GS local memory */
 #define GS_MEM_BYTES (4u << 20)
@@ -177,6 +177,8 @@ static struct { int active; uint32_t psm, bp, bw, x0, y0, w, h, x, y; uint32_t c
 
 static uint32_t sw_mark_bp = 0xFFFFFFFFu;               /* the small (software) target last marked dirty */
 static void draw_kick(void);
+static void draw_triangle_sw(const Vtx *v0, const Vtx *v1, const Vtx *v2);
+static void draw_kick_body(uint32_t p);
 
 /* GS memory written by uploads, as block ranges [lo, hi) with a generation (the GE texture cache drops only the
    textures / CLUTs an upload overlaps). Conservative: whole page rows of the buffer. */
@@ -343,22 +345,36 @@ static void xfer_qword(const uint8_t *b)
        (x even) are adjacent words, so an aligned qword is copied whole instead of texel by texel (put_pixel). */
     uint32_t xe = xfer.x0 + xfer.w;
     if (xfer.psm == 0x13 && !(xfer.x & 15) && xfer.x + 16 <= xe) {
-        memcpy((uint8_t *)gsm + addr8(xfer.bp, xfer.bw, xfer.x, xfer.y), b, 16);
+        /* the 16 texels of a block row are NOT contiguous in the real PSMT8 layout (column8): each byte goes to its
+           own place (a whole 16-byte copy scrambled every T8 upload - the title menu's Japanese labels) */
+        const uint8_t *col = column8[xfer.y & 15];
+        uint32_t base = addr8(xfer.bp, xfer.bw, xfer.x, xfer.y) - col[0];
+        uint8_t *m = (uint8_t *)gsm;
+        for (int i = 0; i < 16; i++) m[(base + col[i]) & (GS_MEM_BYTES - 1)] = b[i];
         xfer_skip(16);
         return;
     }
     if (xfer.psm == 0x14 && !(xfer.x & 31) && xfer.x + 32 <= xe) {
         /* the 32 texels of a block row are NOT contiguous in the real PSMT4 layout (column4): each nibble goes to
            its own place (a whole 16-byte copy scrambled every T4 upload - the title menu labels) */
-        uint32_t base = addr4(xfer.bp, xfer.bw, xfer.x, xfer.y);
-        const uint16_t *col = column4[xfer.y & 15];
-        base -= col[0];
-        uint8_t *m = (uint8_t *)gsm;
-        for (int i = 0; i < 32; i++) {
-            uint32_t n = base + col[i];
-            uint32_t v = (uint32_t)(b[i >> 1] >> ((i & 1) * 4)) & 15;
-            uint8_t *p = &m[(n >> 1) & (GS_MEM_BYTES - 1)];
-            *p = (n & 1) ? (uint8_t)((*p & 0x0F) | (v << 4)) : (uint8_t)((*p & 0xF0) | v);
+        /* per row of a block: the byte of each texel and its nibble (the block start is 512-nibble aligned, so the
+           parity of the column4 entry is the nibble); built once */
+        static uint16_t t4off[16][32];
+        static uint8_t t4hi[16][32], t4init;
+        if (!t4init) {
+            for (int r = 0; r < 16; r++)
+                for (int c = 0; c < 32; c++) { t4off[r][c] = (uint16_t)(column4[r][c] >> 1); t4hi[r][c] = column4[r][c] & 1; }
+            t4init = 1;
+        }
+        uint32_t yr = xfer.y & 15;
+        uint8_t *blk = (uint8_t *)gsm + (((addr4(xfer.bp, xfer.bw, xfer.x, xfer.y) - column4[yr][0]) >> 1) & (GS_MEM_BYTES - 1));
+        const uint16_t *off = t4off[yr];
+        const uint8_t *hi = t4hi[yr];
+        for (int i = 0; i < 32; i += 2) {
+            uint32_t two = b[i >> 1];
+            uint8_t *p0 = blk + off[i], *p1 = blk + off[i + 1];
+            *p0 = hi[i] ? (uint8_t)((*p0 & 0x0F) | (two << 4)) : (uint8_t)((*p0 & 0xF0) | (two & 15));
+            *p1 = hi[i + 1] ? (uint8_t)((*p1 & 0x0F) | (two & 0xF0)) : (uint8_t)((*p1 & 0xF0) | (two >> 4));
         }
         xfer_skip(32);
         return;
@@ -446,6 +462,15 @@ static void gs_write(uint32_t r, uint64_t v)
     case 0x0C: add_vertex(v & 0xFFFF, (v >> 16) & 0xFFFF, (v >> 32) & 0xFFFFFF, 0); break;   /* XYZF3 */
     case 0x0D: add_vertex(v & 0xFFFF, (v >> 16) & 0xFFFF, (uint32_t)(v >> 32), 0); break;    /* XYZ3 */
     case 0x06: case 0x07: ctx[r - 6].tex0 = v; psm_tex[(v >> 20) & 63]++; clut_load(v);
+        if ((v == 0x4007ac061d30b880ull || v == 0x4007ac861d30b900ull)) {   /* DIAG: where the near-floor layer comes from */
+            static uint32_t nl;
+            extern uint8_t *hle_ram;
+            if (nl++ < 4) {
+                long ga = gif_src && gif_src >= hle_ram && gif_src < hle_ram + 32u * 1024 * 1024 ? (long)(gif_src - hle_ram) : -1;
+                LOG("LAYERSRC: frame %u TEX0_%u from %s %08lx, feed %u bytes\n", frames_shown, r - 6,
+                    ga >= 0 ? "RAM" : gs_feed_origin == 1 ? "XGKICK" : "SPR/DIRECT", ga, gs_feed_bytes);
+            }
+        }
         if (0 && ft_frame == 0xFFFFFFFFu && frames_shown >= 2400 && (v & 0x3FFF) == 9984 && ((v >> 20) & 63) == 0x13) {
             ft_frame = frames_shown + 1; LOG("FT: tracing frame %u\n", ft_frame); }
         if (ft_on()) { ft_lines++; LOG("FT: TEX0_%u %016llx tbp %u tbw %u psm %02x cbp %u cpsm %u csm %u csa %u cld %u\n", r - 6,
@@ -741,6 +766,50 @@ static void draw_sprite(const Vtx *a, const Vtx *b)
         du = (float)(vb->u - va->u) / w16; dv = (float)(vb->v - va->v) / h16;
         ds = (vb->s - va->s) / w16; dt = (vb->t - va->t) / h16;
     }
+    {                                                    /* fast path (see the header of this block) */
+        uint64_t te = k->test, al = k->alpha, zb = k->zbuf, fr = k->frame;
+        uint32_t A = al & 3, B = (al >> 2) & 3, D = (al >> 6) & 3, fpsm = (uint32_t)(fr >> 24) & 63;
+        uint32_t zte = (uint32_t)(te >> 16) & 1, ztst = (uint32_t)(te >> 17) & 3, zpsm = (uint32_t)(zb >> 24) & 15;
+        int blend_ok = !((prim >> 6) & 1) || (A == B && D == 0);
+        int atest_ok = !(te & 1) || ((te >> 1) & 7) == 1;
+        int z_ok = !zte || (ztst == 1 && (zpsm <= 1 || zpsm == 2 || zpsm == 10));
+        int tex_ok = !tex || ((prim >> 8) & 1);
+        if ((fpsm == 0 || fpsm == 1) && blend_ok && atest_ok && z_ok && tex_ok) {
+            uint32_t fbp = (uint32_t)(fr & 0x1FF) * 32, fbw = (uint32_t)(fr >> 16) & 63, fbmsk = (uint32_t)(fr >> 32);
+            if (fpsm == 1) fbmsk |= 0xFF000000u;
+            uint32_t zbp = (uint32_t)(zb & 0x1FF) * 32, zwrite = zte && !((zb >> 32) & 1);
+            uint32_t zm = zpsm == 1 ? 0x00FFFFFFu : 0xFFFFFFFFu, zv = vb->z;
+            uint32_t tfx = (uint32_t)(k->tex0 >> 35) & 3, tcc = (uint32_t)(k->tex0 >> 34) & 1;
+            uint32_t vc = b->c;
+            int32_t vr = vc & 0xFF, vg = (vc >> 8) & 0xFF, vbb = (vc >> 16) & 0xFF, va_ = vc >> 24;
+            for (int y = py0; y < py1; y++) {
+                float fy = (float)((y << 4) + 8 - (va->y - oy));
+                int32_t tv = tex ? (int32_t)(va->v + dv * fy) >> 4 : 0;
+                for (int x = px0; x < px1; x++) {
+                    int32_t r = vr, g = vg, bl = vbb, a = va_;
+                    if (tex) {
+                        float fx = (float)((x << 4) + 8 - (va->x - ox));
+                        uint32_t tc = tex_fetch(k, (int32_t)(va->u + du * fx) >> 4, tv);
+                        int32_t tr = tc & 0xFF, tg = (tc >> 8) & 0xFF, tb = (tc >> 16) & 0xFF, ta = tc >> 24;
+                        if (tfx == 0) { r = r * tr >> 7; g = g * tg >> 7; bl = bl * tb >> 7; if (tcc) a = a * ta >> 7; }
+                        else if (tfx == 1) { r = tr; g = tg; bl = tb; if (tcc) a = ta; }
+                        else { r = (r * tr >> 7) + a; g = (g * tg >> 7) + a; bl = (bl * tb >> 7) + a;
+                               if (tcc) a = tfx == 2 ? a + ta : ta; }
+                        r = clamp8(r); g = clamp8(g); bl = clamp8(bl); a = clamp8(a);
+                    }
+                    if (zwrite) {
+                        if (zpsm <= 1) { uint32_t *zp = &gsm[addr32(zbp, fbw, (uint32_t)x, (uint32_t)y)]; *zp = (*zp & ~zm) | (zv & zm); }
+                        else ((uint16_t *)gsm)[addr16(zbp, fbw, (uint32_t)x, (uint32_t)y, zpsm == 2 ? 2 : 3)] = (uint16_t)zv;
+                    }
+                    uint32_t out = (uint32_t)r | (uint32_t)g << 8 | (uint32_t)bl << 16 | (uint32_t)a << 24;
+                    uint32_t *d = &gsm[addr32(fbp, fbw, (uint32_t)x, (uint32_t)y)];
+                    *d = (*d & fbmsk) | (out & ~fbmsk);
+                    pixels_drawn++;
+                }
+            }
+            return;
+        }
+    }
     for (int y = py0; y < py1; y++) {
         float fy = (float)((y << 4) + 8 - (va->y - oy));
         for (int x = px0; x < px1; x++) {
@@ -756,9 +825,26 @@ static void draw_sprite(const Vtx *a, const Vtx *b)
     }
 }
 
+static uint32_t us_getry, us_raster, n_rastertri, px_raster0;
 static void draw_triangle(const Vtx *v0, const Vtx *v1, const Vtx *v2)
 {
-    GE_TRY(ge_triangle(v0, v1, v2));
+    {
+        uint32_t t_g = GS_NOW();
+        int took = 0;
+#if defined(HLE_PSP) && GS_USE_GE
+        took = ge_triangle(v0, v1, v2);
+#endif
+        us_getry += GS_NOW() - t_g;
+        if (took) return;
+    }
+    uint32_t t_r = GS_NOW(), px0 = pixels_drawn;
+    n_rastertri++;
+    draw_triangle_sw(v0, v1, v2);
+    us_raster += GS_NOW() - t_r;
+    px_raster0 += pixels_drawn - px0;
+}
+static void draw_triangle_sw(const Vtx *v0, const Vtx *v1, const Vtx *v2)
+{
     const GsCtx *k = cur_ctx();
     int32_t ox = k->xyoffset & 0xFFFF, oy = (k->xyoffset >> 32) & 0xFFFF;
     float x0 = (v0->x - ox) / 16.0f, y0 = (v0->y - oy) / 16.0f, x1 = (v1->x - ox) / 16.0f, y1 = (v1->y - oy) / 16.0f;
@@ -790,6 +876,84 @@ static void draw_triangle(const Vtx *v0, const Vtx *v1, const Vtx *v2)
                 maxy - miny, (unsigned long long)k->frame, (unsigned long long)k->tex0, (unsigned)(prim & 0x7FF));
     }
     int tex = textured(), gouraud = (prim >> 3) & 1;
+    if (!tex) {                                          /* fast path (see tri_fast_ok): identical results */
+        uint64_t te = k->test, al = k->alpha, zb = k->zbuf, fr = k->frame;
+        uint32_t fpsm = (uint32_t)(fr >> 24) & 63, zpsm = (uint32_t)(zb >> 24) & 15, zte = (uint32_t)(te >> 16) & 1;
+        uint32_t A = al & 3, B = (al >> 2) & 3, D = (al >> 6) & 3;
+        int blend_ok = !((prim >> 6) & 1) || (A == B && D == 0);
+        int atest_ok = !(te & 1) || ((te >> 12) & 3) == 0;
+        int z_ok = !zte || zpsm == 2 || zpsm == 10;
+        if ((fpsm == 0 || fpsm == 1) && blend_ok && atest_ok && z_ok) {
+            uint32_t fbp = (uint32_t)(fr & 0x1FF) * 32, fbw = (uint32_t)(fr >> 16) & 63, fbmsk = (uint32_t)(fr >> 32);
+            if (fpsm == 1) fbmsk |= 0xFF000000u;
+            uint32_t ztst = (uint32_t)(te >> 17) & 3, zbp = (uint32_t)(zb & 0x1FF) * 32, zmsk = (uint32_t)(zb >> 32) & 1;
+            int zkind = zpsm == 2 ? 2 : 3, ate = (int)(te & 1), atst = (int)((te >> 1) & 7);
+            uint32_t aref = (uint32_t)(te >> 4) & 0xFF;
+            if (zte && ztst == 0) return;                     /* ZTST NEVER */
+            float inv = 1.0f / area;
+            float a0 = (x1 * y2 - x2 * y1) * inv, bx0 = (y1 - y2) * inv, by0 = (x2 - x1) * inv;
+            float a1 = (x2 * y0 - x0 * y2) * inv, bx1 = (y2 - y0) * inv, by1 = (x0 - x2) * inv;
+            float c0[4], c1[4], c2[4];
+            for (int ch = 0; ch < 4; ch++) {
+                c0[ch] = (float)((v0->c >> (8 * ch)) & 0xFF); c1[ch] = (float)((v1->c >> (8 * ch)) & 0xFF);
+                c2[ch] = (float)((v2->c >> (8 * ch)) & 0xFF);
+            }
+            float z0 = (float)v0->z, z1 = (float)v1->z, z2 = (float)v2->z;
+            uint16_t *z16 = (uint16_t *)gsm;
+            float a2 = 1.0f - a0 - a1, bx2 = -bx0 - bx1, by2 = -by0 - by1;
+            for (int y = miny; y < maxy; y++) {
+                float py = y + 0.5f;
+                /* the span of this row inside the three edges (w_i(px) = a_i + bx_i px + by_i py >= 0), widened by a
+                   pixel: thin strips covered a fraction of their box; the per-pixel test below stays exact */
+                float lo = (float)minx, hi = (float)maxx;
+                {
+                    const float av[3] = {a0, a1, a2}, bv[3] = {bx0, bx1, bx2}, cv[3] = {by0, by1, by2};
+                    for (int e = 0; e < 3; e++) {
+                        float base = av[e] + cv[e] * py, bxe = bv[e];
+                        if (bxe > 1e-12f) { float t = -base / bxe - 0.5f - 1.0f; if (t > lo) lo = t; }
+                        else if (bxe < -1e-12f) { float t = -base / bxe - 0.5f + 2.0f; if (t < hi) hi = t; }
+                        else if (base < -1e-6f) { lo = hi; break; }
+                    }
+                }
+                int xs = lo <= (float)minx ? minx : (int)lo, xe = hi >= (float)maxx ? maxx : (int)hi;
+                if (xs < minx) xs = minx;
+                if (xe > maxx) xe = maxx;
+                if (xs >= xe) continue;
+                float px = xs + 0.5f;
+                float w0 = a0 + bx0 * px + by0 * py, w1 = a1 + bx1 * px + by1 * py;
+                for (int x = xs; x < xe; x++, w0 += bx0, w1 += bx1) {
+                    float w2 = 1.0f - w0 - w1;
+                    if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+                    uint32_t c = v2->c;
+                    if (gouraud) {
+                        c = 0;
+                        for (int ch = 0; ch < 4; ch++)
+                            c |= clamp8((int32_t)(c0[ch] * w0 + c1[ch] * w1 + c2[ch] * w2)) << (8 * ch);
+                    }
+                    if (ate) {                                /* AFAIL KEEP: a failing pixel writes nothing */
+                        uint32_t a = c >> 24, pass;
+                        switch (atst) {
+                        case 0: pass = 0; break;              case 1: pass = 1; break;
+                        case 2: pass = a < aref; break;       case 3: pass = a <= aref; break;
+                        case 4: pass = a == aref; break;      case 5: pass = a >= aref; break;
+                        case 6: pass = a > aref; break;       default: pass = a != aref; break;
+                        }
+                        if (!pass) continue;
+                    }
+                    if (zte) {
+                        uint32_t zs = (uint32_t)(z0 * w0 + z1 * w1 + z2 * w2) & 0xFFFFu;
+                        uint16_t *zp = &z16[addr16(zbp, fbw, (uint32_t)x, (uint32_t)y, zkind)];
+                        if ((ztst == 2 && zs < *zp) || (ztst == 3 && zs <= *zp)) continue;
+                        if (!zmsk) *zp = (uint16_t)zs;
+                    }
+                    uint32_t *d = &gsm[addr32(fbp, fbw, (uint32_t)x, (uint32_t)y)];
+                    *d = (*d & fbmsk) | (c & ~fbmsk);
+                    pixels_drawn++;
+                }
+            }
+            return;
+        }
+    }
     for (int y = miny; y < maxy; y++)
         for (int x = minx; x < maxx; x++) {
             float px = x + 0.5f, py = y + 0.5f;
@@ -945,6 +1109,22 @@ static void draw_kick(void)
         }
     }
     draw_target_count(p);
+    uint32_t t_draw = GS_NOW(), ge0 = 0;
+#if defined(HLE_PSP) && GS_USE_GE
+    ge0 = ge_draws;
+#endif
+    draw_kick_body(p);
+    {
+        uint32_t dt = GS_NOW() - t_draw;
+        us_draw += dt;
+#if defined(HLE_PSP) && GS_USE_GE
+        if (ge_draws == ge0) us_swdraw += dt;              /* not taken by the GE: the software rasteriser */
+#endif
+    }
+}
+
+static void draw_kick_body(uint32_t p)
+{
     switch (p) {
     case 0:                                                 /* point */
         if (vn >= 1) {
@@ -1284,6 +1464,18 @@ static void hle_pack_vblank_body(void)
 #endif
         LOG("GS: activity frames %u: GIF feeds +%u, GIFtags +%u, uploads +%u, primitives +%u, GE draws +%u\n",
             frames_shown, feeds - p_feeds, tags - p_tags, uploads - p_up, prims - p_prims, ged - p_ge);
+        {
+            static uint32_t q_feed, q_xfer, q_dec, q_sync, q_vbl, q_draw, q_sw;
+            LOG("GS: host ms in these frames: GIF feed %u (uploads %u, draws %u of which software %u, texture decodes %u), "
+                "GE syncs %u, VBlank %u\n", (us_feed - q_feed) / 1000, (us_xfer - q_xfer) / 1000, (us_draw - q_draw) / 1000,
+                (us_swdraw - q_sw) / 1000, (us_decode - q_dec) / 1000, (us_sync - q_sync) / 1000, (us_vblank - q_vbl) / 1000);
+            q_feed = us_feed; q_xfer = us_xfer; q_dec = us_decode; q_sync = us_sync; q_vbl = us_vblank; q_draw = us_draw;
+            q_sw = us_swdraw;
+            static uint32_t q_g, q_r, q_n, q_p;
+            LOG("GS: triangles: GE attempt %u ms; software %u triangles, %u pixels, %u ms\n", (us_getry - q_g) / 1000,
+                n_rastertri - q_n, px_raster0 - q_p, (us_raster - q_r) / 1000);
+            q_g = us_getry; q_r = us_raster; q_n = n_rastertri; q_p = px_raster0;
+        }
         p_feeds = feeds; p_tags = tags; p_up = uploads; p_prims = prims; p_ge = ged;
         LOG("GSDIAG: draws per FRAME bp:");
         for (int i = 0; i < 8 && dt_n[i]; i++) LOG(" %u:%u", dt_bp[i], dt_n[i]);

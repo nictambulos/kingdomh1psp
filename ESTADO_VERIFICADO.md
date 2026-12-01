@@ -521,3 +521,23 @@ rejilla de puntos; el mismo fallo afectaba a la pantalla de aviso inicial.
 - Corrección: el atajo coloca cada nibble en su sitio con `column4` (copia texel a texel era correcta pero frenaba
   el título: 22 s de CPU por las resubidas de cada frame). Verificado en el banco y en PPSSPP.
 - Pendiente: el atajo de T8 tiene el mismo defecto; el arranque va algo más lento que con la copia en bloque.
+
+## 2026-12-01/02 · Título, primeros planos, VU0 y rendimiento
+
+- **Menú del título** (NEW GAME / LOAD / INSTALL y su texto japonés): legible. Los atajos de subida T4 y T8 de
+  `xfer_qword` copiaban filas de bloque como bytes contiguos (orden lineal antiguo); ahora cada texel va a su sitio
+  con `column4` / `column8`. La fuente estaba bien en RAM (0xA84600…): no era una instrucción MMI.
+- **Primeros planos de la figura**: se dibujan. El microprograma VU1 `ee1ea522` tenía su entrada 0x30 sin traducir
+  (`micro_gen` no seguía un `jr vi09` de vuelta de subrutina); ahora toma como destinos las constantes que el
+  programa carga en ese registro (`iaddiu vi, vi00, imm`). Quedan polígonos rotos en esos planos.
+- **Indicadores MAC del VU0 en modo macro (`vi17`)**: el runtime no los calculaba; ahora `vu0_fmac` / `vu0_opm`
+  ponen cero / signo por componente como el hardware.
+- **Capa del brillo del suelo cercano**: aparcada. La montan `fn_1B59C0` / `fn_1B8AA0` en el scratchpad y salen con
+  0 vértices (solo la preparación de 5 qwords). Descartados DMA, VIF, GS, scratchpad, trapset, cara trasera y VCLIP.
+- **Pruebas más cortas**: `probar_eboot.ps1 -StopOn` cierra PPSSPP al ver una marca en el log, al terminar el juego o
+  si no avanza en 180 s: una prueba hasta la escena tarda ~5 min (antes 17).
+- **Rendimiento** (escena, frames 1800–2400, tiempo real del GS): 75,2 s -> 60,4 s. Rasterizado por software
+  34,0 s -> 17,8 s con dos rutas rápidas verificadas byte a byte en el banco: triángulos sin textura con Z16
+  (las ~1050 tiras de la figura; tramo por fila, sin divisiones) y sprites sin mezcla con Z ALWAYS (borrado y copia
+  de los búferes de 256x256). Velocidad del juego 23 % -> 25 %. Siguiente: el envío a la GPU (22 s para
+  1,2 millones de primitivas: ~19 µs cada una, estado completo de sceGu en cada dibujo).

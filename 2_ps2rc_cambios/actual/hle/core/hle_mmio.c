@@ -368,6 +368,7 @@ static void vif1_mscal(uint32_t addr)
     else { vif1.dbf = 1; vif1.tops = vif1.base + vif1.ofst; }
 }
 
+static int vif1_trail, vif1_trails;                  /* DIAG: VIF codes after the near-floor layer setup */
 static void vif1_codes(const uint8_t *s, uint32_t len)
 {
     uint32_t k = 0;
@@ -375,6 +376,10 @@ static void vif1_codes(const uint8_t *s, uint32_t len)
         uint32_t code;
         memcpy(&code, s + k, 4);
         uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
+        if (vif1_trail > 0) {
+            vif1_trail--;
+            LOG("VIFTRAIL: +%u code %08x cmd %02x num %u imm %04x\n", k, code, cmd, num, imm);
+        }
         k += 4;
         switch (cmd) {
         case 0x01:                                   /* STCYCL; WL 0 is not 256: contiguous write (WL <= CL), as PCSX2 */
@@ -406,6 +411,17 @@ static void vif1_codes(const uint8_t *s, uint32_t len)
             break;
         }
         case 0x50: case 0x51: {                                                                   /* DIRECT(HL) */
+            {
+                static const uint8_t key[8] = {0x80, 0xb8, 0x30, 0x1d, 0x06, 0xac, 0x07, 0x40};
+                uint32_t bb = 16 * (imm ? imm : 65536);
+                for (uint32_t j = 0; vif1_trails < 3 && j + 8 <= bb && k + j + 8 <= len; j += 8)
+                    if (!memcmp(s + k + j, key, 8)) {
+                        vif1_trails++;
+                        vif1_trail = 16;
+                        LOG("VIFTRAIL: DIRECT %u qw with the near-floor setup (stream %u bytes, at %u)\n", imm, len, k);
+                        break;
+                    }
+            }
             /* the data follows the code word at once (the VIF reads a word stream: Kingdom Hearts puts DIRECT in the
                third word of a quadword, its GIF packet starts in the fourth). Fed through an aligned copy (the PSP
                traps on unaligned 64-bit loads); the pack's GIF parser keeps its state across calls. */
@@ -609,9 +625,29 @@ void hle_dma_kick(R5900Ctx *c, int ch)
                 vif0_codes(vif0_stream, len);
             }
         }
+        if (ch == 1 || ch == 2) {                        /* DIAG: the GIF / VIF1 kicks after the near-floor layer setup */
+            static int follow, rounds;
+            if (ch == 2 && mode == 1 && tadr == 0xF0000100u && rounds < 3) { rounds++; follow = 14;
+                uint32_t ra, sp, a0, a1, v0, s0, s1, w0 = 0, w1 = 0;
+                memcpy(&ra, &c->r[31], 4); memcpy(&sp, &c->r[29], 4); memcpy(&a0, &c->r[4], 4);
+                memcpy(&a1, &c->r[5], 4); memcpy(&v0, &c->r[2], 4); memcpy(&s0, &c->r[16], 4); memcpy(&s1, &c->r[17], 4);
+                if ((sp & 0x1FFFFFF) + 0x20 < 0x2000000u) { memcpy(&w0, hle_ram + (sp & 0x1FFFFFF), 4);
+                    memcpy(&w1, hle_ram + (sp & 0x1FFFFFF) + 0x10, 4); }
+                LOG("GIFKICK: setup chain - ra %08x sp %08x a0 %08x a1 %08x v0 %08x s0 %08x s1 %08x [sp] %08x [sp+16] %08x\n",
+                    ra, sp, a0, a1, v0, s0, s1, w0, w1); }
+            else if (follow > 0) {
+                follow--;
+                LOG("GIFKICK: mode %d madr %08x qwc %u tadr %08x chcr %08x\n", mode, madr, qwc, tadr, chcr);
+            }
+            if (mode == 0 && (madr & 0x3FFF) == 0x110 && rounds < 2) {
+                rounds++;
+                follow = 12;
+                LOG("GIFKICK: layer setup kick madr %08x qwc %u\n", madr, qwc);
+            }
+        }
         if (ch == 2 && hle_gs_gif_feed) {
             if (mode == 0) {                         /* normal: qwc qwords at MADR (bit 31: scratchpad) */
-                if (madr & 0x80000000u) {
+                if ((madr & 0x80000000u) || (madr & 0x70000000u) == 0x70000000u) {   /* scratchpad: bit 31 or 0x7000xxxx */
                     uint32_t so = madr & (HLE_SPR_SIZE - 16);
                     if (so + 16ull * qwc <= HLE_SPR_SIZE) hle_gs_gif_feed(hle_spr + so, 16u * qwc);
                 } else {
@@ -622,10 +658,14 @@ void hle_dma_kick(R5900Ctx *c, int ch)
             } else if (mode == 1) {                  /* source chain: each tag's data block is a GIF packet */
                 int guard = 0, end = 0, asp = 0;
                 uint32_t cur = tadr, retstk[2];
+                static uint32_t gc_logged;                  /* DIAG: the chain that carries the layer setup */
+                uint32_t gc_n = 0, gc_hit = 0, gc_cur[32], gc_lo[32], gc_hi[32];
                 while (!end && guard++ < 100000) {
                     uint64_t tag = tagword(cur);
                     uint32_t n = (uint32_t)(tag & 0xFFFF), id = (uint32_t)(tag >> 28) & 7, addr = (uint32_t)(tag >> 32);
                     uint32_t data;
+                    if (gc_n < 32) { gc_cur[gc_n] = cur; gc_lo[gc_n] = (uint32_t)tag; gc_hi[gc_n] = addr; gc_n++; }
+                    if ((((id == 3 || id == 4 || id == 0) ? addr : cur + 16) & 0x3FFF) == 0x110u) gc_hit = 1;
                     switch (id) {
                     case 0: data = addr; end = 1; break;
                     case 1: data = cur + 16; cur = data + 16 * n; break;
@@ -636,7 +676,7 @@ void hle_dma_kick(R5900Ctx *c, int ch)
                     default: data = cur + 16; end = 1; break;
                     }
                     if (n) {
-                        if (data & 0x80000000u) {            /* data in the scratchpad */
+                        if ((data & 0x80000000u) || (data & 0x70000000u) == 0x70000000u) {   /* data in the scratchpad (bit 31 or 0x7000xxxx) */
                             uint32_t so = data & (HLE_SPR_SIZE - 16);
                             if (so + 16ull * n <= HLE_SPR_SIZE) hle_gs_gif_feed(hle_spr + so, 16u * n);
                         } else {
@@ -646,6 +686,12 @@ void hle_dma_kick(R5900Ctx *c, int ch)
                         }
                     }
                     if ((tag >> 31) & 1 && (chcr & 0x80)) end = 1;
+                }
+                if (gc_hit && gc_logged < 3) {
+                    gc_logged++;
+                    LOG("GIFCHAIN: kick tadr %08x chcr %08x, %u tags:", tadr, chcr, gc_n);
+                    for (uint32_t t = 0; t < gc_n; t++) LOG(" [%08x %08x:%08x]", gc_cur[t], gc_lo[t], gc_hi[t]);
+                    LOG("\n");
                 }
                 R(b + 0x30) = cur;
             }

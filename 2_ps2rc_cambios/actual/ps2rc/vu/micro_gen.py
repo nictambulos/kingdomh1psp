@@ -448,6 +448,11 @@ class Expander:
             elif lname in ("JR", "JALR"):
                 vals = _vi_get(blinks, lo.is_)
                 if vals is None:
+                    # a return through a link register set elsewhere (KH VU1: "iaddiu vi09, vi00, ret" before the call,
+                    # "jr vi09" in the subroutine): the constants the program ever loads into that VI are the targets
+                    vals = frozenset(q.lo.imm for q in self.p if q.lo is not None and q.lo.name == "IADDIU"
+                                     and q.lo.it == lo.is_ and q.lo.is_ == 0) or None
+                if vals is None:
                     raise Unsupported("0x%03x: %s through vi%02d with no known value" % (m.index, lname, lo.is_))
                 tgts = sorted(vals)
                 if self.live is not None:

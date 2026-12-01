@@ -7,7 +7,7 @@
 # -Autopad "1300 2000 6;1360 0008 6": pulsaciones guionizadas (VBlank, botones PS2 en hex, duracion) escritas en
 # autopad.txt junto al EBOOT solo durante la prueba (el pack las lee; ver pack_main.c autopad_buttons).
 param([int]$Segundos = 40, [int]$MaxSeconds = 0, [string]$Dir = "C:\PS2_Workspace\Output\PS2RC_SLPS25105",
-      [string]$Autopad = "")
+      [string]$Autopad = "", [string]$StopOn = "")
 $exe = "C:\Users\lenovo 100\Downloads\PPSSPP\PPSSPPWindows64.exe"
 $dir = $Dir
 # no se cierra ningun PPSSPP abierto (el usuario puede estar jugando): solo el que abre esta prueba
@@ -28,7 +28,18 @@ $tStart = Get-Date
 try {
     if ($Autopad) { Set-Content -Encoding ascii -LiteralPath $auto -Value (($Autopad -split ';') -join "`n") }
     $p = Start-Process $exe -ArgumentList "`"$dir\EBOOT.PBP`"" -PassThru -WindowStyle Minimized
-    $null = $p.WaitForExit(($Segundos + 8) * 1000)       # sale antes si PPSSPP termina solo
+    # espera hasta: PPSSPP termina, el log muestra -StopOn o "result=" (el juego acabo), el contador de frames no
+    # avanza en 180 s (log a rafagas con log_sync=0), o se agota -Segundos. Asi la prueba dura lo que dura lo que se mide, no un tiempo fijo.
+    $log = Join-Path $dir "session.log"; $lastFrame = -1; $lastMove = Get-Date; $deadline = (Get-Date).AddSeconds($Segundos + 8)
+    while (-not $p.HasExited -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 5
+        if (-not (Test-Path $log) -or (Get-Item $log).LastWriteTime -lt $tStart) { continue }
+        $tail = Get-Content $log -Tail 60 -ErrorAction SilentlyContinue
+        if (($StopOn -and ($tail -match [regex]::Escape($StopOn))) -or ($tail -match '^result=')) { "fin: marca encontrada"; break }
+        $m = ($tail | Select-String 'progress: .* frame (\d+),' | Select-Object -Last 1)
+        if ($m) { $f = [int]$m.Matches[0].Groups[1].Value; if ($f -ne $lastFrame) { $lastFrame = $f; $lastMove = Get-Date } }
+        if ($lastFrame -ge 0 -and ((Get-Date) - $lastMove).TotalSeconds -gt 180) { "fin: el juego no avanza (frame $lastFrame)"; break }
+    }
 } finally {
     # tambien con Ctrl+C o un error: cierra solo el PPSSPP de esta prueba, restaura ps2rc.cfg y borra autopad.txt
     if ($p -and -not $p.HasExited) { Stop-Process $p -Force -ea 0; $null = $p.WaitForExit(5000) }

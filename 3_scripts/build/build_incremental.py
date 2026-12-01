@@ -84,6 +84,11 @@ for i, f in enumerate(sorted(units)):
     run(["psp-gcc"] + cf + list(hleflags) + hle_defs + extra + ["-c", "hle/" + f, "-o", "obj/hle/%s.o" % f[:-2]],
         "compile %d/%d %s" % (i + 1, len(units), f))
 
+for f in sorted(x for x in os.listdir(os.path.join(B, "gen")) if x.endswith(".c")):   # a generated unit edited by hand
+    o = os.path.join(B, "obj", "gen", f[:-2] + ".o")
+    if os.path.exists(o) and os.path.getmtime(o) < os.path.getmtime(os.path.join(B, "gen", f)):
+        run(["psp-gcc"] + cf + extra + ["-w", "-c", "gen/" + f, "-o", "obj/gen/%s.o" % f[:-2]], "compile gen/" + f)
+
 for f in sorted(x for x in os.listdir(os.path.join(B, "hle")) if x.endswith(".S")):   # hle_ctx.S, own imports
     o = os.path.join(B, "obj", "hle", f[:-2] + ".o")
     if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(os.path.join(B, "hle", f)):
