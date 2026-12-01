@@ -41,7 +41,7 @@ traducción del juego.
 | Vídeos FMV | Se omiten (se emula el fin del vídeo) |
 | Guion de eventos de la escena inicial | Avanza hasta el diálogo |
 | Microprogramas VU1 (geometría 3D) | Traducidos con `micro_gen` (9 programas) |
-| Escena inicial (plataforma de vidriera) | **Se ve con los colores correctos**; quedan errores de detalle (ver abajo) |
+| Escena inicial (plataforma de vidriera) | Texto del diálogo, cuadro de tutorial y figura **correctos**; el suelo cercano a la cámara aún sale oscuro |
 
 ### Lo último: comparación con PCSX2
 

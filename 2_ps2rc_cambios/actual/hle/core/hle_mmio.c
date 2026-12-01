@@ -433,6 +433,7 @@ static void vif1_codes(const uint8_t *s, uint32_t len)
     }
 }
 
+static uint32_t vif1_tadr_end;                       /* TADR after a source chain (the IRQ / end stop) */
 static void vif1_transfer(uint32_t chcr, int mode, uint32_t madr, uint32_t qwc, uint32_t tadr, int apply)
 {
     uint32_t len = 0;
@@ -443,8 +444,8 @@ static void vif1_transfer(uint32_t chcr, int mode, uint32_t madr, uint32_t qwc, 
             len += 16;
         }
     } else if (mode == 1) {
-        uint32_t cur = tadr;
-        int end = 0, guard = 0;
+        uint32_t cur = tadr, retstk[2];
+        int end = 0, guard = 0, asp = 0;
         while (!end && guard++ < 65536) {
             uint64_t tag = tagword(cur);
             uint32_t n = (uint32_t)(tag & 0xFFFF), id = (uint32_t)(tag >> 28) & 7, addr = (uint32_t)(tag >> 32);
@@ -464,6 +465,8 @@ static void vif1_transfer(uint32_t chcr, int mode, uint32_t madr, uint32_t qwc, 
             case 1: data = cur + 16; cur = data + 16 * n; break;
             case 2: data = cur + 16; cur = addr; break;
             case 3: case 4: data = addr; cur += 16; break;
+            case 5: data = cur + 16; if (asp < 2) retstk[asp++] = data + 16 * n; else end = 1; cur = addr; break;  /* call */
+            case 6: data = cur + 16; if (asp) cur = retstk[--asp]; else end = 1; break;                           /* ret */
             default: data = cur + 16; end = 1; break;
             }
             for (uint32_t i = 0; i < n && len + 16 <= sizeof vif1_stream; i++) {
@@ -473,6 +476,7 @@ static void vif1_transfer(uint32_t chcr, int mode, uint32_t madr, uint32_t qwc, 
             }
             if ((tag >> 31) & 1 && (chcr & 0x80)) end = 1;
         }
+        vif1_tadr_end = cur;
     }
     if (apply) vif1_codes(vif1_stream, len);
 }
@@ -586,7 +590,10 @@ void hle_dma_kick(R5900Ctx *c, int ch)
     } else {
         /* VIF0/VIF1/GIF/IPU/SIF: graphics/MPEG/IOP data is otherwise dropped; the transfer completes immediately.
            GIF (ch 2) is handed to the pack's GS back-end so real game drawing data is not lost. */
-        if (HLE_VIF1_MODEL && ch == 1) vif1_transfer(chcr, mode, madr, qwc, tadr, 1);   /* VU1 geometry, DIRECT */
+        if (HLE_VIF1_MODEL && ch == 1) {
+            vif1_transfer(chcr, mode, madr, qwc, tadr, 1);   /* VU1 geometry, DIRECT */
+            if (mode == 1) R(b + 0x30) = vif1_tadr_end;
+        }
         if (ch == 0) {                               /* VIF0: VU0 microcode (MPG) and data (UNPACK) uploads */
             static int kicks_logged;
             if (kicks_logged++ < 16)
@@ -613,8 +620,8 @@ void hle_dma_kick(R5900Ctx *c, int ch)
                         hle_gs_gif_feed(hle_ram + pa, 16u * qwc);
                 }
             } else if (mode == 1) {                  /* source chain: each tag's data block is a GIF packet */
-                int guard = 0, end = 0;
-                uint32_t cur = tadr;
+                int guard = 0, end = 0, asp = 0;
+                uint32_t cur = tadr, retstk[2];
                 while (!end && guard++ < 100000) {
                     uint64_t tag = tagword(cur);
                     uint32_t n = (uint32_t)(tag & 0xFFFF), id = (uint32_t)(tag >> 28) & 7, addr = (uint32_t)(tag >> 32);
@@ -624,6 +631,8 @@ void hle_dma_kick(R5900Ctx *c, int ch)
                     case 1: data = cur + 16; cur = data + 16 * n; break;
                     case 2: data = cur + 16; cur = addr; break;
                     case 3: case 4: data = addr; cur += 16; break;
+                    case 5: data = cur + 16; if (asp < 2) retstk[asp++] = data + 16 * n; else end = 1; cur = addr; break;
+                    case 6: data = cur + 16; if (asp) cur = retstk[--asp]; else end = 1; break;
                     default: data = cur + 16; end = 1; break;
                     }
                     if (n) {

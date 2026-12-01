@@ -876,6 +876,7 @@ static const KhVu1Prog *vu1_find(int *fresh)
     return vu1_cur;
 }
 
+static uint32_t vu1_cur_nbytes, vu1_cur_entry;      /* DIAG: the program of the last MSCAL */
 void hle_pack_vu1_mscal(uint32_t addr, uint32_t top, uint32_t itop)
 {
     rt_vu1_top = top;
@@ -902,6 +903,7 @@ void hle_pack_vu1_mscal(uint32_t addr, uint32_t top, uint32_t itop)
         return;
     }
     vu1_runs++;
+    vu1_cur_nbytes = *p->nbytes; vu1_cur_entry = addr;
     if (p->run(&vu1c, addr)) {
         if (vu1_badentry++ < 8) LOG("VU1_HLE: entry %04x is not translated (program of %u bytes)\n", addr, *p->nbytes);
         return;
@@ -947,6 +949,24 @@ void rt_vu1_xgkick(uint32_t qa)
         }
         if (eop) break;
     }
+    {                                                  /* DIAG: a kick whose first GIFtag is all zero */
+        uint64_t t0[2];
+        static uint32_t zlog;
+        memcpy(t0, rt_vu1_mem + ((qa & 0x3FF) << 4), 16);
+        if (!t0[0] && !t0[1] && zlog < 12) {
+            zlog++;
+            LOG("VU1ZERO: XGKICK #%u at qw %u: program %u bytes entry %04x top %u itop %u, %u qwords; vi01-vi15:",
+                vu1_kicks, qa & 0x3FF, vu1_cur_nbytes, vu1_cur_entry, rt_vu1_top, rt_vu1_itop, n);
+            for (int i = 1; i < 16; i++) LOG(" %x", vu1c.vu0.vi[i]);
+            LOG("; qw around:");
+            for (int d = -3; d <= 3; d++) {
+                uint32_t w[4];
+                memcpy(w, rt_vu1_mem + (((qa + (uint32_t)d) & 0x3FF) << 4), 16);
+                LOG(" %+d[%08x %08x %08x %08x]", d, w[3], w[2], w[1], w[0]);
+            }
+            LOG("\n");
+        }
+    }
     if (vu1_kicks >= 20000 && vu1_kicks < 20004) {     /* DIAG: a sample of the packets the VU1 sends */
         LOG("VU1DIAG: XGKICK #%u at qw %u, %u qwords:", vu1_kicks, qa & 0x3FF, n);
         for (uint32_t i = 0; i < n && i < 10; i++)
@@ -954,5 +974,5 @@ void rt_vu1_xgkick(uint32_t qa)
                 (uint32_t)(buf[2 * i] >> 32), (uint32_t)buf[2 * i]);
         LOG("\n");
     }
-    hle_gs_gif_feed(buf, n * 16);
+    { extern uint32_t gs_feed_origin; gs_feed_origin = 1; hle_gs_gif_feed(buf, n * 16); gs_feed_origin = 0; }
 }

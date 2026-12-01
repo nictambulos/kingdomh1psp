@@ -488,3 +488,23 @@ sale verde-cian. Las correcciones 2–4 no han producido una mejora visible.
   geometría por VU1 (programa VU1 traducido o cadena VIF1).
 - Siguiente paso: traza de todas las primitivas del frame (ya en `hle_gs.c`, líneas `FT: P`) contra
   `3_scripts/analisis/pcsx2_gsdump.py`, para ver qué programa VU1 debería emitir esas tiras.
+
+## 2026-12-01 · Escena con texto, tutorial y figura correctos
+
+Verificado en PPSSPP (capturas 3100–3550, comparadas con PCSX2):
+- **Texto del diálogo y cuadro de tutorial**: se leen perfectos (antes: cajas cian).
+- **Figura central**: completa, con colores y texturas.
+- **Suelo**: vidriera amarilla/verde en la zona iluminada; la zona cercana a la cámara sigue oscura con puntos.
+
+Causas corregidas:
+1. **Cadenas DMA con CALL/RET** (núcleo de PS2RC, `hle_mmio.c`, parche 13): VIF1 y GIF trataban `call`/`ret` como
+   fin de cadena y no devolvían el TADR; la escena solo daba 1–2 de sus 11 vueltas de subida+dibujo por frame.
+2. **Cabecera GIF falsa del vídeo omitido** (`hle_gs.c`): en el frame 2751 el reproductor de vídeo envía su búfer
+   sin rellenar; contiene un GIFtag PACKED de 8148 x 16 registros (~2 MB) que desincronizaba el GS, pintaba basura
+   sobre la textura/paletas del suelo y se tragaba las subidas reales. Un PACKED/REGLIST de más de 32768 qwords se
+   descarta con el resto de su transferencia.
+3. Grabadora de la escena (`gs_rec.khgs`) solo con `gs_rec.on` (escribir a disco paquete a paquete frenaba el juego);
+   `log_sync=0` en `ps2rc.cfg` y log de PPSSPP desactivado: +12 % de frames en el mismo tiempo.
+
+Herramientas: banco del GS en el PC (`3_scripts/gsbench/`, < 1 s por frame), modo repetición en PPSSPP
+(`gs_rec.khgs`, ~70 s por prueba) y parser GIF con estado (`gifparse.py`).

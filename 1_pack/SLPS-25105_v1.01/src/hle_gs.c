@@ -39,7 +39,7 @@ static uint32_t us_feed, us_xfer, us_decode, us_sync, us_vblank, us_readback;
 static uint32_t *gsm;                                    /* 1 M words */
 #define TRACE_FRAME 3000u
 static uint32_t ft_lines;
-static uint32_t ft_frame = 0xFFFFFFFFu;               /* the frame after the first T8 read of tbp 13824 */
+static uint32_t ft_frame = 3150u;               /* the frame after the first T8 read of tbp 13824 */
 static inline int ft_on(void) { return frames_shown >= ft_frame && frames_shown < ft_frame + 2 && ft_lines < 6000; }
 
 static const uint8_t block32[4][8] = {{0, 1, 4, 5, 16, 17, 20, 21}, {2, 3, 6, 7, 18, 19, 22, 23},
@@ -401,6 +401,9 @@ static void clut_load(uint64_t t)
         for (uint32_t i = 0; i < 16; i++) clutbuf[csa * 16 + i] = gsm[addr32(cbp, 1, i & 7, (i >> 3) & 1)];
 }
 
+uint32_t gs_feed_origin;                               /* DIAG: 1 while rt_vu1_xgkick feeds */
+static uint32_t gs_feed_bytes;
+static struct { int active; uint32_t flg, nloop, nreg, l, r; uint64_t regs; } gt;
 static const uint8_t *gif_src, *rgba_src;              /* DIAG: the qword being parsed / that set RGBAQ */
 uint32_t gs_finishes;                                   /* DIAG: FINISH register writes */
 static void gs_write(uint32_t r, uint64_t v)
@@ -417,7 +420,7 @@ static void gs_write(uint32_t r, uint64_t v)
     case 0x0C: add_vertex(v & 0xFFFF, (v >> 16) & 0xFFFF, (v >> 32) & 0xFFFFFF, 0); break;   /* XYZF3 */
     case 0x0D: add_vertex(v & 0xFFFF, (v >> 16) & 0xFFFF, (uint32_t)(v >> 32), 0); break;    /* XYZ3 */
     case 0x06: case 0x07: ctx[r - 6].tex0 = v; psm_tex[(v >> 20) & 63]++; clut_load(v);
-        if (ft_frame == 0xFFFFFFFFu && frames_shown >= 2400 && (v & 0x3FFF) == 9984 && ((v >> 20) & 63) == 0x13) {
+        if (0 && ft_frame == 0xFFFFFFFFu && frames_shown >= 2400 && (v & 0x3FFF) == 9984 && ((v >> 20) & 63) == 0x13) {
             ft_frame = frames_shown + 1; LOG("FT: tracing frame %u\n", ft_frame); }
         if (ft_on()) { ft_lines++; LOG("FT: TEX0_%u %016llx tbp %u tbw %u psm %02x cbp %u cpsm %u csm %u csa %u cld %u\n", r - 6,
             (unsigned long long)v, (unsigned)(v & 0x3FFF), (unsigned)((v >> 14) & 63), (unsigned)((v >> 20) & 63),
@@ -442,7 +445,24 @@ static void gs_write(uint32_t r, uint64_t v)
     case 0x47: case 0x48: ctx[r - 0x47].test = v; break;
     case 0x49: pabe = v; break;
     case 0x4A: case 0x4B: fba[r - 0x4A] = v; break;
-    case 0x4C: case 0x4D: ctx[r - 0x4C].frame = v; psm_frame[(v >> 24) & 63]++; break;
+    case 0x4C: case 0x4D: ctx[r - 0x4C].frame = v; psm_frame[(v >> 24) & 63]++;
+        {                                                  /* DIAG: an impossible FRAME = garbage in the GIF stream */
+            static uint32_t junk;
+            uint32_t fpsm = (uint32_t)(v >> 24) & 63, fbw = (uint32_t)(v >> 16) & 63;
+            int ok = (fpsm == 0 || fpsm == 1 || fpsm == 2 || fpsm == 0x0A || fpsm == 0x30 || fpsm == 0x31 ||
+                      fpsm == 0x32 || fpsm == 0x3A) && fbw && fbw <= 16 && !(v & 0xC0C0FE00u);
+            if (!ok && junk < 6) {
+                extern uint8_t *hle_ram;
+                long ga = gif_src && gif_src >= hle_ram && gif_src < hle_ram + 32u * 1024 * 1024 ?
+                          (long)(gif_src - hle_ram) : -1;
+                junk++;
+                LOG("GSJUNK: frame %u FRAME_%u %016llx from %s %08lx; tag flg %u nloop %u nreg %u regs %016llx "
+                    "l %u r %u; feed %u bytes\n", frames_shown, r - 0x4C, (unsigned long long)v,
+                    ga >= 0 ? "RAM" : gs_feed_origin == 1 ? "XGKICK" : "SPR/DIRECT", ga, gt.flg, gt.nloop,
+                    gt.nreg, (unsigned long long)gt.regs, gt.l, gt.r, gs_feed_bytes);
+            }
+        }
+        break;
     case 0x4E: case 0x4F: ctx[r - 0x4E].zbuf = v; break;
     case 0x50: bitbltbuf = v; break;
     case 0x51: trxpos = v; break;
@@ -938,8 +958,84 @@ static void draw_kick(void)
 }
 
 /* ------------------------------------------------------------------ GIF parser */
-static struct { int active; uint32_t flg, nloop, nreg, l, r; uint64_t regs; } gt;
 
+/* DIAG: GIF recorder and replayer for fast tests.
+   Recorder: at frame GS_REC_FRAME the GS memory, then every GIF transfer of GS_REC_FRAMES frames, streamed to
+   gs_rec.khgs: "KHGS" u32 4MB, the memory, then packets (u8 0, u32 size, data) and (u8 1) at each VSync. Everything
+   is written on the game thread (the VBlank only counts), so the records never interleave.
+   Replayer: when gs_rec.khgs exists at boot (and no gs_rec.off), the first GIF feed plays the recording in a loop
+   instead of running the game: the scene through this GS / GE in seconds (host bench: 3_scripts/gsbench). */
+#define GS_REC_FRAME 3150u
+#define GS_REC_FRAMES 3u
+#ifdef HLE_PSP
+static SceUID gs_rec_fd = -1;
+static uint32_t gs_rec_left, gs_rec_done;
+static volatile uint32_t gs_rec_vsyncs;
+static void gs_rec_write(const void *p, uint32_t n) { if (gs_rec_fd >= 0) sceIoWrite(gs_rec_fd, p, n); }
+static void gs_rec_vsync(void) { gs_rec_vsyncs++; }
+static void gs_rec_feed(const void *data, uint32_t bytes)
+{
+    if (gs_rec_done || !gsm) return;
+    if (gs_rec_fd < 0) {
+        if (frames_shown < GS_REC_FRAME) return;
+        {
+            SceUID on = sceIoOpen("umd0:/gs_rec.on", PSP_O_RDONLY, 0);
+            if (on < 0) { gs_rec_done = 1; return; }      /* recording only when asked for (slow file I/O) */
+            sceIoClose(on);
+        }
+        gs_rec_fd = sceIoOpen("umd0:/gs_rec.khgs", PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0644);
+        if (gs_rec_fd < 0) gs_rec_fd = sceIoOpen("gs_rec.khgs", PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0644);
+        LOG("GSREC: recording from frame %u: %s\n", frames_shown, gs_rec_fd >= 0 ? "open" : "CANNOT OPEN");
+        if (gs_rec_fd < 0) { gs_rec_done = 1; return; }
+        uint32_t sz = GS_MEM_BYTES;
+        gs_rec_write("KHGS", 4); gs_rec_write(&sz, 4); gs_rec_write(gsm, GS_MEM_BYTES);
+        gs_rec_left = GS_REC_FRAMES;
+        gs_rec_vsyncs = 0;
+    }
+    while (gs_rec_vsyncs) {
+        uint8_t t = 1;
+        gs_rec_vsyncs--;
+        gs_rec_write(&t, 1);
+        if (!--gs_rec_left) { sceIoClose(gs_rec_fd); gs_rec_fd = -1; gs_rec_done = 1; LOG("GSREC: done\n"); return; }
+    }
+    uint8_t t = 0;
+    gs_rec_write(&t, 1); gs_rec_write(&bytes, 4); gs_rec_write(data, bytes);
+}
+void hle_gs_gif_feed(const void *data, uint32_t bytes);
+void hle_pack_vblank(void);
+static int gs_replaying;
+static void gs_replay(void)
+{
+    SceUID f = sceIoOpen("umd0:/gs_rec.khgs", PSP_O_RDONLY, 0);
+    if (f < 0) f = sceIoOpen("gs_rec.khgs", PSP_O_RDONLY, 0);
+    if (f < 0) return;
+    SceUID off = sceIoOpen("umd0:/gs_rec.off", PSP_O_RDONLY, 0);
+    if (off >= 0) { sceIoClose(off); sceIoClose(f); return; }
+    char m[8];
+    if (sceIoRead(f, m, 8) != 8 || memcmp(m, "KHGS", 4)) { sceIoClose(f); return; }
+    LOG("GSREPLAY: playing gs_rec.khgs instead of the game\n");
+    gs_replaying = 1;
+    static uint8_t *buf;
+    static uint32_t cap;
+    for (int loop = 0; ; loop++) {
+        sceIoLseek(f, 8, PSP_SEEK_SET);
+        sceIoRead(f, gsm, GS_MEM_BYTES);
+        gs_up_forget(0, 1u << 20);
+        gs_gen++;
+        for (;;) {
+            uint8_t t;
+            if (sceIoRead(f, &t, 1) != 1) break;
+            if (t == 1) { hle_pack_vblank(); sceKernelDelayThread(16000); continue; }
+            uint32_t n;
+            if (t != 0 || sceIoRead(f, &n, 4) != 4) break;
+            if (n > cap) { free(buf); cap = n; buf = malloc(cap); }
+            if (!buf || sceIoRead(f, buf, n) != (int)n) break;
+            hle_gs_gif_feed(buf, n);
+        }
+        LOG("GSREPLAY: loop %d done, frame %u\n", loop, frames_shown);
+    }
+}
+#endif
 void hle_gs_gif_feed(const void *data, uint32_t bytes)
 {
     const uint64_t *q = data;
@@ -959,7 +1055,15 @@ void hle_gs_gif_feed(const void *data, uint32_t bytes)
         if (!gsm) { failed = 1; LOG("GS: cannot allocate the 4 MB GS memory - no rendering\n"); return; }
         LOG("GS: software GS ready (4 MB local memory at %p)\n", (void *)gsm);
     }
+#ifdef HLE_PSP
+    {
+        static int checked;
+        if (!checked) { checked = 1; gs_replay(); }      /* never returns when a recording is replayed */
+        if (!gs_replaying) gs_rec_feed(data, bytes);
+    }
+#endif
     feeds++;
+    gs_feed_bytes = bytes;
     uint32_t t_feed = GS_NOW();
     while (i < nq) {
         if (!gt.active) {                                       /* a new GIFtag */
@@ -972,6 +1076,16 @@ void hle_gs_gif_feed(const void *data, uint32_t bytes)
             gt.l = gt.r = 0;
             tags++;
             tag_mode[gt.flg]++;
+            if (gt.flg < 2 && gt.nloop * gt.nreg > 32768u) {   /* PACKED / REGLIST of > 512 KB: not a GIF packet
+                                                              (the skipped movie's unfilled buffer, frame 2751):
+                                                              drop the rest of this transfer instead of reading
+                                                              ~2 MB of following data as registers */
+                static uint32_t bad;
+                if (bad++ < 8) LOG("GS: invalid GIFtag %016llx %016llx (flg %u nloop %u nreg %u) - rest of the %u-byte transfer dropped\n",
+                                   (unsigned long long)lo, (unsigned long long)hi, gt.flg, gt.nloop, gt.nreg, bytes);
+                gt.active = 0;
+                break;
+            }
             if (((lo >> 46) & 1) && gt.flg == 0) gs_write(0x00, (lo >> 47) & 0x7FF);   /* PRE: PRIM field */
             i++;
             gt.active = gt.nloop != 0;
@@ -1082,9 +1196,15 @@ static void hle_pack_vblank_body(void)
     }
     if (!gsm) return;
     uint64_t pmode = hle_gs_priv_read(0x00);
+#ifdef HLE_PSP
+    if (gs_replaying) pmode = 1;                       /* replay: the scene's display (circuit 1, bp 0) */
+#endif
     int circ = (pmode & 2) && !(pmode & 1) ? 1 : 0;     /* circuit 2 only when circuit 1 is off */
     if (!(pmode & 3)) return;
     uint64_t dispfb = hle_gs_priv_read(circ ? 0x90 : 0x70), display = hle_gs_priv_read(circ ? 0xA0 : 0x80);
+#ifdef HLE_PSP
+    if (gs_replaying) { dispfb = 8u << 9; display = 0; }
+#endif
     uint32_t fbp = (dispfb & 0x1FF) * 32, fbw = (dispfb >> 9) & 63, psm = (dispfb >> 15) & 31;
     uint32_t dbx = (dispfb >> 32) & 0x7FF, dby = (dispfb >> 43) & 0x7FF;
     uint32_t magh = ((display >> 23) & 15) + 1, dw = (((display >> 32) & 0xFFF) + 1) / magh;
@@ -1093,6 +1213,9 @@ static void hle_pack_vblank_body(void)
     if (dh < 64 || dh > 1024) dh = 448;
     if (dh > 300 && (hle_gs_priv_read(0x1000) & 0)) dh /= 2;
     frames_shown++;
+#ifdef HLE_PSP
+    gs_rec_vsync();
+#endif
     if (frames_shown == 2900 && gsm) {                     /* DIAG: the whole GS memory once, for offline layout checks */
         int wr = hle_pack_write_file("gs_mem_f2900.bin", gsm, GS_MEM_BYTES);
         LOG("GSDIAG: GS memory dumped as gs_mem_f2900.bin (%s)\n", wr ? "NOT written" : "written");
