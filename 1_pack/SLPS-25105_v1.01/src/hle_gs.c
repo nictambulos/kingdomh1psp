@@ -411,6 +411,14 @@ static void add_vertex(int32_t x16, int32_t y16, uint32_t z, int kick)
     if (vn < 3) vn++;
     strip_n++;
     if (kick) draw_kick();
+    else if (vn == 3) {                                    /* ADC vertex (XYZ3 / XYZF3, or packed ADC bit): it still
+                                                              enters the queue. KH's field floor sends its fan centre
+                                                              again with ADC between edge vertices; without the shift the
+                                                              next vertex overwrote it (the near floor vanished) */
+        uint32_t pt = (uint32_t)prim & 7;
+        if (pt == 4) { vq[0] = vq[1]; vq[1] = vq[2]; vn = 2; }
+        else if (pt == 5) { vq[1] = vq[2]; vn = 2; }
+    }
 }
 
 /* the GS CLUT buffer (256 entries of 32 bits). Loaded when TEX0 / TEX2 is written, per CLD: 0 keep, 1 load,
@@ -1547,7 +1555,7 @@ static void hle_pack_vblank_body(void)
                 sceIoClose(f);
             }
         }
-        if (frames_shown > 2000 && frames_shown % 300 == 150) {   /* DIAG: the 3D scene buffer of the field (bp 6656) */
+        if ((frames_shown > 2000 && frames_shown % 300 == 150) || frames_shown == 90) {   /* DIAG: the 3D scene buffer of the field (bp 6656) */
             uint32_t *sb = ge_readback_surface(6656);
             if (sb) gs_dump_bmp_as(sb, "gs_scene");
         }

@@ -562,7 +562,7 @@ static int ge_triangle(const Vtx *a, const Vtx *b, const Vtx *c)
         if (sm == 5 && (prim & 0x7FF) != sp && (prim & 0x7FF) != 0x23d && (k->frame & 0x1FF) * 32 == 6656) return 1;   /* only that layer (+ fans) in the scene */
         if ((prim & 0x7FF) == sp && (st == 0xFFFF || (k->tex0 & 0x3FFF) == st)) {
             if (sm == 0) return 1;
-            if (!ge_setup(k, tex, &usc, &vsc)) return 0;
+            if (!ge_setup(k, tex, &usc, &vsc)) { static unsigned nf; if (nf++ < 40) LOG("GESETUPFAIL: tbp %u psm %02x tex0 %llx clamp %llx\n", (unsigned)(k->tex0 & 0x3FFF), (unsigned)((k->tex0 >> 20) & 63), (unsigned long long)k->tex0, (unsigned long long)k->clamp); return 0; }
             if (sm == 1) sceGuDisable(GU_ALPHA_TEST);
             if (sm == 2) sceGuDisable(GU_DEPTH_TEST);
             if (sm == 3) { sceGuDisable(GU_TEXTURE_2D); tex = 0; }

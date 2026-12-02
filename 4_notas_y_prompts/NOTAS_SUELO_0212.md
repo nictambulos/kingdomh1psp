@@ -7,3 +7,7 @@
 - Recorte de triángulos al área 480x272 en ge_triangle (sin efecto visible aún; inofensivo).
 - Pendiente: la vidriera cercana a la cámara (GS y 280-383) no se ve ni sin textura ni sin Z. Siguiente paso: registrar si ge_setup falla para las texturas 0x2900-0x2c00 (posible caída al rasterizador por software, invisible).
 - Prueba rápida: gs_rec.khgs + quitar gs_rec.off -> PPSSPP reproduce la escena en ~40 s. ge_skip.txt "prim tbp modo" (0 quitar, 1 sin alfa, 2 sin Z, 3 sin textura, 4 log GETRI, 5 solo esa capa).
+
+## Resuelto (03/12)
+- Causa real del suelo negro: hle_gs.c add_vertex. Un vértice con ADC (añadir sin dibujar) con la cola de la tira llena se escribía encima del último, y el siguiente lo machacaba. KH reenvía el centro del abanico del suelo con ADC: se perdía y la vidriera cercana no se dibujaba. Ahora el vértice ADC desplaza la cola (tira / abanico).
+- Con esto el suelo de vidriera se ve completo en la reproducción.
