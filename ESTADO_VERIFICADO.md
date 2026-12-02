@@ -541,3 +541,15 @@ rejilla de puntos; el mismo fallo afectaba a la pantalla de aviso inicial.
   (las ~1050 tiras de la figura; tramo por fila, sin divisiones) y sprites sin mezcla con Z ALWAYS (borrado y copia
   de los búferes de 256x256). Velocidad del juego 23 % -> 25 %. Siguiente: el envío a la GPU (22 s para
   1,2 millones de primitivas: ~19 µs cada una, estado completo de sceGu en cada dibujo).
+
+### Caché del estado de la GPU (GE)
+`ge_setup` reconfiguraba en cada dibujo todo el estado de sceGu (máscara, profundidad, recorte, mezcla, alfa, textura,
+CLUT, envoltura, filtro, TexFlush) y buscaba la textura (hash de la CLUT de 256 entradas). Ahora, si el estado del GS
+(FRAME, TEST, ZBUF, SCISSOR, ALPHA, TEX0, CLAMP, TEX1, TEXA, ABE/TME) y el destino coinciden con el dibujo anterior y no
+hubo escrituras en la memoria del GS ni cargas de CLUT, se salta todo. Se invalida al abrir cada lista.
+Verificado con el modo repetición de la escena en PPSSPP: frames idénticos byte a byte a los de antes; velocidad de la
+repetición 2,70 -> 2,93 frames/s (+8,7 %).
+
+### Primeros planos (pendiente)
+El salto de vuelta `jr vi09` traducido para la entrada 0x30 del VU1 es correcto (switch sobre 0x21/0x25/0x29/0x2D).
+Falta una referencia de PCSX2 de un primer plano para comparar la geometría que produce el VU1.
