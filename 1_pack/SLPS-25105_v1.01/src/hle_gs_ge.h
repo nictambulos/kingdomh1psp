@@ -103,14 +103,9 @@ static inline void *ge_slot_vram(int s) { return (void *)(uintptr_t)(s * GE_SLOT
 static int ge_zclear_pending = 1;
 static uint32_t ge_ztested, ge_znever;
 
-static uint64_t gec_key[10];                           /* the GS state of the last ge_setup (see ge_setup) */
-static int gec_valid, gec_tex;
-static float gec_usc, gec_vsc;
-static uint32_t gec_gen, gec_clut, gec_bp, gec_hits;
 static void ge_begin(void)
 {
     if (ge_open) return;
-    gec_valid = 0;                                     /* a new list: set the state again */
     sceGuStart(GU_DIRECT, ge_list[ge_cur_list]);
     sceGuDepthBuffer(GE_ZBUF_VRAM, 512);
     sceGuDisable(GU_DEPTH_TEST);
@@ -374,16 +369,6 @@ static int ge_setup(const GsCtx *k, int tex, float *usc, float *vsc)
        Hearts draws 256x256 CT32 buffers (0xe800 = 14848, 0xd800 = 13824) and then reads them back as T8 / T4 textures
        and as a CLUT - data the GE (VRAM) never gives to GS memory (the field showed specks on black) */
     if (((fr >> 16) & 63) <= 4) return 0;
-    uint64_t key[10] = {fr, k->test, k->zbuf, k->scissor, k->alpha, tex ? k->tex0 : 0, tex ? k->clamp : 0,
-                        tex ? k->tex1 : 0, tex ? texa : 0, (uint64_t)(prim & 0x50) | (uint64_t)tex << 8};
-    if (gec_valid && gec_bp == fbp && ge_draw_bp == fbp && !ge_zclear_pending && gec_gen == gs_gen &&
-        gec_clut == clut_loads && !memcmp(key, gec_key, sizeof key)) {
-        *usc = gec_usc; *vsc = gec_vsc;
-        if ((k->test >> 16) & 1) ge_ztested++;
-        gec_hits++;
-        return 1;
-    }
-    gec_valid = 0;
     /* the texture first: decoding it may close and reopen the display list (texture pool reuse) */
     int fs = -1, tix = -1;
     if (tex) {
@@ -463,12 +448,7 @@ static int ge_setup(const GsCtx *k, int tex, float *usc, float *vsc)
     } else
         sceGuDisable(GU_ALPHA_TEST);
     *usc = *vsc = 1.0f;
-    if (!tex) {
-        sceGuDisable(GU_TEXTURE_2D);
-        memcpy(gec_key, key, sizeof key); gec_bp = fbp; gec_gen = gs_gen; gec_clut = clut_loads;
-        gec_usc = *usc; gec_vsc = *vsc; gec_valid = 1;
-        return 1;
-    }
+    if (!tex) { sceGuDisable(GU_TEXTURE_2D); return 1; }
     uint64_t t = k->tex0;
     uint32_t tfx = (t >> 35) & 3, tcc = (t >> 34) & 1;
     sceGuEnable(GU_TEXTURE_2D);
@@ -496,8 +476,6 @@ static int ge_setup(const GsCtx *k, int tex, float *usc, float *vsc)
         sceGuTexFilter(lin_min ? GU_LINEAR : GU_NEAREST, mmag ? GU_LINEAR : GU_NEAREST);
     }
     sceGuTexFlush();
-    memcpy(gec_key, key, sizeof key); gec_bp = fbp; gec_gen = gs_gen; gec_clut = clut_loads;
-    gec_usc = *usc; gec_vsc = *vsc; gec_valid = 1;
     return 1;
 }
 

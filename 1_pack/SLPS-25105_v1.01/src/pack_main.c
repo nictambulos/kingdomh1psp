@@ -22,12 +22,12 @@ void vu1_write_dumps(void);
  * (decimal VBlank number, hex PS2 button bits active high - 0x0008 START, 0x2000 CIRCLE, 0x4000 CROSS, 0x0010 UP,
  * 0x0040 DOWN - and how many VBlanks to hold them). Without the file nothing changes (a player's run). */
 #define AUTOPAD_MAX 64
-static struct { uint32_t frame, buttons, len; } autopad[AUTOPAD_MAX];
+static struct { uint32_t frame, buttons, len; int lx, ly; } autopad[AUTOPAD_MAX];   /* lx / ly: left stick, -1 = centre */
 static int autopad_n = -1;
 static uint32_t autopad_vbl;
 uint32_t pack_dump_request;          /* hle_gs.c: dump the next presented frame once autopad_vbl reaches it */
 uint32_t pack_autopad_vbl(void);
-static uint16_t autopad_buttons(void)
+static uint16_t autopad_buttons(uint8_t st[4])
 {
     if (autopad_n < 0) {
         autopad_n = 0;
@@ -38,9 +38,12 @@ static uint16_t autopad_buttons(void)
             hle_plat_pread(h, 0, txt, (uint32_t)sz);
             txt[sz] = 0;
             for (char *p = txt; *p && autopad_n < AUTOPAD_MAX;) {
-                unsigned f, b, l;
-                if (sscanf(p, "%u %x %u", &f, &b, &l) == 3) {
+                unsigned f, b, l, x, y;
+                int k = sscanf(p, "%u %x %u %x %x", &f, &b, &l, &x, &y);   /* optional: left stick x y (hex) */
+                if (k >= 3) {
                     autopad[autopad_n].frame = f; autopad[autopad_n].buttons = b; autopad[autopad_n].len = l;
+                    autopad[autopad_n].lx = k == 5 ? (int)(x & 0xFF) : -1;
+                    autopad[autopad_n].ly = k == 5 ? (int)(y & 0xFF) : -1;
                     autopad_n++;
                 }
                 while (*p && *p != '\n') p++;
@@ -57,6 +60,7 @@ static uint16_t autopad_buttons(void)
                 pack_dump_request = autopad_vbl + autopad[i].len + 40;   /* a frame dump once the game has reacted */
             }
             b |= (uint16_t)autopad[i].buttons;
+            if (autopad[i].lx >= 0) { st[2] = (uint8_t)autopad[i].lx; st[3] = (uint8_t)autopad[i].ly; }
         }
     return b;
 }
@@ -131,7 +135,7 @@ void dbc_update(void)
     }
     if (!dbc_nsock) return;
     uint8_t st[4] = {0x80, 0x80, 0x80, 0x80};
-    uint16_t held = hle_plat_pad_read(st) | autopad_buttons() | movie_skip_buttons();
+    uint16_t held = hle_plat_pad_read(st) | autopad_buttons(st) | movie_skip_buttons();
     uint16_t bits = (uint16_t)~held;
     dbc_counter++;
     for (uint32_t s = 0; s < dbc_nsock; s++) {
@@ -373,8 +377,27 @@ static void autopad_trace(void)
     }
 }
 
+void kh_vtxlog(R5900Ctx *c)   /* DIAG: fn_1B59C0 vertex in (vf29 ints) and transformed vf31, one frame */
+{
+    static unsigned n, armed_vbl;
+    if (autopad_vbl < 3300) return;
+    if (!armed_vbl) armed_vbl = autopad_vbl;
+    if (autopad_vbl != armed_vbl || n >= 400) return;
+    n++;
+    const int32_t *v = (const int32_t *)&c->vu0.vf[29];
+    const float *o = (const float *)&c->vu0.vf[31];
+    LOG("VTX: %u dst %08x src %08x in %d %d %d | out %g %g %g %g | mac %x\n", n, (uint32_t)c->r[7].d[0],
+        (uint32_t)c->r[8].d[0], v[0], v[1], v[2], o[0], o[1], o[2], o[3], c->vu0.vi[17]);
+}
+
 void pack_iop_vblank(void)
 {
+    if (autopad_vbl % 300 == 0 && autopad_vbl >= 3000) {   /* DIAG: the floor renderer's matrix (fn_1B59C0 vf24-27) */
+        uint32_t p = gw(0x320u);                       /* scratchpad 0x70000320 (aliased to guest 0x320) */
+        const float *m = (const float *)gptr(p & 0x1FFFFF0u, 64);
+        LOG("MAT: vbl %u ptr %08x | %g %g %g %g | %g %g %g %g | %g %g %g %g | %g %g %g %g\n", autopad_vbl, p,
+            m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+    }
     autopad_vbl++;
     autopad_trace();
     gt_report();
