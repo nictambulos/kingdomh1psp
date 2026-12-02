@@ -28,7 +28,12 @@ static uint32_t psm_tex[64], psm_blt[64], psm_frame[64];
 /* host time (microseconds) spent in the parts of the renderer - the report's profile */
 #ifdef HLE_PSP
 #include <pspkernel.h>
+#define GS_PROFILE 0                                   /* 1: host time of the renderer parts (6 syscalls a primitive) */
+#if GS_PROFILE
 #define GS_NOW() sceKernelGetSystemTimeLow()
+#else
+#define GS_NOW() 0u
+#endif
 #else
 #define GS_NOW() 0u
 #endif
@@ -1461,7 +1466,7 @@ static void hle_pack_vblank_body(void)
         LOG("GS: present #%u PMODE %llx DISPFB %016llx DISPLAY %016llx -> %ux%u psm %u from fbp %u fbw %u, "
             "%u pixels drawn\n", frames_shown, (unsigned long long)pmode, (unsigned long long)dispfb,
             (unsigned long long)display, dw, dh, psm, fbp, fbw, pixels_drawn);
-    if (frames_shown % 600 == 0) {                     /* activity since the last line (no end report when a run hangs) */
+    if (frames_shown % 120 == 0) {                     /* activity since the last line (no end report when a run hangs) */
         static uint32_t p_feeds, p_tags, p_up, p_prims, p_ge;
         uint32_t prims = 0;
         for (int i = 0; i < 8; i++) prims += prims_drawn[i];

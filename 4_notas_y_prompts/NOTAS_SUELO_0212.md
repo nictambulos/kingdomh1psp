@@ -11,3 +11,10 @@
 ## Resuelto (03/12)
 - Causa real del suelo negro: hle_gs.c add_vertex. Un vértice con ADC (añadir sin dibujar) con la cola de la tira llena se escribía encima del último, y el siguiente lo machacaba. KH reenvía el centro del abanico del suelo con ADC: se perdía y la vidriera cercana no se dibujaba. Ahora el vértice ADC desplaza la cola (tira / abanico).
 - Con esto el suelo de vidriera se ve completo en la reproducción.
+
+## Rendimiento (03/12)
+- Lote de triángulos en el GE (ge_bat_*): mismo estado GS -> un solo sceGuDrawArray (339k triángulos con 2.2k configuraciones cada 120 fotogramas).
+- Decodificación de texturas por bloques GS (T8 16x16, T4 32x16, CT32 8x8) cuando no hay recorte de región: T8 692->237 ms, T4 1026->238 ms por 120 fotogramas.
+- GS_PROFILE 0: GS_NOW era una llamada al sistema (~5 us en PPSSPP) ~6 veces por primitiva.
+- Juego real (escena del suelo): de ~13 % a ~32 % de velocidad (vtime/real).
+- Benchmark: la reproducción gs_rec.khgs está limitada por la lectura de disco; medir con GS_PROFILE 1 (líneas "GS: host ms" cada 120 fotogramas) o en el juego real.

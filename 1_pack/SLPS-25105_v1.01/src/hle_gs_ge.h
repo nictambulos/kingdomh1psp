@@ -29,6 +29,7 @@
 static uint32_t ge_texpool_bytes;                  /* 2-6 MB (ge_init); the title screen keeps ~3.2 MB in use */
 
 typedef struct { float u, v; uint32_t c; float x, y, z; } GeVtx;
+#define GE_VFMT (GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D)
 static struct { uint32_t bp; int used; uint32_t last; } ge_slot[GE_SLOTS];
 static unsigned int __attribute__((aligned(16))) *ge_list[2];
 static int ge_cur_list, ge_open, ge_ok, ge_failed;
@@ -48,6 +49,7 @@ static struct {
 } ge_tex[GE_TEXCACHE];
 static uint32_t ge_tex_stale, ge_tex_same, ge_flush_full, ge_flush_pool, ge_dec_logged;
 static uint64_t ge_dec_bytes;
+static uint32_t ge_dec_us[4], ge_dec_n[4], ge_dec_px[4];   /* DIAG: decodes by format: CT32, T8, T4, other */
 static int ge_ntex;
 
 static void ge_texcache_flush(void) { ge_ntex = 0; ge_texpool_used = 0; }
@@ -103,6 +105,24 @@ static inline void *ge_slot_vram(int s) { return (void *)(uintptr_t)(s * GE_SLOT
 static int ge_zclear_pending = 1;
 static uint32_t ge_ztested, ge_znever, ge_clipped;
 
+/* triangle batch: consecutive triangles with the same GS state go to the GE as one GU_TRIANGLES draw (each draw
+   with its own state setup cost ~29 us, ~2000 a frame in the field). Flushed before any other GE command. */
+#define GE_BAT_MAX 480                                  /* vertices: 11.5 KB, within the list margin of ge_setup */
+static GeVtx ge_bat[GE_BAT_MAX];
+static int ge_bat_n, ge_bat_valid;
+static uint64_t ge_bat_key[12];
+static float ge_bat_usc, ge_bat_vsc;
+static uint32_t ge_bat_draws, ge_bat_tris, ge_bat_setups;
+static void ge_bat_flush(void)
+{
+    if (!ge_bat_n) return;
+    GeVtx *v = (GeVtx *)sceGuGetMemory((uint32_t)ge_bat_n * sizeof(GeVtx));
+    memcpy(v, ge_bat, (uint32_t)ge_bat_n * sizeof(GeVtx));
+    sceGuDrawArray(GU_TRIANGLES, GE_VFMT, ge_bat_n, 0, v);
+    ge_bat_draws++;
+    ge_bat_n = 0;
+}
+
 static void ge_begin(void)
 {
     if (ge_open) return;
@@ -122,6 +142,8 @@ static void ge_begin(void)
 static void ge_end(void)
 {
     if (!ge_open) return;
+    ge_bat_flush();
+    ge_bat_valid = 0;
     uint32_t t_s = GS_NOW();
     sceGuFinish();
     sceGuSync(0, 0);
@@ -174,6 +196,8 @@ static void ge_region(const GsCtx *k, int tw, int th)
 }
 static inline uint32_t GX(int x) { x += ge_ax.o; return (uint32_t)(ge_ax.lim >= 0 && x > ge_ax.lim ? ge_ax.lim : x); }
 static inline uint32_t GY(int y) { y += ge_ay.o; return (uint32_t)(ge_ay.lim >= 0 && y > ge_ay.lim ? ge_ay.lim : y); }
+/* the decoded rectangle never reaches a REGION_CLAMP limit: GX / GY are plain offsets there */
+#define GE_NOCLAMP(tw, th) ((ge_ax.lim < 0 || ge_ax.o + (tw) - 1 <= ge_ax.lim) && (ge_ay.lim < 0 || ge_ay.o + (th) - 1 <= ge_ay.lim))
 static void ge_decode(const GsCtx *k, void *dst, int tw, int th, int st)
 {
     uint64_t t = k->tex0;
@@ -182,6 +206,18 @@ static void ge_decode(const GsCtx *k, void *dst, int tw, int th, int st)
     uint8_t *b = (uint8_t *)dst;
     switch (psm) {
     case 0x00:
+        if (GE_NOCLAMP(tw, th) && !(ge_ax.o & 7) && !(ge_ay.o & 7) && !(tw & 7) && !(th & 7)) {
+            for (int by = 0; by < th; by += 8)             /* by 8x8 GS blocks (see the T8 case) */
+                for (int bx = 0; bx < tw; bx += 8) {
+                    uint32_t base = addr32(tbp, tbw, (uint32_t)(bx + ge_ax.o), (uint32_t)(by + ge_ay.o));
+                    for (int yy = 0; yy < 8; yy++) {
+                        uint32_t *row = d + (by + yy) * tw + bx;
+                        const uint8_t *c32 = column32[yy];
+                        for (int xx = 0; xx < 8; xx++) row[xx] = ge_a2(gsm[(base + c32[xx]) & (GS_MEM_BYTES / 4 - 1)]);
+                    }
+                }
+            break;
+        }
         for (int y = 0; y < th; y++) for (int x = 0; x < tw; x++) d[y * tw + x] = ge_a2(gsm[addr32(tbp, tbw, GX(x), GY(y))]);
         break;
     case 0x01: {
@@ -196,6 +232,20 @@ static void ge_decode(const GsCtx *k, void *dst, int tw, int th, int st)
         break;
     }
     case 0x13:
+        if (GE_NOCLAMP(tw, th) && !(ge_ax.o & 15) && !(ge_ay.o & 15) && !(tw & 15) && !(th & 15)) {
+            /* by 16x16 GS blocks: one block address, then the column table (the per-texel addr8 cost ~4x more) */
+            const uint8_t *g8 = (const uint8_t *)gsm;
+            for (int by = 0; by < th; by += 16)
+                for (int bx = 0; bx < tw; bx += 16) {
+                    uint32_t base = addr8(tbp, tbw, (uint32_t)(bx + ge_ax.o), (uint32_t)(by + ge_ay.o));   /* column8[0][0] = 0 */
+                    for (int yy = 0; yy < 16; yy++) {
+                        uint8_t *row = b + (by + yy) * st + bx;
+                        const uint8_t *c8 = column8[yy];
+                        for (int xx = 0; xx < 16; xx++) row[xx] = g8[(base + c8[xx]) & (GS_MEM_BYTES - 1)];
+                    }
+                }
+            break;
+        }
         for (int y = 0; y < th; y++)
             for (int x = 0; x < tw; x++) b[y * st + x] = (uint8_t)rd_t8(addr8(tbp, tbw, GX(x), GY(y)));
         break;
@@ -205,6 +255,24 @@ static void ge_decode(const GsCtx *k, void *dst, int tw, int th, int st)
         break;
     case 0x14: case 0x24: case 0x2C: {
         int sh = psm == 0x24 ? 24 : 28;
+        if (psm == 0x14 && GE_NOCLAMP(tw, th) && !(ge_ax.o & 31) && !(ge_ay.o & 15) && !(tw & 31) &&
+            !(th & 15)) {                                  /* by 32x16 GS blocks (see the T8 case); d is zeroed */
+            const uint8_t *g8 = (const uint8_t *)gsm;
+            for (int by = 0; by < th; by += 16)
+                for (int bx = 0; bx < tw; bx += 32) {
+                    uint32_t base = addr4(tbp, tbw, (uint32_t)(bx + ge_ax.o), (uint32_t)(by + ge_ay.o));   /* column4[0][0] = 0 */
+                    for (int yy = 0; yy < 16; yy++) {
+                        uint8_t *r = b + (by + yy) * (st >> 1) + (bx >> 1);
+                        const uint16_t *c4 = column4[yy];
+                        for (int xx = 0; xx < 32; xx += 2) {
+                            uint32_t a0 = (base + c4[xx]) & (GS_MEM_BYTES * 2 - 1), a1 = (base + c4[xx + 1]) & (GS_MEM_BYTES * 2 - 1);
+                            uint32_t i0 = (g8[a0 >> 1] >> ((a0 & 1) * 4)) & 15, i1 = (g8[a1 >> 1] >> ((a1 & 1) * 4)) & 15;
+                            r[xx >> 1] = (uint8_t)(i0 | i1 << 4);
+                        }
+                    }
+                }
+            break;
+        }
         for (int y = 0; y < th; y++) {
             uint8_t *r = b + y * (st >> 1);
             for (int x = 0; x < tw; x++) {
@@ -315,7 +383,8 @@ static int ge_texture(const GsCtx *k)
     if (flushed) { old = -1; used0 = 0; }
     uint32_t *clut = nclut ? (uint32_t *)(d + tbytes) : NULL;
     if (ix == 4) memset(d, 0, bytes);
-    ge_decode(k, d, tw, th, st);
+    { uint32_t t_x = GS_NOW(); ge_decode(k, d, tw, th, st); uint32_t dt = GS_NOW() - t_x;
+      int pi = psm == 0 ? 0 : psm == 0x13 ? 1 : psm == 0x14 ? 2 : 3; ge_dec_us[pi] += dt; ge_dec_n[pi]++; ge_dec_px[pi] += (uint32_t)(tw * th); }
     for (int i = 0; i < nclut; i++) clut[i] = ge_a2(clut_entry(k, (uint32_t)i));
     if (old >= 0 && !memcmp(ge_tex[old].data, d, bytes) &&
         (!nclut || !memcmp(ge_tex[old].clut, clut, (uint32_t)nclut * 4u))) {
@@ -353,6 +422,8 @@ static int ge_texture(const GsCtx *k)
 /* the GS state of one primitive -> GE state. Returns 0 when the primitive cannot be drawn. *uvs: texel scale */
 static int ge_setup(const GsCtx *k, int tex, float *usc, float *vsc)
 {
+    ge_bat_flush();
+    ge_bat_valid = 0;
     if (!ge_init()) return 0;
     ge_begin();
     if (sceGuCheckList() > GE_LIST_BYTES - 16384) {        /* the list is nearly full (thousands of VU1 primitives a
@@ -514,7 +585,6 @@ static void ge_vertex(GeVtx *o, const GsCtx *k, const Vtx *v, uint32_t c, int te
     if (tex) ge_uv(k, v, usc, vsc, &o->u, &o->v);
 }
 
-#define GE_VFMT (GU_TEXTURE_32BITF | GU_COLOR_8888 | GU_VERTEX_32BITF | GU_TRANSFORM_2D)
 
 static int ge_sprite(const Vtx *a, const Vtx *b)
 {
@@ -549,9 +619,43 @@ static int ge_sprite(const Vtx *a, const Vtx *b)
 static inline float ge_edge(const GeVtx *v, int axis)
 { return axis == 0 ? v->x : axis == 1 ? v->y : axis == 2 ? GE_CLIP_W - v->x : GE_CLIP_H - v->y; }
 static inline int ge_inside(const GeVtx *v) { return v->x >= 0.0f && v->y >= 0.0f && v->x <= GE_CLIP_W && v->y <= GE_CLIP_H; }
+/* the triangle clipped to the surface (see ge_triangle): the polygon in p (up to 7 vertices), its vertex count */
+static int ge_clip(const GeVtx *t3, GeVtx *p, int gouraud)
+{
+    p[0] = t3[0]; p[1] = t3[1]; p[2] = t3[2];
+    if (ge_inside(&t3[0]) && ge_inside(&t3[1]) && ge_inside(&t3[2])) return 3;
+    GeVtx q[8];
+    int n = 3;
+    for (int axis = 0; axis < 4 && n >= 3; axis++) {
+        int m = 0;
+        for (int i = 0; i < n; i++) {
+            const GeVtx *s = &p[i], *e = &p[(i + 1) % n];
+            float ds = ge_edge(s, axis), de = ge_edge(e, axis);
+            if (ds >= 0.0f) q[m++] = *s;
+            if ((ds >= 0.0f) != (de >= 0.0f)) {
+                float f = ds / (ds - de);
+                GeVtx r;
+                r.x = s->x + (e->x - s->x) * f; r.y = s->y + (e->y - s->y) * f; r.z = s->z + (e->z - s->z) * f;
+                r.u = s->u + (e->u - s->u) * f; r.v = s->v + (e->v - s->v) * f;
+                uint32_t cc = 0;
+                for (int sh = 0; sh < 32; sh += 8) {
+                    float cs = (float)((s->c >> sh) & 0xFF), ce = (float)((e->c >> sh) & 0xFF);
+                    cc |= (uint32_t)(cs + (ce - cs) * f + 0.5f) << sh;
+                }
+                r.c = gouraud ? cc : t3[2].c;
+                if (axis == 0) r.x = 0.0f; else if (axis == 1) r.y = 0.0f; else if (axis == 2) r.x = GE_CLIP_W; else r.y = GE_CLIP_H;
+                q[m++] = r;
+            }
+        }
+        n = m;
+        for (int i = 0; i < n; i++) p[i] = q[i];
+    }
+    return n;
+}
 static int ge_triangle(const Vtx *a, const Vtx *b, const Vtx *c)
 {
     const GsCtx *k = cur_ctx();
+    if (((k->frame >> 16) & 63) <= 4) return 0;         /* small render targets: software (see ge_setup), no GE setup */
     int tex = textured(), gouraud = (prim >> 3) & 1;
     float usc, vsc;
     {                                                      /* DIAG: ge_skip.txt "prim tbp" skips those triangles */
@@ -582,7 +686,44 @@ static int ge_triangle(const Vtx *a, const Vtx *b, const Vtx *c)
             goto set;
         }
     }
-    if (!ge_setup(k, tex, &usc, &vsc)) return 0;
+    {
+        uint64_t key[12] = {k->frame, k->zbuf, k->tex0, k->tex1, k->clamp, k->alpha, k->test, k->scissor, texa,
+                            (prim & 0x7F8) | (uint64_t)tex << 32 | (uint64_t)(k == &ctx[1]) << 33, gs_gen,
+                            (uint64_t)ge_zclear_pending};
+        if (ge_bat_valid && ge_open && !memcmp(key, ge_bat_key, sizeof key)) {
+            usc = ge_bat_usc; vsc = ge_bat_vsc;
+            goto batch;
+        }
+        if (!ge_setup(k, tex, &usc, &vsc)) return 0;
+        ge_bat_setups++;
+        sceGuShadeModel(gouraud ? GU_SMOOTH : GU_FLAT);
+        memcpy(ge_bat_key, key, sizeof key);
+        ge_bat_key[10] = gs_gen; ge_bat_key[11] = (uint64_t)ge_zclear_pending;
+        ge_bat_usc = usc; ge_bat_vsc = vsc;
+        ge_bat_valid = 1;
+    }
+batch:
+    {
+        GeVtx t3[3];
+        ge_vertex(&t3[0], k, a, gouraud ? a->c : c->c, tex, usc, vsc);
+        ge_vertex(&t3[1], k, b, gouraud ? b->c : c->c, tex, usc, vsc);
+        ge_vertex(&t3[2], k, c, c->c, tex, usc, vsc);
+        GeVtx p[8];
+        int n = ge_clip(t3, p, gouraud);
+        if (n < 3) { ge_draws++; return 1; }
+        if (ge_bat_n + (n - 2) * 3 > GE_BAT_MAX) {
+            ge_bat_flush();
+            if (sceGuCheckList() > GE_LIST_BYTES - 16384) ge_bat_valid = 0;   /* list nearly full: full setup next */
+        }
+        for (int i = 1; i + 1 < n; i++) {
+            ge_bat[ge_bat_n++] = p[0]; ge_bat[ge_bat_n++] = p[i]; ge_bat[ge_bat_n++] = p[i + 1];
+        }
+        if (n > 3) ge_clipped++;
+        ge_bat_tris++;
+        ge_draws++;
+        if (!ge_bat_valid) ge_bat_flush();
+        return 1;
+    }
 set:
     sceGuShadeModel(gouraud ? GU_SMOOTH : GU_FLAT);
     GeVtx t3[3];
@@ -662,6 +803,20 @@ static uint32_t *ge_present(uint32_t disp_bp)
     if (!ge_ok) return NULL;
     ge_end();
     ge_frame++;
+    if (ge_frame % 120 == 0) {                         /* DIAG: batching */
+        static uint32_t pt, ps, pd;
+        LOG("GEBATCH: frame %u: %u triangles, %u setups, %u batch draws (last 120 frames)\n", ge_frame, ge_bat_tris - pt,
+            ge_bat_setups - ps, ge_bat_draws - pd);
+        pt = ge_bat_tris; ps = ge_bat_setups; pd = ge_bat_draws;
+        static uint32_t qd, qh, qs, qst, qf, qp, qb;
+        LOG("GETEX: decodes %u (%u KB), hits %u, same %u, stale %u, flushes full %u pool %u\n", ge_tex_decodes - qd,
+            (uint32_t)((ge_dec_bytes - qb) >> 10), ge_tex_hits - qh, ge_tex_same - qs, ge_tex_stale - qst, ge_flush_full - qf, ge_flush_pool - qp);
+        LOG("GEDEC: ct32 %u/%u kpx/%u ms, t8 %u/%u/%u, t4 %u/%u/%u, other %u/%u/%u\n", ge_dec_n[0], ge_dec_px[0] >> 10, ge_dec_us[0] / 1000,
+            ge_dec_n[1], ge_dec_px[1] >> 10, ge_dec_us[1] / 1000, ge_dec_n[2], ge_dec_px[2] >> 10, ge_dec_us[2] / 1000,
+            ge_dec_n[3], ge_dec_px[3] >> 10, ge_dec_us[3] / 1000);
+        for (int i = 0; i < 4; i++) ge_dec_us[i] = ge_dec_n[i] = ge_dec_px[i] = 0;
+        qd = ge_tex_decodes; qh = ge_tex_hits; qs = ge_tex_same; qst = ge_tex_stale; qf = ge_flush_full; qp = ge_flush_pool; qb = (uint32_t)ge_dec_bytes;
+    }
     ge_zclear_pending = 1;
     int s = ge_slot_of(disp_bp, 0);
     if (s < 0) return NULL;
