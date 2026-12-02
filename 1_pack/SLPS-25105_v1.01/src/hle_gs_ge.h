@@ -101,7 +101,7 @@ static inline void *ge_slot_vram(int s) { return (void *)(uintptr_t)(s * GE_SLOT
    them (only the 3D scene surface tests Z); cleared at the start of every frame's list */
 #define GE_ZBUF_VRAM ((void *)(uintptr_t)(GE_SLOTS * GE_SLOT_BYTES))
 static int ge_zclear_pending = 1;
-static uint32_t ge_ztested, ge_znever;
+static uint32_t ge_ztested, ge_znever, ge_clipped;
 
 static void ge_begin(void)
 {
@@ -397,6 +397,10 @@ static int ge_setup(const GsCtx *k, int tex, float *usc, float *vsc)
     {                                                      /* depth: TEST.ZTE / ZTST, ZBUF.ZMSK */
         uint64_t tz = k->test;
         int zte = (int)(tz >> 16) & 1, ztst = (int)(tz >> 17) & 3, zmsk = (int)(k->zbuf >> 32) & 1;
+        /* ATE with ATST NEVER and AFAIL FB_ONLY (1) / RGB_ONLY (3): every pixel fails the alpha test, so the GS writes
+           colour only - never Z. KH draws the field's backdrop this way (z up to 0x11d38); writing its depth made the
+           stained-glass floor (ZTST GEQUAL) fail under it: the black floor and wedges near the camera. */
+        if ((tz & 1) && ((tz >> 1) & 7) == 0 && (((tz >> 12) & 3) == 1 || ((tz >> 12) & 3) == 3)) zmsk = 1;
         if (zte && ztst == 0) { ge_znever++; return 0; }    /* NEVER: nothing is drawn */
         if (zte) {
             sceGuEnable(GU_DEPTH_TEST);
@@ -501,7 +505,9 @@ static void ge_vertex(GeVtx *o, const GsCtx *k, const Vtx *v, uint32_t c, int te
                                                               values are small (0x3f0..0x6bb): saturate, no scale */
         uint32_t zpsm = (uint32_t)(k->zbuf >> 24) & 15, z = v->z;
         if (zpsm == 2 || zpsm == 10) z &= 0xFFFFu;
-        o->z = (float)(z > 0xFFFFu ? 0xFFFFu : z);
+        else z >>= 1;                                      /* Z24 / Z32: the field's floor near the camera reaches
+                                                              0x11d38 - saturated, its triangles were not drawn */
+        o->z = (float)(z > 0xFFFEu ? 0xFFFEu : z);
     }
     o->c = ge_dbl(c);
     o->u = o->v = 0.0f;
@@ -537,18 +543,93 @@ static int ge_sprite(const Vtx *a, const Vtx *b)
     return 1;
 }
 
+/* the surface the GE draws (480 x 272 VRAM surfaces): triangles reaching far outside it are clipped to it */
+#define GE_CLIP_W 480.0f
+#define GE_CLIP_H 272.0f
+static inline float ge_edge(const GeVtx *v, int axis)
+{ return axis == 0 ? v->x : axis == 1 ? v->y : axis == 2 ? GE_CLIP_W - v->x : GE_CLIP_H - v->y; }
+static inline int ge_inside(const GeVtx *v) { return v->x >= 0.0f && v->y >= 0.0f && v->x <= GE_CLIP_W && v->y <= GE_CLIP_H; }
 static int ge_triangle(const Vtx *a, const Vtx *b, const Vtx *c)
 {
     const GsCtx *k = cur_ctx();
     int tex = textured(), gouraud = (prim >> 3) & 1;
     float usc, vsc;
+    {                                                      /* DIAG: ge_skip.txt "prim tbp" skips those triangles */
+        static int rd; static unsigned sp = 0xFFFF, st = 0xFFFF, sm = 0;
+        if (!rd) { rd = 1; SceUID f = sceIoOpen("umd0:/ge_skip.txt", PSP_O_RDONLY, 0);
+                   if (f >= 0) { char b[32] = {0}; sceIoRead(f, b, 31); sceIoClose(f); sscanf(b, "%x %u %u", &sp, &st, &sm);
+                                 LOG("GESKIP: prim %x tbp %u mode %u\n", sp, st, sm); } }
+        if (sm == 5 && (prim & 0x7FF) != sp && (prim & 0x7FF) != 0x23d && (k->frame & 0x1FF) * 32 == 6656) return 1;   /* only that layer (+ fans) in the scene */
+        if ((prim & 0x7FF) == sp && (st == 0xFFFF || (k->tex0 & 0x3FFF) == st)) {
+            if (sm == 0) return 1;
+            if (!ge_setup(k, tex, &usc, &vsc)) return 0;
+            if (sm == 1) sceGuDisable(GU_ALPHA_TEST);
+            if (sm == 2) sceGuDisable(GU_DEPTH_TEST);
+            if (sm == 3) { sceGuDisable(GU_TEXTURE_2D); tex = 0; }
+            if (sm == 4) {
+                static unsigned nlog;
+                GeVtx t3[3];
+                ge_vertex(&t3[0], k, a, a->c, tex, usc, vsc); ge_vertex(&t3[1], k, b, b->c, tex, usc, vsc);
+                ge_vertex(&t3[2], k, c, c->c, tex, usc, vsc);
+                if (nlog < 120 && frames_shown >= 60 && (t3[0].y + t3[1].y + t3[2].y > 540.0f && t3[0].x + t3[1].x + t3[2].x > 180.0f && t3[0].x + t3[1].x + t3[2].x < 1260.0f)) {
+                    nlog++;
+                    LOG("GETRI: f %u sc %llx xyoff %llx | %.1f,%.1f,%.0f uv %.1f,%.1f | %.1f,%.1f,%.0f uv %.1f,%.1f | %.1f,%.1f,%.0f uv %.1f,%.1f | c %08x q %g %g %g\n",
+                        frames_shown, (unsigned long long)k->scissor, (unsigned long long)k->xyoffset,
+                        t3[0].x, t3[0].y, t3[0].z, t3[0].u, t3[0].v, t3[1].x, t3[1].y, t3[1].z, t3[1].u, t3[1].v,
+                        t3[2].x, t3[2].y, t3[2].z, t3[2].u, t3[2].v, t3[0].c, a->q, b->q, c->q);
+                }
+            }
+            goto set;
+        }
+    }
     if (!ge_setup(k, tex, &usc, &vsc)) return 0;
+set:
     sceGuShadeModel(gouraud ? GU_SMOOTH : GU_FLAT);
-    GeVtx *v = (GeVtx *)sceGuGetMemory(3 * sizeof(GeVtx));
-    ge_vertex(&v[0], k, a, gouraud ? a->c : c->c, tex, usc, vsc);
-    ge_vertex(&v[1], k, b, gouraud ? b->c : c->c, tex, usc, vsc);
-    ge_vertex(&v[2], k, c, c->c, tex, usc, vsc);
-    sceGuDrawArray(GU_TRIANGLES, GE_VFMT, 3, 0, v);
+    GeVtx t3[3];
+    ge_vertex(&t3[0], k, a, gouraud ? a->c : c->c, tex, usc, vsc);
+    ge_vertex(&t3[1], k, b, gouraud ? b->c : c->c, tex, usc, vsc);
+    ge_vertex(&t3[2], k, c, c->c, tex, usc, vsc);
+    if (ge_inside(&t3[0]) && ge_inside(&t3[1]) && ge_inside(&t3[2])) {
+        GeVtx *v = (GeVtx *)sceGuGetMemory(3 * sizeof(GeVtx));
+        v[0] = t3[0]; v[1] = t3[1]; v[2] = t3[2];
+        sceGuDrawArray(GU_TRIANGLES, GE_VFMT, 3, 0, v);
+    } else {
+        /* the GE in through mode (2D) does not draw vertices left of / above the surface (negative x / y): the field's
+           floor near the camera reaches x = -236, so its triangles vanished (black wedges). Clip at x = 0 and y = 0
+           (attributes are interpolated linearly in screen space, as the GE does) and draw the polygon as a fan. */
+        GeVtx p[8], q[8];
+        int n = 3;
+        p[0] = t3[0]; p[1] = t3[1]; p[2] = t3[2];
+        for (int axis = 0; axis < 4 && n >= 3; axis++) {
+            int m = 0;
+            for (int i = 0; i < n; i++) {
+                const GeVtx *s = &p[i], *e = &p[(i + 1) % n];
+                float ds = ge_edge(s, axis), de = ge_edge(e, axis);
+                if (ds >= 0.0f) q[m++] = *s;
+                if ((ds >= 0.0f) != (de >= 0.0f)) {
+                    float f = ds / (ds - de);
+                    GeVtx r;
+                    r.x = s->x + (e->x - s->x) * f; r.y = s->y + (e->y - s->y) * f; r.z = s->z + (e->z - s->z) * f;
+                    r.u = s->u + (e->u - s->u) * f; r.v = s->v + (e->v - s->v) * f;
+                    uint32_t cc = 0;
+                    for (int sh = 0; sh < 32; sh += 8) {
+                        float cs = (float)((s->c >> sh) & 0xFF), ce = (float)((e->c >> sh) & 0xFF);
+                        cc |= (uint32_t)(cs + (ce - cs) * f + 0.5f) << sh;
+                    }
+                    r.c = gouraud ? cc : s->c;
+                    if (axis == 0) r.x = 0.0f; else if (axis == 1) r.y = 0.0f; else if (axis == 2) r.x = GE_CLIP_W; else r.y = GE_CLIP_H;
+                    q[m++] = r;
+                }
+            }
+            n = m;
+            for (int i = 0; i < n; i++) p[i] = q[i];
+        }
+        if (n < 3) { ge_draws++; return 1; }               /* wholly off the surface */
+        GeVtx *v = (GeVtx *)sceGuGetMemory((uint32_t)n * sizeof(GeVtx));
+        for (int i = 0; i < n; i++) { v[i] = p[i]; if (!gouraud) v[i].c = t3[2].c; }
+        sceGuDrawArray(GU_TRIANGLE_FAN, GE_VFMT, n, 0, v);
+        ge_clipped++;
+    }
     ge_draws++;
     return 1;
 }
